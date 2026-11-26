@@ -1,13 +1,35 @@
-import { defineConfig } from "vite-plus";
+import { recommended } from '@effect/tsgo/oxlint-presets';
+import { defineConfig } from 'vite-plus';
 
 export default defineConfig({
   staged: {
-    "*": "vp check --fix",
+    '*': 'vp check --deny-warnings --fix',
   },
-  fmt: {},
+  fmt: {
+    ignorePatterns: ['**/vendor/**'],
+    singleQuote: true,
+    sortImports: true,
+    sortPackageJson: true,
+  },
   lint: {
-    jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
-    rules: { "vite-plus/prefer-vite-plus-imports": "error" },
+    extends: [recommended],
+    jsPlugins: [
+      { name: 'cave-stack', specifier: '@cave-stack/oxlint-plugin' },
+      { name: 'vite-plus', specifier: 'vite-plus/oxlint-plugin' },
+    ],
+    ignorePatterns: ['**/vendor/**', '**/node_modules/**', '**/dist/**'],
+    plugins: ['eslint', 'typescript', 'unicorn', 'oxc', 'import', 'promise', 'node', 'vitest'],
+    categories: {
+      correctness: 'error',
+    },
+    rules: {
+      curly: 'error',
+      'import/no-duplicates': 'error',
+      'cave-stack/no-nested-function-declaration': 'error',
+      'effecttsgo/unstable-api-usage': 'off',
+      'cave-stack/no-inline-yield': 'error',
+      'vite-plus/prefer-vite-plus-imports': 'error',
+    },
     options: { typeAware: true, typeCheck: true },
   },
   run: {

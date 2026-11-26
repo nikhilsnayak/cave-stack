@@ -183,9 +183,18 @@ settings:
 
 catalogs:
   default:
+    '@effect/tsgo':
+      specifier: 0.73.7
+      version: 0.73.7
+    '@effect/vitest':
+      specifier: 4.1.6
+      version: 4.1.6
     '@types/node':
-      specifier: ^26.6.5
+      specifier: 26.6.10
       version: 26.6.10
+    effect:
+      specifier: 4.1.6
+      version: 4.1.6
     typescript:
       specifier: ^7.0.2
       version: 7.0.2
@@ -203,11 +212,27 @@ importers:
 
   .:
     devDependencies:
+      '@cave-stack/oxlint-plugin':
+        specifier: workspace:*
+        version: link:tooling/oxlint
+      '@effect/tsgo':
+        specifier: 'catalog:'
+        version: 0.73.7
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.10
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
       vite-plus:
         specifier: 'catalog:'
         version: 1.8.0(@types/node@26.6.10)(@vitest/ui@5.1.1)(typescript@7.0.2)
 
-  apps/website:
+  apps/web:
+    dependencies:
+      effect:
+        specifier: 'catalog:'
+        version: 4.1.6
     devDependencies:
       typescript:
         specifier: 'catalog:'
@@ -219,14 +244,24 @@ importers:
         specifier: 'catalog:'
         version: 1.8.0(@types/node@26.6.10)(@vitest/ui@5.1.1)(typescript@7.0.2)
 
-  packages/utils:
-    devDependencies:
-      '@types/node':
+  packages/contracts:
+    dependencies:
+      effect:
         specifier: 'catalog:'
-        version: 26.6.10
+        version: 4.1.6
+    devDependencies:
+      '@effect/vitest':
+        specifier: 'catalog:'
+        version: 4.1.6(effect@4.1.6)(vitest@5.1.1)
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
+      vite-plus:
+        specifier: 'catalog:'
+        version: 1.8.0(@types/node@26.6.10)(@vitest/ui@5.1.1)(typescript@7.0.2)
+
+  tooling/oxlint:
+    devDependencies:
       vite-plus:
         specifier: 'catalog:'
         version: 1.8.0(@types/node@26.6.10)(@vitest/ui@5.1.1)(typescript@7.0.2)
@@ -247,6 +282,51 @@ packages:
 
   '@blazediff/core@1.10.0':
     resolution: {integrity: sha512-AOQff0zgR7cGsZL+4E7hVkmujoPUpm0J9xzWGWZj5wCjd3gmxESXAPfKyuzs93VdpQNFhHlBhfOjrcZ+XTERtQ==}
+
+  '@effect/tsgo-darwin-arm64@0.73.7':
+    resolution: {integrity: sha512-LtQMNY+PO1NSDKW4849z+QyqT6iAAedYYAJtw4FCyUex7KST5uyiBcGBJspZMoPc8c7Nplyl1BQH6fnq9v4svw==}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@effect/tsgo-darwin-x64@0.73.7':
+    resolution: {integrity: sha512-GrdmA62onxHm1/E9zB6uMbUEs2H4y30Pd/TaofT9XCXsDTjMRZ778NNJwqdMyHJN9wRVIg8PBl+mspAe1dY3JA==}
+    cpu: [x64]
+    os: [darwin]
+
+  '@effect/tsgo-linux-arm64@0.73.7':
+    resolution: {integrity: sha512-vD/FIa/g3b6/cAk54xm92xVj2ay9mczb2W9CXgPDRTeS+gHxJr3D+b91NhbebefMIM114Y3v5Lt5yevOLQfU5A==}
+    cpu: [arm64]
+    os: [linux]
+
+  '@effect/tsgo-linux-arm@0.73.7':
+    resolution: {integrity: sha512-k2mH7CzmKJl4+y4lOns7pB+Rzqu9oHHBreADQRTCx+GAFHuBit+jPRgdfxX17QvKsLB62XK3PojMKNcBtBPXTg==}
+    cpu: [arm]
+    os: [linux]
+
+  '@effect/tsgo-linux-x64@0.73.7':
+    resolution: {integrity: sha512-tz7J/DuyvBFqdEy2o2TMJZ/MDL8K7HyHx9bvPWvipQAezp6gUOr/2emi0jCEFu4eQG9Wi1PoOTTL2u0cSfK7HA==}
+    cpu: [x64]
+    os: [linux]
+
+  '@effect/tsgo-win32-arm64@0.73.7':
+    resolution: {integrity: sha512-gJppVa5FLCtN6zkunCuN0vc45K+f/emb0Df4I6fQDEjbr1tWl0sGYQB2fnZSUHiAFTZhhlLdFxmtGRJM4RNxqg==}
+    cpu: [arm64]
+    os: [win32]
+
+  '@effect/tsgo-win32-x64@0.73.7':
+    resolution: {integrity: sha512-PLhmEx7oY4XJajVdaak20f9v4xDWXX5JVQ5+lgWqNZ8mMao2ITlwbQBv6Ds9kpb39A533cnqgaVkqVSFxoiVhA==}
+    cpu: [x64]
+    os: [win32]
+
+  '@effect/tsgo@0.73.7':
+    resolution: {integrity: sha512-Ks+JDKKrQxhV370MX/AZyBwX+/zUScIHBZ0n4rbS2/bwTcpCPga+9H5yNKX+uOMMUwreH7GFnBka0iZKqkRbfw==}
+    hasBin: true
+
+  '@effect/vitest@4.1.6':
+    resolution: {integrity: sha512-Knb13gPhDbtOuNUnPXE/Sl+UvrKFHRATwU2vy+DGQCpjK1yI3oy1feQo1g2X8ZdOdc63sJB7HJXCMNsDy8xYvg==}
+    peerDependencies:
+      effect: ^4.1.6
+      vitest: '>=5.0.0 <6.0.0'
 
   '@jridgewell/resolve-uri@3.1.3':
     resolution: {integrity: sha512-lhTtjtoEArWBjismtfS761S9Hlyn+nIZqOZVYoZ1Xn82PMNMVnk+jj/NhC4fAXGTs7ydONcJiR5vyQBTMDu27g==}
@@ -974,6 +1054,9 @@ packages:
   dom-accessibility-api@0.5.16:
     resolution: {integrity: sha512-X7BJ2yElsnOJ30pZF4uIIDfBEVgF4XEBxL9Bxhy6dnrm5hkzqmsWHGTiHqRiITNhMyFLyAiWndIJP7Z1NTteDg==}
 
+  effect@4.1.6:
+    resolution: {integrity: sha512-P3CxMsdcSCle/7/FnPILd9GJkNqGtduKam2LX9Xsb8LoOjmeQ9Kmsuh16JwtIthaxLyiTCOzUUt+PZsXIohl+A==}
+
   es-module-lexer@2.3.2:
     resolution: {integrity: sha512-poHGpORABojJJucnV9KbOavETW8lBVnphkW77ER5/BQ5Fz7oXSoCNek7IH3vR5nRjdsEz926ibFYX8KtLQmdyw==}
 
@@ -1300,6 +1383,42 @@ snapshots:
   '@babel/runtime@7.29.15': {}
 
   '@blazediff/core@1.10.0': {}
+
+  '@effect/tsgo-darwin-arm64@0.73.7':
+    optional: true
+
+  '@effect/tsgo-darwin-x64@0.73.7':
+    optional: true
+
+  '@effect/tsgo-linux-arm64@0.73.7':
+    optional: true
+
+  '@effect/tsgo-linux-arm@0.73.7':
+    optional: true
+
+  '@effect/tsgo-linux-x64@0.73.7':
+    optional: true
+
+  '@effect/tsgo-win32-arm64@0.73.7':
+    optional: true
+
+  '@effect/tsgo-win32-x64@0.73.7':
+    optional: true
+
+  '@effect/tsgo@0.73.7':
+    optionalDependencies:
+      '@effect/tsgo-darwin-arm64': 0.73.7
+      '@effect/tsgo-darwin-x64': 0.73.7
+      '@effect/tsgo-linux-arm': 0.73.7
+      '@effect/tsgo-linux-arm64': 0.73.7
+      '@effect/tsgo-linux-x64': 0.73.7
+      '@effect/tsgo-win32-arm64': 0.73.7
+      '@effect/tsgo-win32-x64': 0.73.7
+
+  '@effect/vitest@4.1.6(effect@4.1.6)(vitest@5.1.1)':
+    dependencies:
+      effect: 4.1.6
+      vitest: 5.1.1(@types/node@26.6.10)(@vitest/browser-preview@5.1.1)(@vitest/ui@5.1.1)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.10)(typescript@7.0.2))
 
   '@jridgewell/resolve-uri@3.1.3': {}
 
@@ -1715,6 +1834,8 @@ snapshots:
   detect-libc@2.1.2: {}
 
   dom-accessibility-api@0.5.16: {}
+
+  effect@4.1.6: {}
 
   es-module-lexer@2.3.2: {}
 

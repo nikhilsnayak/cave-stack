@@ -3,15 +3,30 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "imports": {
+    "#internal/*": "./src/*",
+    "#modules/*": "./src/modules/*"
+  },
   "scripts": {
     "dev": "vp dev",
     "build": "tsc && vp build",
-    "preview": "vp preview"
+    "preview": "vp preview",
+    "test": "vp test"
   },
   "dependencies": {
+    "@cave-stack/contracts": "workspace:*",
+    "@effect/ui": "catalog:",
+    "@effect/ui-kit": "catalog:",
+    "@stylexjs/stylex": "catalog:",
     "effect": "catalog:"
   },
   "devDependencies": {
+    "@alchemy.run/cloudflare": "catalog:",
+    "@cave-stack/backend": "workspace:*",
+    "@effect/ui-devtools": "catalog:",
+    "@effect/vitest": "catalog:",
+    "@stylexjs/unplugin": "catalog:",
+    "alchemy": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vite-plus": "catalog:"

@@ -1,0 +1,21 @@
+:root {
+  scrollbar-gutter: stable;
+  font-family: 'Instrument Sans', system-ui, sans-serif;
+  color: #202622;
+  background: #f5f5ec;
+  font-synthesis: none;
+}
+body {
+  margin: 0;
+}
+a {
+  color: inherit;
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+:focus-visible {
+  outline: 3px solid #825421;
+  outline-offset: 3px;
+}

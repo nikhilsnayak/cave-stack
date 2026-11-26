@@ -29,5 +29,5 @@
       }
     ]
   },
-  "include": ["vite.config.ts", "scripts/**/*.ts"]
+  "include": ["alchemy.run.ts", "vite.config.ts", "scripts/**/*.ts"]
 }

@@ -7,12 +7,17 @@
     "prepare": "vp config && effect-tsgo patch --typescript --oxlint --tsrs",
     "ready": "vp check --deny-warnings && vp run -r test && vp run -r build",
     "vendor:sync": "node scripts/sync-vendor.ts",
-    "dev": "vp run @cave-stack/web#dev"
+    "dev": "alchemy dev --stage development",
+    "deploy": "alchemy deploy --stage production"
   },
   "devDependencies": {
+    "@alchemy.run/cloudflare": "catalog:",
     "@cave-stack/oxlint-plugin": "workspace:*",
+    "@effect/platform-node": "catalog:",
     "@effect/tsgo": "catalog:",
     "@types/node": "catalog:",
+    "alchemy": "catalog:",
+    "effect": "catalog:",
     "typescript": "catalog:",
     "vite-plus": "catalog:"
   },

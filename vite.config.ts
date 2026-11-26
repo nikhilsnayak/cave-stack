@@ -26,10 +26,12 @@ export default defineConfig({
       curly: 'error',
       'import/no-duplicates': 'error',
       'cave-stack/no-nested-function-declaration': 'error',
-      'effecttsgo/unstable-api-usage': 'off',
       'cave-stack/no-inline-yield': 'error',
       'vite-plus/prefer-vite-plus-imports': 'error',
+      'effecttsgo/unstable-api-usage': 'off',
+      'effecttsgo/experimental-api-usage': 'off',
     },
+
     options: { typeAware: true, typeCheck: true },
   },
   run: {

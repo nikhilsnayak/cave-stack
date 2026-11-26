@@ -1,7 +1,6 @@
+import plugin from '@cave-stack/oxlint-plugin';
 import { RuleTester } from 'vite-plus/lint/plugins-dev';
 import { describe, it } from 'vite-plus/test';
-
-import plugin from '../src/cave-stack.js';
 
 RuleTester.describe = describe;
 RuleTester.it = it;

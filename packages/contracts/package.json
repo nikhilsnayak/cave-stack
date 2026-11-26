@@ -4,19 +4,18 @@
   "private": true,
   "type": "module",
   "sideEffects": false,
-  "exports": {
-    ".": "./src/index.ts",
-    "./package.json": "./package.json"
+  "imports": {
+    "#internal/*": "./src/*",
+    "#modules/*": "./src/modules/*"
   },
-  "scripts": {
-    "test": "vp test"
+  "exports": {
+    "./AppRpcs": "./src/AppRpcs.ts",
+    "./modules/*": "./src/modules/*/index.ts"
   },
   "dependencies": {
     "effect": "catalog:"
   },
   "devDependencies": {
-    "@effect/vitest": "catalog:",
-    "typescript": "catalog:",
-    "vite-plus": "catalog:"
+    "typescript": "catalog:"
   }
 }

@@ -1,21 +1,42 @@
-:root {
-  scrollbar-gutter: stable;
-  font-family: 'Instrument Sans', system-ui, sans-serif;
-  color: #202622;
-  background: #f5f5ec;
-  font-synthesis: none;
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
+
+html {
+  color-scheme: light dark;
+  scrollbar-gutter: stable;
+  text-size-adjust: 100%;
+}
+
 body {
   margin: 0;
+  min-height: 100vh;
 }
-a {
+
+h1,
+h2,
+p,
+ul {
+  margin: 0;
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+button,
+input {
+  font: inherit;
   color: inherit;
 }
-button:disabled {
-  opacity: 0.6;
-  cursor: wait;
-}
-:focus-visible {
-  outline: 3px solid #825421;
-  outline-offset: 3px;
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
 }

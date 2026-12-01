@@ -11,13 +11,15 @@ catalog:
   '@effect/platform-node': 4.1.6
   '@effect/sql-d1': 4.1.6
   '@effect/tsgo': 0.73.7
-  '@effect/ui': https://pkg.pr.new/Effect-TS/ui/@effect/ui@87a704b
-  '@effect/ui-devtools': https://pkg.pr.new/Effect-TS/ui/@effect/ui-devtools@87a704b
-  '@effect/ui-kit': https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@87a704b
+  '@effect/ui': https://pkg.pr.new/Effect-TS/ui/@effect/ui@9a74c82
+  '@effect/ui-devtools': https://pkg.pr.new/Effect-TS/ui/@effect/ui-devtools@9a74c82
+  '@effect/ui-kit': https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@9a74c82
   '@effect/vitest': 4.1.6
   '@stylexjs/stylex': 0.19.2
   '@stylexjs/unplugin': 0.19.2
   '@types/node': 26.6.10
+  drizzle-kit: 1.0.0-rc.6
+  drizzle-orm: 1.0.0-rc.6
   alchemy: 2.0.0-beta.87
   effect: 4.1.6
   miniflare: 5.20261123.1-beta
@@ -26,20 +28,5 @@ catalog:
   vite-plus: 1.8.0
 overrides:
   vite@*: 'catalog:'
-minimumReleaseAgeExclude:
-  - '@effect/tsgo-darwin-arm64@0.73.7'
-  - '@effect/tsgo-darwin-x64@0.73.7'
-  - '@effect/tsgo-linux-arm64@0.73.7'
-  - '@effect/tsgo-linux-arm@0.73.7'
-  - '@effect/tsgo-linux-x64@0.73.7'
-  - '@effect/tsgo-win32-arm64@0.73.7'
-  - '@effect/tsgo-win32-x64@0.73.7'
-  - '@effect/tsgo@0.73.7'
-  - '@effect/platform-node@4.1.6'
-  - '@effect/platform-node-shared@4.1.6'
-  - '@effect/sql-d1@4.1.6'
-  - '@effect/vitest@4.1.6'
-  - effect@4.1.6
-
 allowBuilds:
   workerd: true

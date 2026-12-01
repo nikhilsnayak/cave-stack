@@ -1,6 +1,14 @@
-import { PlaylistRpcs } from '#modules/Playlist/Rpcs.ts';
-import { TrackRpcs } from '#modules/Track/Rpcs.ts';
+import { RpcMiddleware, RpcSerialization } from 'effect/rpc';
 
-export { AppUnavailable } from './AppUnavailable.ts';
+import { InternalServerError } from '#internal/InternalServerError.ts';
+import { TodoRpcs } from '#modules/Todo/Rpcs.ts';
 
-export const AppRpcs = TrackRpcs.merge(PlaylistRpcs);
+export class RpcDefectBoundary extends RpcMiddleware.Service<RpcDefectBoundary>()(
+  '@cave-stack/contracts/RpcDefectBoundary',
+  { error: InternalServerError },
+) {}
+
+export const AppRpcs = TodoRpcs.middleware(RpcDefectBoundary);
+
+export const rpcPath = '/rpc';
+export const AppRpcSerialization = RpcSerialization.layerNdjson;

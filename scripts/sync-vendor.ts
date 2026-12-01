@@ -20,7 +20,7 @@ const vendors = {
   },
   ui: {
     repository: 'https://github.com/Effect-TS/ui.git',
-    commit: '87a704bef41b40de8fa7bced97cae5d69c4233a0',
+    commit: '9a74c8278e18ceea2ef0aa153d1b78fb69a8694a',
     prefix: 'vendor/effect-ui',
   },
 } satisfies Record<string, Vendor>;

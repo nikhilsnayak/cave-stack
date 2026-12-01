@@ -10,6 +10,7 @@
   },
   "exports": {
     "./AppRpcs": "./src/AppRpcs.ts",
+    "./InternalServerError": "./src/InternalServerError.ts",
     "./modules/*": "./src/modules/*/index.ts"
   },
   "dependencies": {

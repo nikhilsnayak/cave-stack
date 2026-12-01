@@ -9,14 +9,15 @@ A TypeScript starter built with Cloudflare, Alchemy, Vite+, and Effect.
 
 ## The stack
 
-| Tool                                      | Used for                                                                                                          |
-| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| [Cloudflare](https://www.cloudflare.com/) | Workers for hosting, D1 for storage                                                                               |
-| [Alchemy](https://alchemy.run/)           | Local development and deployment from [alchemy.run.ts](alchemy.run.ts)                                            |
-| [Vite+](https://viteplus.dev/)            | Formatting, linting, tests, and builds                                                                            |
-| [Effect](https://effect.website/)         | [Effect UI](https://ui.effect.website/) for the frontend, Effect RPC for the API, Effect SQL for database queries |
+| Tool                                      | Used for                                                                         |
+| ----------------------------------------- | -------------------------------------------------------------------------------- |
+| [Cloudflare](https://www.cloudflare.com/) | Workers for hosting, D1 for storage                                              |
+| [Alchemy](https://alchemy.run/)           | Local development and deployment from [alchemy.run.ts](alchemy.run.ts)           |
+| [Vite+](https://viteplus.dev/)            | Formatting, linting, tests, and builds                                           |
+| [Effect](https://effect.website/)         | [Effect UI](https://ui.effect.website/) for the frontend, Effect RPC for the API |
+| [Drizzle](https://orm.drizzle.team/)      | Database schema, migrations, and queries                                         |
 
-The music library example shows how the [web app](apps/web) and [backend](apps/backend) use the same [API contracts](packages/contracts).
+The Todo example shows how the [web app](apps/web) and [backend](apps/backend) use the same [API contracts](packages/contracts). The RPC client, queries, commands, and component logic live in [client-runtime](packages/client-runtime), so the web app only adds its views.
 
 ## Local setup
 

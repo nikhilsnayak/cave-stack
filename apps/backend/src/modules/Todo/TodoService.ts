@@ -1,60 +1,75 @@
-import {
-  type Todo,
-  TodoId,
-  TodoNotFound,
-  type TodoStatus,
-} from '@cave-stack/contracts/modules/Todo';
-import { desc, eq } from 'drizzle-orm';
-import { Context, DateTime, Effect, Layer } from 'effect';
+import { Todo, TodoId, TodoNotFound, TodoStatus } from '@cave-stack/contracts/modules/Todo';
+import { Context, DateTime, Effect, Layer, Schema } from 'effect';
 import { SecureRandom } from 'effect/crypto';
+import { SqlClient, SqlSchema } from 'effect/sql';
 
-import { DbService, dieOnDatabaseFailure, Todos } from '#db';
+const TodoRow = Schema.Struct({ ...Todo.fields, createdAt: Schema.DateTimeUtcFromMillis });
 
 export class TodoService extends Context.Service<TodoService>()(
   '@cave-stack/backend/Todo/TodoService',
   {
     make: Effect.gen(function* () {
-      const db = yield* DbService;
+      const sql = yield* SqlClient.SqlClient;
       const random = yield* SecureRandom.SecureRandom;
 
-      const list = db
-        .select()
-        .from(Todos)
-        .orderBy(desc(Todos.createdAt), desc(Todos.id))
-        .pipe(dieOnDatabaseFailure('TodoService.list'), Effect.withSpan('TodoService.list'));
+      const selectTodos = SqlSchema.findAll({
+        Request: Schema.Void,
+        Result: TodoRow,
+        execute: () => sql`
+          SELECT id, title, status, created_at FROM todos ORDER BY created_at DESC, id DESC
+        `,
+      });
+
+      const updateStatus = SqlSchema.findOne({
+        Request: Schema.Struct({ todoId: TodoId, status: TodoStatus }),
+        Result: TodoRow,
+        execute: ({ todoId, status }) => sql`
+          UPDATE todos SET status = ${status} WHERE id = ${todoId}
+          RETURNING id, title, status, created_at
+        `,
+      });
+
+      const deleteTodo = SqlSchema.findOne({
+        Request: TodoId,
+        Result: Schema.Struct({ id: TodoId }),
+        execute: (todoId) => sql`DELETE FROM todos WHERE id = ${todoId} RETURNING id`,
+      });
+
+      const insertTodo = SqlSchema.void({
+        Request: TodoRow,
+        execute: (row) => sql`INSERT INTO todos ${sql.insert(row)}`,
+      });
+
+      const list = selectTodos(undefined).pipe(Effect.orDie, Effect.withSpan('TodoService.list'));
 
       const create = Effect.fn('TodoService.create')(function* (title: string) {
         const uuid = yield* random.uuidV7();
         const createdAt = yield* DateTime.now;
         const todo: Todo = { id: TodoId.make(uuid), title, status: 'open', createdAt };
-        yield* db.insert(Todos).values(todo);
+        yield* insertTodo(todo);
         return todo;
-      }, dieOnDatabaseFailure('TodoService.create'));
+      }, Effect.orDie);
 
-      const setStatus = Effect.fn('TodoService.setStatus')(function* (
-        todoId: TodoId,
-        status: TodoStatus,
-      ) {
-        const [todo] = yield* db
-          .update(Todos)
-          .set({ status })
-          .where(eq(Todos.id, todoId))
-          .returning();
-        if (todo === undefined) {
-          return yield* new TodoNotFound({ todoId });
-        }
-        return todo;
-      }, dieOnDatabaseFailure('TodoService.setStatus'));
+      const setStatus = (todoId: TodoId, status: TodoStatus) =>
+        updateStatus({ todoId, status }).pipe(
+          Effect.catchTags({
+            NoSuchElementError: () => new TodoNotFound({ todoId }),
+            SchemaError: Effect.die,
+            SqlError: Effect.die,
+          }),
+          Effect.withSpan('TodoService.setStatus'),
+        );
 
-      const remove = Effect.fn('TodoService.remove')(function* (todoId: TodoId) {
-        const [deleted] = yield* db
-          .delete(Todos)
-          .where(eq(Todos.id, todoId))
-          .returning({ id: Todos.id });
-        if (deleted === undefined) {
-          return yield* new TodoNotFound({ todoId });
-        }
-      }, dieOnDatabaseFailure('TodoService.remove'));
+      const remove = (todoId: TodoId) =>
+        deleteTodo(todoId).pipe(
+          Effect.asVoid,
+          Effect.catchTags({
+            NoSuchElementError: () => new TodoNotFound({ todoId }),
+            SchemaError: Effect.die,
+            SqlError: Effect.die,
+          }),
+          Effect.withSpan('TodoService.remove'),
+        );
 
       return { list, create, setStatus, remove };
     }),

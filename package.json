@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "prepare": "vp config && effect-tsgo patch --typescript --oxlint --tsrs",
-    "ready": "vp check --deny-warnings && pnpm --filter @cave-stack/backend db:check && vp run -r test && vp run -r build",
+    "ready": "vp check --deny-warnings && vp run -r test && vp run -r build",
     "vendor:sync": "node scripts/sync-vendor.ts",
     "dev": "alchemy dev --stage development",
     "deploy": "alchemy deploy --stage production"

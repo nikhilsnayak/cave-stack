@@ -28,7 +28,9 @@ const bundleWorker = WorkerBundle.pipe(
 const migrate = Effect.fn(
   function* (runtime: Miniflare) {
     const db = yield* Effect.promise(() => runtime.getD1Database('CaveStackDb'));
-    const files = yield* listSqlFiles(fileURLToPath(new URL('../../migrations/', import.meta.url)));
+    const files = yield* listSqlFiles(
+      fileURLToPath(new URL('../../src/lib/db/migrations/', import.meta.url)),
+    );
     for (const file of files) {
       const statements = splitSqliteStatements(file.sql);
       yield* Effect.promise(() => db.batch(statements.map((statement) => db.prepare(statement))));

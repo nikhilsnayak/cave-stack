@@ -14,15 +14,12 @@
   },
   "scripts": {
     "dev": "pnpm -w run dev",
-    "test": "vp test",
-    "db:generate": "drizzle-kit generate",
-    "db:check": "drizzle-kit check && { drizzle-kit generate --explain --output json | grep -q \"\\\"status\\\":\\\"no_changes\\\"\" || { echo \"Schema.ts has changes without a migration; run pnpm --filter @cave-stack/backend db:generate.\" >&2; exit 1; }; }"
+    "test": "vp test"
   },
   "dependencies": {
     "@alchemy.run/cloudflare": "catalog:",
     "@cave-stack/contracts": "workspace:*",
     "@effect/sql-d1": "catalog:",
-    "drizzle-orm": "catalog:",
     "effect": "catalog:"
   },
   "devDependencies": {
@@ -30,7 +27,6 @@
     "@effect/platform-node": "catalog:",
     "@effect/vitest": "catalog:",
     "@types/node": "catalog:",
-    "drizzle-kit": "catalog:",
     "miniflare": "catalog:",
     "typescript": "catalog:",
     "vite-plus": "catalog:"

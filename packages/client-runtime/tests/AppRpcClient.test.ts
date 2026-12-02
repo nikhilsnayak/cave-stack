@@ -1,8 +1,8 @@
-import { Query } from '@effect/ui';
 import { assert, it } from '@effect/vitest';
 import { Effect, Fiber, Layer } from 'effect';
 import { HttpClient } from 'effect/http';
 import { TestClock } from 'effect/testing';
+import { Query } from 'effect/ui';
 
 import { AppRpcClient, requestTimeout } from '#internal/AppRpcClient.ts';
 import { Todos } from '#modules/Todo/Todos.ts';

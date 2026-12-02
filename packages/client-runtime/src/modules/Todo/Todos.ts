@@ -4,8 +4,8 @@ import {
   TodoKey,
   TodoStatusInput,
 } from '@cave-stack/contracts/modules/Todo';
-import { Command, Query } from '@effect/ui';
 import { Effect, Layer, Schema } from 'effect';
+import { Command, Query } from 'effect/ui';
 
 import {
   AppRpcClient,

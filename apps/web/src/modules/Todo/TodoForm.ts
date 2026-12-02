@@ -4,9 +4,9 @@ import {
   TodoFormMessage,
   TodoFormValidation,
 } from '@cave-stack/client-runtime/modules/Todo';
-import { Button, Field, fieldValidationProps, Form, Input } from '@effect/ui-kit';
-import { Html } from '@effect/ui/html';
 import * as stylex from '@stylexjs/stylex';
+import { Html } from 'effect/ui/html';
+import { Button, Field, fieldValidationProps, Form, Input } from 'effect/ui/kit';
 
 import { button, field } from '#internal/theme/controls.ts';
 import { space } from '#internal/theme/tokens.stylex.ts';

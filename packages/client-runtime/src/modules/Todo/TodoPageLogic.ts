@@ -1,6 +1,6 @@
 import type { Todo } from '@cave-stack/contracts/modules/Todo';
-import { Command, Component, Head, UiSchema } from '@effect/ui';
 import { Effect, Schema } from 'effect';
+import { Command, Component, Head, UiSchema } from 'effect/ui';
 
 import { Todos } from './Todos.ts';
 

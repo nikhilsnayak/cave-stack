@@ -8,20 +8,18 @@ catalogMode: prefer
 catalog:
   '@alchemy.run/cloudflare': 2.0.0-beta.87
   '@alchemy.run/sql': 2.0.0-beta.87
-  '@effect/platform-node': 4.1.6
-  '@effect/sql-d1': 4.1.6
-  '@effect/tsgo': 0.73.7
-  '@effect/ui': https://pkg.pr.new/Effect-TS/ui/@effect/ui@9a74c82
-  '@effect/ui-devtools': https://pkg.pr.new/Effect-TS/ui/@effect/ui-devtools@9a74c82
-  '@effect/ui-kit': https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@9a74c82
-  '@effect/vitest': 4.1.6
+  '@effect/platform-node': 4.2.0
+  '@effect/sql-d1': 4.2.0
+  '@effect/tsgo': 0.74.1
+  '@effect/ui-devtools': 4.2.0
+  '@effect/vitest': 4.2.0
   '@stylexjs/stylex': 0.19.2
   '@stylexjs/unplugin': 0.19.2
   '@types/node': 26.6.10
   drizzle-kit: 1.0.0-rc.6
   drizzle-orm: 1.0.0-rc.6
   alchemy: 2.0.0-beta.87
-  effect: 4.1.6
+  effect: 4.2.0
   miniflare: 5.20261123.1-beta
   typescript: ^7.0.2
   vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
@@ -30,3 +28,10 @@ overrides:
   vite@*: 'catalog:'
 allowBuilds:
   workerd: true
+minimumReleaseAgeExclude:
+  - '@effect/platform-node-shared@4.2.0'
+  - '@effect/platform-node@4.2.0'
+  - '@effect/sql-d1@4.2.0'
+  - '@effect/ui-devtools@4.2.0'
+  - '@effect/vitest@4.2.0'
+  - effect@4.2.0

@@ -17,7 +17,6 @@
   },
   "dependencies": {
     "@cave-stack/contracts": "workspace:*",
-    "@effect/ui": "catalog:",
     "effect": "catalog:"
   },
   "devDependencies": {

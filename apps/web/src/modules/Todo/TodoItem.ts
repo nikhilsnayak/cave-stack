@@ -1,8 +1,8 @@
 import { requestErrorMessage } from '@cave-stack/client-runtime/AppRpcClient';
 import { TodoItemLogic, TodoItemMessage } from '@cave-stack/client-runtime/modules/Todo';
-import { Button, Checkbox } from '@effect/ui-kit';
-import { Html } from '@effect/ui/html';
 import * as stylex from '@stylexjs/stylex';
+import { Html } from 'effect/ui/html';
+import { Button, Checkbox } from 'effect/ui/kit';
 
 import { button, checkbox } from '#internal/theme/controls.ts';
 import { colors, space, text } from '#internal/theme/tokens.stylex.ts';

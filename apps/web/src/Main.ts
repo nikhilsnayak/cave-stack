@@ -1,10 +1,10 @@
 import { AppRpcClient } from '@cave-stack/client-runtime/AppRpcClient';
 import { TodoLayer } from '@cave-stack/client-runtime/modules/Todo';
-import { Router } from '@effect/ui';
 import { DevTools } from '@effect/ui-devtools';
-import { BrowserHost, BrowserRouter } from '@effect/ui/html';
 import { Effect, Layer } from 'effect';
 import { FetchHttpClient } from 'effect/http';
+import { Router } from 'effect/ui';
+import { BrowserHost, BrowserRouter } from 'effect/ui/html';
 
 import { App } from './App.ts';
 import { AppRoute } from './Routes.ts';

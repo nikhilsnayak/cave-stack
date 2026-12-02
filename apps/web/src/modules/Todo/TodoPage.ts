@@ -4,10 +4,10 @@ import {
   TodoPageLogic,
   TodoPageMessage,
 } from '@cave-stack/client-runtime/modules/Todo';
-import { Button } from '@effect/ui-kit';
-import { Html } from '@effect/ui/html';
 import * as stylex from '@stylexjs/stylex';
 import { AsyncResult } from 'effect/reactivity';
+import { Html } from 'effect/ui/html';
+import { Button } from 'effect/ui/kit';
 
 import { button } from '#internal/theme/controls.ts';
 import { colors, space, text } from '#internal/theme/tokens.stylex.ts';

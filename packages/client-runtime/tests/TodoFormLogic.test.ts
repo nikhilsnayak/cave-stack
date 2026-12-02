@@ -1,7 +1,7 @@
 import { InternalServerError } from '@cave-stack/contracts/InternalServerError';
-import { Story } from '@effect/ui/testing';
 import { assert, describe, it } from '@effect/vitest';
 import { Effect } from 'effect';
+import { Story } from 'effect/ui/testing';
 
 import { CreateTodo, TodoFormLogic, TodoFormMessage } from '#modules/Todo/index.ts';
 

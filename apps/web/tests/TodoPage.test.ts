@@ -1,10 +1,10 @@
 import { RefetchTodos } from '@cave-stack/client-runtime/modules/Todo';
 import { InternalServerError } from '@cave-stack/contracts/InternalServerError';
-import { Component } from '@effect/ui';
-import { HtmlLocator, HtmlScene } from '@effect/ui/html/testing';
-import { Locator } from '@effect/ui/testing';
 import { describe, it } from '@effect/vitest';
 import { Effect } from 'effect';
+import { Component } from 'effect/ui';
+import { HtmlLocator, HtmlScene } from 'effect/ui/html/testing';
+import { Locator } from 'effect/ui/testing';
 
 import { TodoPage } from '#modules/Todo/TodoPage.ts';
 

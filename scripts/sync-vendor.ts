@@ -6,10 +6,9 @@ import process from 'node:process';
 type Vendor = {
   readonly repository: string;
   readonly prefix: string;
-} & (
-  | { readonly commit: string }
-  | { readonly dependency: string; readonly releaseTag: (version: string) => string }
-);
+  readonly dependency: string;
+  readonly releaseTag: (version: string) => string;
+};
 
 const vendors = {
   effect: {
@@ -18,23 +17,13 @@ const vendors = {
     releaseTag: (version) => `effect@${version}`,
     prefix: 'vendor/effect',
   },
-  ui: {
-    repository: 'https://github.com/Effect-TS/ui.git',
-    commit: '9a74c8278e18ceea2ef0aa153d1b78fb69a8694a',
-    prefix: 'vendor/effect-ui',
-  },
 } satisfies Record<string, Vendor>;
 
 function git(...args: string[]) {
   return execFileSync('git', args, { encoding: 'utf8' }).trim();
 }
 
-function vendorRef(vendor: Vendor) {
-  if ('commit' in vendor) {
-    return vendor.commit;
-  }
-
-  const { dependency, releaseTag } = vendor;
+function vendorRef({ dependency, releaseTag }: Vendor) {
   const version = execFileSync('pnpm', ['config', 'get', `catalog.${dependency}`], {
     encoding: 'utf8',
   }).trim();

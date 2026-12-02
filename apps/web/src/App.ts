@@ -1,7 +1,7 @@
-import { Head, Router, UiSchema } from '@effect/ui';
-import { Html, HtmlHead } from '@effect/ui/html';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
+import { Head, Router, UiSchema } from 'effect/ui';
+import { Html, HtmlHead } from 'effect/ui/html';
 
 import { TodoPage } from '#modules/Todo/TodoPage.ts';
 

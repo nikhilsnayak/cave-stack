@@ -1,6 +1,6 @@
 import { TodoTitle } from '@cave-stack/contracts/modules/Todo';
-import { Command, Component, UiSchema, Validation } from '@effect/ui';
 import { Option, Schema } from 'effect';
+import { Command, Component, UiSchema, Validation } from 'effect/ui';
 
 import { RequestError } from '#internal/AppRpcClient.ts';
 

@@ -18,11 +18,12 @@ export const TodoFormValidation = Validation.make({
 });
 
 export const TodoFormMessage = UiSchema.TaggedEnum({
-  UpdatedTitle: { value: Schema.String },
-  SubmittedForm: {},
+  UpdatedTitle: { title: Schema.String },
+  RequestedCreateTodo: {},
   SucceededCreateTodo: {},
   FailedCreateTodo: { error: RequestError },
 });
+export type TodoFormMessage = typeof TodoFormMessage.Type;
 
 const Submission = UiSchema.TaggedEnum({
   Idle: {},
@@ -34,8 +35,9 @@ const TodoFormModel = Schema.Struct({
   form: TodoFormValidation.State,
   submission: Submission,
 });
+type TodoFormModel = typeof TodoFormModel.Type;
 
-const emptyForm = (): typeof TodoFormModel.Type => ({
+const emptyForm = (): TodoFormModel => ({
   form: TodoFormValidation.init({ title: '' }),
   submission: Submission.Idle(),
 });
@@ -57,14 +59,14 @@ export const TodoFormLogic = Component.define({
 }).logic({
   init: emptyForm,
   update: {
-    UpdatedTitle: ($, { value }) =>
+    UpdatedTitle: ($, { title }) =>
       $.model.submission._tag === 'Saving'
         ? $.model
         : $.evolve({
-            form: (form) => TodoFormValidation.change(form, 'title', value),
+            form: (form) => TodoFormValidation.change(form, 'title', title),
             submission: Submission.Idle(),
           }),
-    SubmittedForm: ($) => {
+    RequestedCreateTodo: ($) => {
       const form = TodoFormValidation.submit($.model.form);
       const title = Option.flatMap(TodoFormValidation.validate(form).value, ({ title }) =>
         parseTitle(title),

@@ -5,7 +5,7 @@ import { Html, HtmlHead } from 'effect/ui/html';
 
 import { TodoPage } from '#modules/Todo/TodoPage.ts';
 
-import { AppRoute, homeUrl } from './Routes.ts';
+import { AppRoute } from './Routes.ts';
 import { colors, fonts, layout, radii, space, text } from './theme/tokens.stylex.ts';
 
 export const AppMessage = UiSchema.TaggedEnum({
@@ -30,7 +30,7 @@ export const App = Html.component({
     h.div.attrs(stylex.attrs(styles.shell)).children(
       h.header.attrs(stylex.attrs(styles.header)).children(
         h.a
-          .attr('href', homeUrl)
+          .attr('href', AppRoute.Todos.href())
           .attrs(stylex.attrs(styles.brand))
           .children(
             h.img.attr('src', '/favicon.png').attr('alt', '').attrs(stylex.attrs(styles.mark)),
@@ -40,13 +40,13 @@ export const App = Html.component({
       ),
       h.main.attrs(stylex.attrs(styles.main)).children(
         AppRoute.match(route, {
-          Todos: () => TodoPage(h, {}),
+          Todos: (route) => TodoPage(h, { key: AppRoute.printPath(route) }),
           NotFound: () =>
             h.section
               .attrs(stylex.attrs(styles.notFound))
               .children(
                 h.h1.attrs(stylex.attrs(styles.heading)).children('Page not found'),
-                h.a.attr('href', homeUrl).children('Back to your todos'),
+                h.a.attr('href', AppRoute.Todos.href()).children('Back to your todos'),
               ),
         }),
       ),

@@ -1,6 +1,6 @@
 import { AppRpcs, AppRpcSerialization, rpcPath } from '@cave-stack/contracts/AppRpcs';
 import { InternalServerError } from '@cave-stack/contracts/InternalServerError';
-import { Context, Effect, Layer, Schema } from 'effect';
+import { Context, Effect, Layer, Schedule, Schema } from 'effect';
 import { RpcClient, RpcClientError } from 'effect/rpc';
 
 export class AppRpcClient extends Context.Service<AppRpcClient>()(
@@ -37,17 +37,24 @@ export const catchResponseDefects = <A, E, R>(effect: Effect.Effect<A, E, R>) =>
     ),
   );
 
+const isUnreachable = (error: RpcClientError.RpcClientError) =>
+  error.reason._tag === 'HttpError' && error.reason.kind === 'TransportError';
+
+const isRpcClientError = Schema.is(RpcClientError.RpcClientError);
+
+const isRetryable = (error: unknown) => isRpcClientError(error) && isUnreachable(error);
+
+const retrySchedule = Schedule.exponential('200 millis').pipe(Schedule.jittered);
+
 export const withRequestPolicy = <A, E, R>(effect: Effect.Effect<A, E, R>) =>
   effect.pipe(
+    Effect.retry({ schedule: retrySchedule, times: 2, while: isRetryable }),
     Effect.timeoutOrElse({
       duration: requestTimeout,
       orElse: () => Effect.fail(clientFailure('The server did not answer in time.', null)),
     }),
     catchResponseDefects,
   );
-
-const isUnreachable = (error: RpcClientError.RpcClientError) =>
-  error.reason._tag === 'HttpError' && error.reason.kind === 'TransportError';
 
 export const requestErrorMessage = (error: RequestError) => {
   if (error._tag === 'InternalServerError') {

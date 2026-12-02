@@ -16,7 +16,7 @@ import { TodoForm } from './TodoForm.ts';
 import { TodoItem } from './TodoItem.ts';
 
 export const TodoPage = Html.component(TodoPageLogic).make({
-  view: (h) => {
+  view: (h, model) => {
     const loadFailure = (message: string) =>
       h.div
         .attr('role', 'alert')
@@ -29,7 +29,14 @@ export const TodoPage = Html.component(TodoPageLogic).make({
         );
     return h.section.attrs(stylex.attrs(styles.page)).children(
       h.h1.attrs(stylex.attrs(styles.heading)).children('Todos'),
-      TodoForm(h, {}),
+      TodoForm(h, {
+        fallback: () => h.p.attr('role', 'alert').children("The form couldn't load."),
+      }),
+      model._tag === 'FailedDelete' &&
+        h.p
+          .attr('role', 'alert')
+          .attrs(stylex.attrs(styles.failure))
+          .children(`Couldn't delete "${model.title}". ${requestErrorMessage(model.error)}`),
       AsyncResult.matchWithError(h.queries.todos, {
         onInitial: () =>
           h.p.attr('role', 'status').attrs(stylex.attrs(styles.note)).children('Loading todos…'),
@@ -42,7 +49,22 @@ export const TodoPage = Html.component(TodoPageLogic).make({
                 h.ul
                   .attr('aria-label', 'Todos')
                   .attrs(stylex.attrs(styles.list))
-                  .children(todos.map((todo) => TodoItem(h, { key: todo.id, props: { todo } }))),
+                  .children(
+                    todos.map((todo) =>
+                      TodoItem(h, {
+                        key: todo.id,
+                        props: { todo },
+                        onEmit: {
+                          RequestedDelete: () => TodoPageMessage.RequestedDeleteTodoItem({ todo }),
+                        },
+                        fallback: () =>
+                          h.li
+                            .attr('role', 'alert')
+                            .attrs(stylex.attrs(styles.failure))
+                            .children(`"${todo.title}" couldn't be shown.`),
+                      }),
+                    ),
+                  ),
                 h.p.attrs(stylex.attrs(styles.note, styles.count)).children(remainingTodos(todos)),
               ),
       }),

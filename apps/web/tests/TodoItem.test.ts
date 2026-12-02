@@ -1,4 +1,4 @@
-import { DeleteTodo, SetTodoStatus } from '@cave-stack/client-runtime/modules/Todo';
+import { SetTodoStatus, TodoItemEvents } from '@cave-stack/client-runtime/modules/Todo';
 import { InternalServerError } from '@cave-stack/contracts/InternalServerError';
 import { assert, describe, it } from '@effect/vitest';
 import { Effect } from 'effect';
@@ -32,17 +32,12 @@ describe('TodoItem', () => {
     }),
   );
 
-  it.effect('deletes the todo', () =>
+  it.effect('asks its list to delete the todo', () =>
     Effect.gen(function* () {
       const s = yield* HtmlScene.make(TodoItem, { todo: openTodo });
-      const remove = HtmlLocator.role('button', { name: `Delete ${openTodo.title}` });
-      s.click(remove)
-        .expectExact(DeleteTodo)
-        .expect(remove)
-        .toHaveText('Deleting…')
-        .resolve(DeleteTodo, undefined)
-        .expect(remove)
-        .toHaveText('Delete');
+      s.click(HtmlLocator.role('button', { name: `Delete ${openTodo.title}` })).emitted(
+        TodoItemEvents.RequestedDelete(),
+      );
     }),
   );
 });

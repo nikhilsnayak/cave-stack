@@ -72,6 +72,9 @@ export class DeleteTodo extends Command.Service<DeleteTodo>()('Todo/DeleteTodo',
   args: TodoKey.fields,
   success: Schema.Void,
   error: RequestError,
+  optimistic: ({ todoId }) => [
+    Todos.patch({}, (todos) => todos.filter((todo) => todo.id !== todoId)),
+  ],
   invalidates: () => [Todos],
 }) {
   static readonly layer = this.toLayer(

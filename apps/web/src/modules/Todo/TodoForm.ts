@@ -16,7 +16,7 @@ export const TodoForm = Html.component(TodoFormLogic).make({
     const { title } = TodoFormValidation.validate(model.form).fields;
     const saving = model.submission._tag === 'Saving';
     return Form(h, {
-      onEmit: () => TodoFormMessage.SubmittedForm(),
+      onEmit: () => TodoFormMessage.RequestedCreateTodo(),
       view: (form) =>
         form
           .root(h.form)
@@ -41,7 +41,7 @@ export const TodoForm = Html.component(TodoFormLogic).make({
                           stylex.attrs(field.control, title._tag === 'Invalid' && field.invalid),
                         ),
                       props: { value: title.value },
-                      onUpdate: ({ value }) => TodoFormMessage.UpdatedTitle({ value }),
+                      onUpdate: ({ value }) => TodoFormMessage.UpdatedTitle({ title: value }),
                     }),
                     titleField
                       .error(h.p)

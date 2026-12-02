@@ -10,11 +10,10 @@ import { colors, space, text } from '#internal/theme/tokens.stylex.ts';
 export const TodoItem = Html.component(TodoItemLogic).make({
   view: (h, model) => {
     const { todo } = h.props;
-    const deleting = model._tag === 'Deleting';
     const done = todo.status === 'done';
     return h.li.attrs(stylex.attrs(styles.row)).children(
       Checkbox(h, {
-        props: { checked: done, readOnly: deleting },
+        props: { checked: done },
         onEmit: { Toggled: ({ checked }) => TodoItemMessage.ToggledDone({ checked }) },
         view: (doneCheckbox) =>
           doneCheckbox
@@ -27,13 +26,10 @@ export const TodoItem = Html.component(TodoItemLogic).make({
             ),
       }),
       h.span.attrs(stylex.attrs(styles.title, done && styles.done)).children(todo.title),
-      Button(h, {
-        props: { disabled: deleting, focusableWhenDisabled: true },
-        onPress: TodoItemMessage.RequestedDelete(),
-      })
+      Button(h, { onPress: TodoItemMessage.RequestedDelete() })
         .attr('aria-label', `Delete ${todo.title}`)
-        .attrs(stylex.attrs(button.base, button.quiet, deleting && button.disabled))
-        .children(deleting ? 'Deleting…' : 'Delete'),
+        .attrs(stylex.attrs(button.base, button.quiet))
+        .children('Delete'),
       model._tag === 'Failed' &&
         h.p
           .attr('role', 'alert')

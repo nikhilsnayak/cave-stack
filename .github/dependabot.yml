@@ -1,0 +1,39 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 3
+    groups:
+      effect:
+        patterns:
+          - effect
+          - '@effect/*'
+        exclude-patterns:
+          - '@effect/tsgo'
+      alchemy:
+        patterns:
+          - alchemy
+          - '@alchemy.run/*'
+      vite-plus:
+        patterns:
+          - vite-plus
+          - '@voidzero-dev/*'
+      stylex:
+        patterns:
+          - '@stylexjs/*'
+      typescript:
+        patterns:
+          - typescript
+          - '@effect/tsgo'
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns:
+          - '*'

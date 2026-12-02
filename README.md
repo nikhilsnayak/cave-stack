@@ -28,7 +28,7 @@ pnpm vendor:sync all
 pnpm dev
 ```
 
-Run the initial sync from a clean checkout. It commits the pinned Effect and Effect UI sources under `vendor/` for reference. On later runs, just use `pnpm dev`.
+Run the initial sync from a clean checkout. It commits the pinned Effect sources under `vendor/` for reference. On later runs, just use `pnpm dev`.
 
 Open [localhost:5173](http://localhost:5173). The backend listens on port `1337`.
 

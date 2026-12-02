@@ -41,3 +41,5 @@ Run `pnpm run ready` to check formatting and types, lint the code, run tests, an
 pnpm exec alchemy profile
 pnpm deploy
 ```
+
+Set `WEB_ORIGIN` to your web app's origin (for example `https://app.example.com`) when deploying, so browsers on other origins can't call the API. Without it, the backend allows browser requests from any origin.

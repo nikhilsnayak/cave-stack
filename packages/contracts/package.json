@@ -11,6 +11,7 @@
   "exports": {
     "./AppRpcs": "./src/AppRpcs.ts",
     "./InternalServerError": "./src/InternalServerError.ts",
+    "./RpcMiddleware": "./src/RpcMiddleware.ts",
     "./modules/*": "./src/modules/*/index.ts"
   },
   "dependencies": {

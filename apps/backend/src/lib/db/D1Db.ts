@@ -13,4 +13,4 @@ export const D1DbLayer = Layer.effect(
     const d1 = yield* Cloudflare.D1.QueryDatabase(Database);
     return yield* SQLiteD1Drizzle.makeWithDefaults({}).pipe(Effect.provide(SQL.D1Layer(d1)));
   }),
-).pipe(Layer.provide(Cloudflare.D1.QueryDatabaseBinding));
+);

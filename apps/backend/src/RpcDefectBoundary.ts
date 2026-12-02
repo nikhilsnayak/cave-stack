@@ -1,13 +1,13 @@
-import { RpcDefectBoundary as RpcDefectBoundaryService } from '@cave-stack/contracts/AppRpcs';
 import { InternalServerError } from '@cave-stack/contracts/InternalServerError';
+import { RpcDefectBoundaryMiddleware } from '@cave-stack/contracts/RpcMiddleware';
 import { Cause, Effect, Layer } from 'effect';
 import { SecureRandom } from 'effect/crypto';
 
-export const RpcDefectBoundaryLayer = Layer.effect(
-  RpcDefectBoundaryService,
+export const RpcDefectBoundaryMiddlewareLayer = Layer.effect(
+  RpcDefectBoundaryMiddleware,
   Effect.gen(function* () {
     const random = yield* SecureRandom.SecureRandom;
-    return RpcDefectBoundaryService.of((effect, { requestId, rpc }) =>
+    return RpcDefectBoundaryMiddleware.of((effect, { requestId, rpc }) =>
       effect.pipe(
         Effect.catchCauseIf(Cause.hasDies, (cause) =>
           Effect.gen(function* () {

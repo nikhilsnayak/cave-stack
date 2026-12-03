@@ -1,5 +1,5 @@
 import { TodoRpcs } from '@cave-stack/contracts/modules/Todo/Rpcs';
-import { Effect } from 'effect';
+import { Effect, Layer } from 'effect';
 
 import { TodoService } from './TodoService.ts';
 
@@ -13,4 +13,4 @@ export const TodoHandlersLayer = TodoRpcs.toLayer(
       'Todo.Delete': ({ todoId }) => todoService.remove(todoId),
     });
   }),
-);
+).pipe(Layer.provide(TodoService.layer));

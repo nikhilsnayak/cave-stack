@@ -3,9 +3,11 @@ import * as SQL from '@alchemy.run/cloudflare/D1/SQL';
 import { Effect, Layer } from 'effect';
 import { SqlClient } from 'effect/sql';
 
-import { Database } from '#database';
-
 import { snakeCaseColumns } from './ColumnNames.ts';
+
+const Database = Cloudflare.D1.Database('CaveStackDb', {
+  migrations: `${import.meta.dirname}/migrations`,
+});
 
 export const D1DbLayer = Layer.effect(
   SqlClient.SqlClient,

@@ -4,7 +4,6 @@
   "private": true,
   "type": "module",
   "imports": {
-    "#database": "./Database.ts",
     "#db": "./src/lib/db/index.ts",
     "#internal/*": "./src/*",
     "#modules/*": "./src/modules/*"

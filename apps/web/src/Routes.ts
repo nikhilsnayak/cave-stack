@@ -1,6 +1,6 @@
 import { Route } from 'effect/ui';
 
 export const AppRoute = Route.union({
-  Todos: Route.make('/'),
+  Todo: Route.make('/'),
   NotFound: Route.make('/*'),
 });

@@ -42,7 +42,7 @@ const AppTest = (url: string) =>
 
 const todoList = HtmlLocator.role('list', { name: 'Todos' });
 
-layer(AppTest(AppRoute.Todos.href()), { buildPerTest: true })('App', (it) => {
+layer(AppTest(AppRoute.Todo.href()), { buildPerTest: true })('App', (it) => {
   it.effect('adds, completes and deletes todos', () =>
     Effect.gen(function* () {
       const play = yield* HtmlPlay.make(App, Router.props(AppRoute));
@@ -71,7 +71,7 @@ layer(AppTest('/missing'), { buildPerTest: true })('App on an unknown path', (it
       const play = yield* HtmlPlay.make(App, Router.props(AppRoute));
       yield* play
         .expect(HtmlLocator.role('link', { name: 'Back to your todos' }))
-        .toHaveAttribute('href', AppRoute.Todos.href());
+        .toHaveAttribute('href', AppRoute.Todo.href());
     }),
   );
 });

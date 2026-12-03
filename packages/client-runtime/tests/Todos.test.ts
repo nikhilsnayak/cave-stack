@@ -1,4 +1,5 @@
-import { type Todo, TodoId, TodoNotFound } from '@cave-stack/contracts/modules/Todo/Schemas';
+import { TodoNotFound } from '@cave-stack/contracts/modules/Todo/Errors';
+import { type Todo, TodoId } from '@cave-stack/contracts/modules/Todo/Schemas';
 import { assert, it } from '@effect/vitest';
 import { Effect, Fiber, Layer, Ref } from 'effect';
 import { HttpClient, HttpClientError } from 'effect/http';

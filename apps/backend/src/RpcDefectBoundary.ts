@@ -1,5 +1,5 @@
-import { InternalServerError } from '@cave-stack/contracts/InternalServerError';
-import { RpcDefectBoundaryMiddleware } from '@cave-stack/contracts/RpcMiddleware';
+import { InternalServerError } from '@cave-stack/contracts/lib/Errors';
+import { RpcDefectBoundaryMiddleware } from '@cave-stack/contracts/lib/Middleware';
 import { Cause, Effect, Layer } from 'effect';
 import { SecureRandom } from 'effect/crypto';
 

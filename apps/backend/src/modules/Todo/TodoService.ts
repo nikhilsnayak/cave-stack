@@ -1,4 +1,5 @@
-import { Todo, TodoId, TodoNotFound, TodoStatus } from '@cave-stack/contracts/modules/Todo/Schemas';
+import { TodoNotFound } from '@cave-stack/contracts/modules/Todo/Errors';
+import { Todo, TodoId, TodoStatus } from '@cave-stack/contracts/modules/Todo/Schemas';
 import { Context, DateTime, Effect, Layer, Schema } from 'effect';
 import { SecureRandom } from 'effect/crypto';
 import { SqlClient, SqlSchema } from 'effect/sql';

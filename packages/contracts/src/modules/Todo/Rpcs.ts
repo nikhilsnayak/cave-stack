@@ -1,7 +1,8 @@
 import { Schema } from 'effect';
 import { Rpc, RpcGroup } from 'effect/rpc';
 
-import { Todo, TodoCreateInput, TodoKey, TodoNotFound, TodoStatusInput } from './Schemas.ts';
+import { TodoNotFound } from './Errors.ts';
+import { Todo, TodoCreateInput, TodoKey, TodoStatusInput } from './Schemas.ts';
 
 export const TodoRpcs = RpcGroup.make(
   Rpc.make('List', { payload: Schema.Void, success: Schema.Array(Todo) }),

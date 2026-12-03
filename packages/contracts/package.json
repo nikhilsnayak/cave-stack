@@ -5,12 +5,12 @@
   "type": "module",
   "sideEffects": false,
   "imports": {
+    "#lib/*": "./src/lib/*",
     "#modules/*": "./src/modules/*"
   },
   "exports": {
     "./AppRpcs": "./src/AppRpcs.ts",
-    "./InternalServerError": "./src/InternalServerError.ts",
-    "./RpcMiddleware": "./src/RpcMiddleware.ts",
+    "./lib/*": "./src/lib/*.ts",
     "./modules/*": "./src/modules/*.ts"
   },
   "dependencies": {

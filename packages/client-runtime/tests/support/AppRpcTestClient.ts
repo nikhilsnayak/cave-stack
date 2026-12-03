@@ -1,5 +1,5 @@
 import { AppRpcs } from '@cave-stack/contracts/AppRpcs';
-import { RpcDefectBoundaryMiddleware } from '@cave-stack/contracts/RpcMiddleware';
+import { RpcDefectBoundaryMiddleware } from '@cave-stack/contracts/lib/Middleware';
 import { Effect, Layer } from 'effect';
 import { type Rpc, type RpcGroup, RpcTest } from 'effect/rpc';
 

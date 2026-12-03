@@ -24,8 +24,3 @@ export type TodoKey = typeof TodoKey.Type;
 
 export const TodoStatusInput = Schema.Struct({ ...TodoKey.fields, status: TodoStatus });
 export type TodoStatusInput = typeof TodoStatusInput.Type;
-
-export class TodoNotFound extends Schema.TaggedError<
-  TodoNotFound,
-  { readonly brand: unique symbol }
->()('TodoNotFound', TodoKey.fields) {}

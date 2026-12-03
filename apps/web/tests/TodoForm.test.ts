@@ -1,5 +1,5 @@
 import { CreateTodo } from '@cave-stack/client-runtime/modules/Todo/Todos';
-import { InternalServerError } from '@cave-stack/contracts/InternalServerError';
+import { InternalServerError } from '@cave-stack/contracts/lib/Errors';
 import { describe, it } from '@effect/vitest';
 import { Effect } from 'effect';
 import { HtmlLocator, HtmlScene } from 'effect/ui/html/testing';

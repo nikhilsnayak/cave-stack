@@ -6,7 +6,7 @@ import {
   SetTodoStatus,
   Todos,
 } from '@cave-stack/client-runtime/modules/Todo/Todos';
-import { InternalServerError } from '@cave-stack/contracts/InternalServerError';
+import { InternalServerError } from '@cave-stack/contracts/lib/Errors';
 import { assert, describe, it, layer } from '@effect/vitest';
 import { Context, Deferred, Effect, Layer } from 'effect';
 import { HtmlLocator, HtmlPlay, HtmlScene } from 'effect/ui/html/testing';

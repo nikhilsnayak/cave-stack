@@ -1,4 +1,4 @@
-import { InternalServerError } from '@cave-stack/contracts/InternalServerError';
+import { InternalServerError } from '@cave-stack/contracts/lib/Errors';
 import { Schema } from 'effect';
 import { RpcClientError } from 'effect/rpc';
 

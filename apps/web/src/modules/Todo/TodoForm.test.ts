@@ -1,5 +1,5 @@
 import { openTodo } from '@cave-stack/client-runtime/modules/Todo/Fixtures';
-import { CreateTodo } from '@cave-stack/client-runtime/modules/Todo/Todos';
+import { CreateTodo } from '@cave-stack/client-runtime/modules/Todo/TodoFormLogic';
 import { InternalServerError } from '@cave-stack/contracts/lib/Errors';
 import { describe, it } from '@effect/vitest';
 import { Effect } from 'effect';

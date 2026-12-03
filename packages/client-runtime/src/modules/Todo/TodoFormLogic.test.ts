@@ -1,11 +1,15 @@
 import { InternalServerError } from '@cave-stack/contracts/lib/Errors';
+import { type Todo } from '@cave-stack/contracts/modules/Todo/Schemas';
 import { assert, describe, it } from '@effect/vitest';
-import { Effect } from 'effect';
+import { Effect, Layer, Ref } from 'effect';
+import { Query } from 'effect/ui';
 import { Story } from 'effect/ui/testing';
 
+import { AppRpcClient } from '../../AppRpcClient.ts';
+import { appRpcTestClient } from '../../AppRpcTestClient.ts';
 import { openTodo } from './Fixtures.ts';
-import { TodoFormLogic, TodoFormMessage } from './TodoFormLogic.ts';
-import { CreateTodo } from './Todos.ts';
+import { Todos } from './Queries.ts';
+import { CreateTodo, TodoFormLogic, TodoFormMessage } from './TodoFormLogic.ts';
 
 const errorId = '0193a1b2-0000-7000-8000-0000000000ff';
 
@@ -69,3 +73,33 @@ describe('TodoFormLogic', () => {
     assert.isAbove(states, 10);
   });
 });
+
+const over = (backend: Layer.Layer<AppRpcClient>) =>
+  Layer.mergeAll(Todos.layer, CreateTodo.layer).pipe(
+    Layer.provide(backend),
+    Layer.provideMerge(Query.layer()),
+  );
+
+it.effect('refetches the list after creating a todo', () =>
+  Effect.gen(function* () {
+    const stored = yield* Ref.make<ReadonlyArray<Todo>>([]);
+    const backend = Layer.effect(
+      AppRpcClient,
+      appRpcTestClient({
+        'Todo.List': () => Ref.get(stored),
+        'Todo.Create': ({ title }) => {
+          const todo = { ...openTodo, title };
+          return Ref.update(stored, (todos) => [todo, ...todos]).pipe(Effect.as(todo));
+        },
+      }),
+    );
+    yield* Effect.gen(function* () {
+      const todos = yield* Todos;
+      const before = yield* todos({});
+      const created = yield* CreateTodo.make({ title: 'Ship it' }).effect;
+      const after = yield* todos({});
+      assert.deepStrictEqual(before, []);
+      assert.deepStrictEqual(after, [created]);
+    }).pipe(Effect.provide(over(backend)));
+  }),
+);

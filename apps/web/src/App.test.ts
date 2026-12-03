@@ -1,10 +1,6 @@
+import { AppRpcClient } from '@cave-stack/client-runtime/AppRpcClient';
+import { appRpcTestClient } from '@cave-stack/client-runtime/AppRpcTestClient';
 import { doneTodo, openTodo } from '@cave-stack/client-runtime/modules/Todo/Fixtures';
-import {
-  CreateTodo,
-  DeleteTodo,
-  SetTodoStatus,
-  Todos,
-} from '@cave-stack/client-runtime/modules/Todo/Todos';
 import { type Todo, TodoId } from '@cave-stack/contracts/modules/Todo/Schemas';
 import { assert, layer } from '@effect/vitest';
 import { Effect, Layer, Ref } from 'effect';
@@ -17,35 +13,30 @@ import { AppRoute } from './Routes.ts';
 
 const newTodoId = TodoId.make('0193a1b2-0000-7000-8000-000000000003');
 
-const TodoStubs = Layer.unwrap(
+const TodoBackend = Layer.effect(
+  AppRpcClient,
   Effect.gen(function* () {
     const stored = yield* Ref.make<ReadonlyArray<Todo>>([openTodo, doneTodo]);
-    return Layer.mergeAll(
-      Todos.toLayer(Effect.succeed(() => Ref.get(stored))),
-      CreateTodo.toLayer(
-        Effect.succeed(({ title }) => {
-          const todo: Todo = { ...openTodo, id: newTodoId, title };
-          return Ref.update(stored, (todos) => [todo, ...todos]).pipe(Effect.as(todo));
+    return yield* appRpcTestClient({
+      'Todo.List': () => Ref.get(stored),
+      'Todo.Create': ({ title }) => {
+        const todo: Todo = { ...openTodo, id: newTodoId, title };
+        return Ref.update(stored, (todos) => [todo, ...todos]).pipe(Effect.as(todo));
+      },
+      'Todo.SetStatus': ({ todoId, status }) =>
+        Ref.modify(stored, (todos) => {
+          const updated = todos.map((todo) => (todo.id === todoId ? { ...todo, status } : todo));
+          const todo = updated.find(({ id }) => id === todoId) ?? openTodo;
+          return [todo, updated] as const;
         }),
-      ),
-      SetTodoStatus.toLayer(
-        Effect.succeed(({ todoId, status }) =>
-          Ref.update(stored, (todos) =>
-            todos.map((todo) => (todo.id === todoId ? { ...todo, status } : todo)),
-          ),
-        ),
-      ),
-      DeleteTodo.toLayer(
-        Effect.succeed(({ todoId }) =>
-          Ref.update(stored, (todos) => todos.filter(({ id }) => id !== todoId)),
-        ),
-      ),
-    );
+      'Todo.Delete': ({ todoId }) =>
+        Ref.update(stored, (todos) => todos.filter(({ id }) => id !== todoId)),
+    });
   }),
 );
 
 const AppTest = (url: string) =>
-  Layer.mergeAll(Router.memory({ routes: AppRoute, url }), TodoStubs).pipe(
+  Layer.mergeAll(Router.memory({ routes: AppRoute, url }), TodoBackend).pipe(
     Layer.provideMerge(TestHost.layer()),
   );
 

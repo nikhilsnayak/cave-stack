@@ -1,10 +1,28 @@
-import { TodoTitle } from '@cave-stack/contracts/modules/Todo/Schemas';
-import { Option, Schema } from 'effect';
+import { Todo, TodoCreateInput, TodoTitle } from '@cave-stack/contracts/modules/Todo/Schemas';
+import { Effect, Option, Schema } from 'effect';
 import { Command, Component, UiSchema, Validation } from 'effect/ui';
 
 import { RequestError } from '#lib/rpc/RequestError.ts';
+import { catchResponseDefects } from '#lib/rpc/RequestPolicy.ts';
 
-import { CreateTodo } from './Todos.ts';
+import { AppRpcClient } from '../../AppRpcClient.ts';
+import { Todos } from './Queries.ts';
+
+export class CreateTodo extends Command.Service<CreateTodo>()('Todo/CreateTodo', {
+  args: TodoCreateInput.fields,
+  success: Todo,
+  error: RequestError,
+  invalidates: () => [Todos],
+}) {
+  static readonly layer = this.toLayer(
+    Effect.gen(function* () {
+      const client = yield* AppRpcClient;
+      return (input) => client['Todo.Create'](input).pipe(catchResponseDefects);
+    }),
+  );
+}
+
+export const TodoFormLayer = CreateTodo.layer;
 
 const TitleInput = Schema.Trim.pipe(Schema.decodeTo(TodoTitle));
 const parseTitle = Schema.decodeOption(TitleInput);

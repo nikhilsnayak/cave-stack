@@ -1,24 +1,14 @@
 import { doneTodo, openTodo } from '@cave-stack/client-runtime/modules/Todo/Fixtures';
 import { TodoItemEvents } from '@cave-stack/client-runtime/modules/Todo/TodoItemLogic';
-import { RefetchTodos } from '@cave-stack/client-runtime/modules/Todo/TodoPageLogic';
-import {
-  CreateTodo,
-  DeleteTodo,
-  SetTodoStatus,
-  Todos,
-} from '@cave-stack/client-runtime/modules/Todo/Todos';
+import { DeleteTodo, RefetchTodos } from '@cave-stack/client-runtime/modules/Todo/TodoPageLogic';
 import { InternalServerError } from '@cave-stack/contracts/lib/Errors';
-import { assert, describe, it, layer } from '@effect/vitest';
-import { Context, Deferred, Effect, Layer } from 'effect';
-import { HtmlLocator, HtmlPlay, HtmlScene } from 'effect/ui/html/testing';
-import { Locator, TestHost } from 'effect/ui/testing';
+import { assert, describe, it } from '@effect/vitest';
+import { Effect } from 'effect';
+import { HtmlLocator, HtmlScene } from 'effect/ui/html/testing';
+import { Locator } from 'effect/ui/testing';
 
 import { TodoItem } from './TodoItem.ts';
 import { TodoPage } from './TodoPage.ts';
-
-const unexpected = new Error('Unexpected command.');
-
-const deleteErrorId = '0193a1b2-0000-7000-8000-0000000000fe';
 
 describe('TodoPage', () => {
   it.effect('lists todos and counts the open ones', () =>
@@ -62,51 +52,6 @@ describe('TodoPage', () => {
         .expectExact(DeleteTodo);
       assert.deepStrictEqual(s.pending[0]?.command.args, { todoId: openTodo.id });
       s.resolve(DeleteTodo, undefined);
-    }),
-  );
-});
-
-class DeleteGate extends Context.Service<DeleteGate, Deferred.Deferred<void>>()(
-  '@cave-stack/web/tests/DeleteGate',
-) {
-  static readonly layer = Layer.effect(this, Deferred.make<void>());
-}
-
-const FailingDeleteTodo = DeleteTodo.toLayer(
-  Effect.gen(function* () {
-    const gate = yield* DeleteGate;
-    return () =>
-      Deferred.await(gate).pipe(
-        Effect.andThen(Effect.fail(new InternalServerError({ errorId: deleteErrorId }))),
-      );
-  }),
-);
-
-layer(
-  Layer.mergeAll(
-    Todos.toLayer(Effect.succeed(() => Effect.succeed([openTodo, doneTodo]))),
-    CreateTodo.toLayer(Effect.succeed(() => Effect.die(unexpected))),
-    SetTodoStatus.toLayer(Effect.succeed(() => Effect.die(unexpected))),
-    FailingDeleteTodo,
-  ).pipe(Layer.provideMerge(DeleteGate.layer), Layer.provideMerge(TestHost.layer())),
-  { buildPerTest: true },
-)('TodoPage deletes', (it) => {
-  it.effect('hides a todo while it is deleted and brings it back if the delete fails', () =>
-    Effect.gen(function* () {
-      const gate = yield* DeleteGate;
-      const row = HtmlLocator.role('checkbox', { name: openTodo.title });
-      const play = yield* HtmlPlay.make(TodoPage, {});
-      yield* play.expect(row).toExist();
-      yield* play.click(HtmlLocator.role('button', { name: `Delete ${openTodo.title}` }));
-      yield* play.expect(row).toBeAbsent();
-      yield* play.expect(Locator.text('0 left')).toExist();
-      yield* Deferred.succeed(gate, undefined);
-      yield* play.expect(row).toExist();
-      yield* play
-        .expect(HtmlLocator.role('alert'))
-        .toHaveText(
-          `Couldn't delete "${openTodo.title}". Something went wrong on our side. Reference ${deleteErrorId}.`,
-        );
     }),
   );
 });

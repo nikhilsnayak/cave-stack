@@ -1,6 +1,8 @@
 import { doneTodo, openTodo } from '@cave-stack/client-runtime/modules/Todo/Fixtures';
-import { TodoItemEvents } from '@cave-stack/client-runtime/modules/Todo/TodoItemLogic';
-import { SetTodoStatus } from '@cave-stack/client-runtime/modules/Todo/Todos';
+import {
+  SetTodoStatus,
+  TodoItemEvents,
+} from '@cave-stack/client-runtime/modules/Todo/TodoItemLogic';
 import { InternalServerError } from '@cave-stack/contracts/lib/Errors';
 import { assert, describe, it } from '@effect/vitest';
 import { Effect } from 'effect';

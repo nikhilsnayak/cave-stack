@@ -1,10 +1,40 @@
-import { Todo } from '@cave-stack/contracts/modules/Todo/Schemas';
-import { Schema } from 'effect';
+import { Todo, TodoStatusInput } from '@cave-stack/contracts/modules/Todo/Schemas';
+import { Effect, Schema } from 'effect';
 import { Command, Component, UiSchema } from 'effect/ui';
 
 import { RequestError } from '#lib/rpc/RequestError.ts';
+import { withRequestPolicy } from '#lib/rpc/RequestPolicy.ts';
 
-import { SetTodoStatus } from './Todos.ts';
+import { AppRpcClient } from '../../AppRpcClient.ts';
+import { Todos } from './Queries.ts';
+
+export class SetTodoStatus extends Command.Service<SetTodoStatus>()('Todo/SetTodoStatus', {
+  args: TodoStatusInput.fields,
+  success: Schema.Void,
+  error: RequestError,
+  mode: 'queue',
+  group: ['todoId'],
+  optimistic: ({ todoId, status }) => [
+    Todos.patch({}, (todos) =>
+      todos.map((todo) => (todo.id === todoId ? { ...todo, status } : todo)),
+    ),
+  ],
+  invalidates: () => [Todos],
+}) {
+  static readonly layer = this.toLayer(
+    Effect.gen(function* () {
+      const client = yield* AppRpcClient;
+      return (input) =>
+        client['Todo.SetStatus'](input).pipe(
+          Effect.asVoid,
+          Effect.catchTag('TodoNotFound', () => Effect.void),
+          withRequestPolicy,
+        );
+    }),
+  );
+}
+
+export const TodoItemLayer = SetTodoStatus.layer;
 
 export const TodoItemMessage = UiSchema.TaggedEnum({
   ToggledDone: { checked: Schema.Boolean },

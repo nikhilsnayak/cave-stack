@@ -1,5 +1,4 @@
 import { AppRpcClient } from '@cave-stack/client-runtime/AppRpcClient';
-import { TodoLayer } from '@cave-stack/client-runtime/modules/Todo/Todos';
 import { Effect, Layer } from 'effect';
 import { FetchHttpClient } from 'effect/http';
 import { Router } from 'effect/ui';
@@ -18,8 +17,7 @@ if (!root) {
 }
 
 const Main = BrowserHost.mount(App, Router.props(AppRoute), root).pipe(
-  Layer.provide([BrowserRouter.layer({ routes: AppRoute }), TodoLayer]),
-  Layer.provide(AppRpcClient.layerHttp(backendUrl)),
+  Layer.provide([BrowserRouter.layer({ routes: AppRoute }), AppRpcClient.layerHttp(backendUrl)]),
   Layer.provide(FetchHttpClient.layer),
 );
 

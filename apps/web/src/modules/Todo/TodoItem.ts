@@ -1,4 +1,4 @@
-import { requestErrorMessage } from '@cave-stack/client-runtime/AppRpcClient';
+import { requestErrorMessage } from '@cave-stack/client-runtime/lib/rpc/RequestError';
 import { TodoItemLogic, TodoItemMessage } from '@cave-stack/client-runtime/modules/Todo';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';

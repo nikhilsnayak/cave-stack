@@ -5,7 +5,8 @@ import { HttpClient, HttpClientError } from 'effect/http';
 import { TestClock } from 'effect/testing';
 import { Query } from 'effect/ui';
 
-import { AppRpcClient, requestErrorMessage } from '#internal/AppRpcClient.ts';
+import { AppRpcClient } from '#internal/AppRpcClient.ts';
+import { requestErrorMessage } from '#lib/rpc/RequestError.ts';
 import { CreateTodo, DeleteTodo, SetTodoStatus, Todos } from '#modules/Todo/Todos.ts';
 
 import { appRpcTestClient } from './support/AppRpcTestClient.ts';

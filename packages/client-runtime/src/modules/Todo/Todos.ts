@@ -7,12 +7,9 @@ import {
 import { Effect, Layer, Schema } from 'effect';
 import { Command, Query } from 'effect/ui';
 
-import {
-  AppRpcClient,
-  catchResponseDefects,
-  RequestError,
-  withRequestPolicy,
-} from '#internal/AppRpcClient.ts';
+import { AppRpcClient } from '#internal/AppRpcClient.ts';
+import { RequestError } from '#lib/rpc/RequestError.ts';
+import { catchResponseDefects, withRequestPolicy } from '#lib/rpc/RequestPolicy.ts';
 
 export class Todos extends Query.Service<Todos>()('Todo/Todos', {
   args: {},

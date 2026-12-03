@@ -4,7 +4,8 @@ import { HttpClient } from 'effect/http';
 import { TestClock } from 'effect/testing';
 import { Query } from 'effect/ui';
 
-import { AppRpcClient, requestTimeout } from '#internal/AppRpcClient.ts';
+import { AppRpcClient } from '#internal/AppRpcClient.ts';
+import { requestTimeout } from '#lib/rpc/RequestPolicy.ts';
 import { Todos } from '#modules/Todo/Todos.ts';
 
 const silentBackend = Layer.merge(Todos.layer, Query.layer()).pipe(

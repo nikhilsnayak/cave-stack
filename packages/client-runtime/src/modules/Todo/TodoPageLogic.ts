@@ -1,7 +1,7 @@
 import { Todo, TodoTitle } from '@cave-stack/contracts/modules/Todo';
 import { Command, Component, Head, UiSchema } from 'effect/ui';
 
-import { RequestError } from '#internal/AppRpcClient.ts';
+import { RequestError } from '#lib/rpc/RequestError.ts';
 
 import { DeleteTodo, Todos } from './Todos.ts';
 

@@ -2,7 +2,7 @@ import { Todo } from '@cave-stack/contracts/modules/Todo';
 import { Schema } from 'effect';
 import { Command, Component, UiSchema } from 'effect/ui';
 
-import { RequestError } from '#internal/AppRpcClient.ts';
+import { RequestError } from '#lib/rpc/RequestError.ts';
 
 import { SetTodoStatus } from './Todos.ts';
 

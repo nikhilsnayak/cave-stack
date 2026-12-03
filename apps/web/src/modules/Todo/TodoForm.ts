@@ -1,4 +1,4 @@
-import { requestErrorMessage } from '@cave-stack/client-runtime/AppRpcClient';
+import { requestErrorMessage } from '@cave-stack/client-runtime/lib/rpc/RequestError';
 import {
   TodoFormLogic,
   TodoFormMessage,

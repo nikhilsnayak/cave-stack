@@ -7,11 +7,11 @@ import { TestClock } from 'effect/testing';
 import { Query } from 'effect/ui';
 
 import { requestErrorMessage } from '#lib/rpc/RequestError.ts';
-import { CreateTodo, DeleteTodo, SetTodoStatus, Todos } from '#modules/Todo/Todos.ts';
 
-import { AppRpcClient } from '../src/AppRpcClient.ts';
-import { appRpcTestClient } from './support/AppRpcTestClient.ts';
-import { openTodo } from './support/todos.ts';
+import { AppRpcClient } from '../../AppRpcClient.ts';
+import { appRpcTestClient } from '../../AppRpcTestClient.ts';
+import { openTodo } from './Fixtures.ts';
+import { CreateTodo, DeleteTodo, SetTodoStatus, Todos } from './Todos.ts';
 
 const missing = TodoId.make('00000000-0000-4000-8000-000000000000');
 

@@ -5,9 +5,9 @@ import { TestClock } from 'effect/testing';
 import { Query } from 'effect/ui';
 
 import { requestTimeout } from '#lib/rpc/RequestPolicy.ts';
-import { Todos } from '#modules/Todo/Todos.ts';
 
-import { AppRpcClient } from '../src/AppRpcClient.ts';
+import { AppRpcClient } from './AppRpcClient.ts';
+import { Todos } from './modules/Todo/Todos.ts';
 
 const silentBackend = Layer.merge(Todos.layer, Query.layer()).pipe(
   Layer.provide(AppRpcClient.layerHttp('http://backend.test')),

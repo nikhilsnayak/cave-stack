@@ -4,7 +4,8 @@ import { Effect, Layer } from 'effect';
 import { SecureRandom } from 'effect/crypto';
 
 import { SqliteDbLayer } from '#lib/db/SqliteDb.ts';
-import { TodoService } from '#modules/Todo/TodoService.ts';
+
+import { TodoService } from './TodoService.ts';
 
 const missing = TodoId.make('00000000-0000-4000-8000-000000000000');
 

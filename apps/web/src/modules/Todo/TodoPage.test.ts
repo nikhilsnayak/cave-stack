@@ -1,3 +1,4 @@
+import { doneTodo, openTodo } from '@cave-stack/client-runtime/modules/Todo/Fixtures';
 import { TodoItemEvents } from '@cave-stack/client-runtime/modules/Todo/TodoItemLogic';
 import { RefetchTodos } from '@cave-stack/client-runtime/modules/Todo/TodoPageLogic';
 import {
@@ -12,10 +13,8 @@ import { Context, Deferred, Effect, Layer } from 'effect';
 import { HtmlLocator, HtmlPlay, HtmlScene } from 'effect/ui/html/testing';
 import { Locator, TestHost } from 'effect/ui/testing';
 
-import { TodoItem } from '#modules/Todo/TodoItem.ts';
-import { TodoPage } from '#modules/Todo/TodoPage.ts';
-
-import { doneTodo, openTodo } from './support/todos.ts';
+import { TodoItem } from './TodoItem.ts';
+import { TodoPage } from './TodoPage.ts';
 
 const unexpected = new Error('Unexpected command.');
 

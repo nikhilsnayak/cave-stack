@@ -1,3 +1,4 @@
+import { doneTodo, openTodo } from '@cave-stack/client-runtime/modules/Todo/Fixtures';
 import {
   CreateTodo,
   DeleteTodo,
@@ -11,9 +12,8 @@ import { Router } from 'effect/ui';
 import { HtmlLocator, HtmlPlay } from 'effect/ui/html/testing';
 import { Locator, TestHost } from 'effect/ui/testing';
 
-import { App } from '../src/App.ts';
-import { AppRoute } from '../src/Routes.ts';
-import { doneTodo, openTodo } from './support/todos.ts';
+import { App } from './App.ts';
+import { AppRoute } from './Routes.ts';
 
 const newTodoId = TodoId.make('0193a1b2-0000-7000-8000-000000000003');
 

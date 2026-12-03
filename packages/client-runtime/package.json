@@ -5,11 +5,11 @@
   "type": "module",
   "sideEffects": false,
   "imports": {
-    "#lib/*": "./src/lib/*",
-    "#modules/*": "./src/modules/*"
+    "#lib/*": "./src/lib/*"
   },
   "exports": {
     "./AppRpcClient": "./src/AppRpcClient.ts",
+    "./AppRpcTestClient": "./src/AppRpcTestClient.ts",
     "./lib/*": "./src/lib/*.ts",
     "./modules/*": "./src/modules/*.ts"
   },

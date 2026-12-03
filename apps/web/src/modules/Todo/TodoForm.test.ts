@@ -1,3 +1,4 @@
+import { openTodo } from '@cave-stack/client-runtime/modules/Todo/Fixtures';
 import { CreateTodo } from '@cave-stack/client-runtime/modules/Todo/Todos';
 import { InternalServerError } from '@cave-stack/contracts/lib/Errors';
 import { describe, it } from '@effect/vitest';
@@ -6,9 +7,7 @@ import { HtmlLocator, HtmlScene } from 'effect/ui/html/testing';
 import { Form, FormEvents } from 'effect/ui/kit';
 import { Locator } from 'effect/ui/testing';
 
-import { TodoForm } from '#modules/Todo/TodoForm.ts';
-
-import { openTodo } from './support/todos.ts';
+import { TodoForm } from './TodoForm.ts';
 
 const title = HtmlLocator.role('textbox', { name: 'Todo' });
 const submit = FormEvents.Submitted({ fields: {}, entries: [] });

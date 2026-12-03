@@ -3,16 +3,15 @@ import { assert, describe, it } from '@effect/vitest';
 import { Effect } from 'effect';
 import { Story } from 'effect/ui/testing';
 
+import { doneTodo, openTodo } from './Fixtures.ts';
 import {
   RefetchTodos,
   remainingTodos,
   TodoPageLogic,
   TodoPageMessage,
   TodoPageModel,
-} from '#modules/Todo/TodoPageLogic.ts';
-import { DeleteTodo } from '#modules/Todo/Todos.ts';
-
-import { doneTodo, openTodo } from './support/todos.ts';
+} from './TodoPageLogic.ts';
+import { DeleteTodo } from './Todos.ts';
 
 const errorId = '0193a1b2-0000-7000-8000-0000000000ff';
 

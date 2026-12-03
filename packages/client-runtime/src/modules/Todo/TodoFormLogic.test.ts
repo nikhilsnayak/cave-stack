@@ -3,10 +3,9 @@ import { assert, describe, it } from '@effect/vitest';
 import { Effect } from 'effect';
 import { Story } from 'effect/ui/testing';
 
-import { TodoFormLogic, TodoFormMessage } from '#modules/Todo/TodoFormLogic.ts';
-import { CreateTodo } from '#modules/Todo/Todos.ts';
-
-import { openTodo } from './support/todos.ts';
+import { openTodo } from './Fixtures.ts';
+import { TodoFormLogic, TodoFormMessage } from './TodoFormLogic.ts';
+import { CreateTodo } from './Todos.ts';
 
 const errorId = '0193a1b2-0000-7000-8000-0000000000ff';
 

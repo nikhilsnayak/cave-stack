@@ -1,3 +1,4 @@
+import { doneTodo, openTodo } from '@cave-stack/client-runtime/modules/Todo/Fixtures';
 import { TodoItemEvents } from '@cave-stack/client-runtime/modules/Todo/TodoItemLogic';
 import { SetTodoStatus } from '@cave-stack/client-runtime/modules/Todo/Todos';
 import { InternalServerError } from '@cave-stack/contracts/lib/Errors';
@@ -6,9 +7,7 @@ import { Effect } from 'effect';
 import { HtmlLocator, HtmlScene } from 'effect/ui/html/testing';
 import { Checkbox } from 'effect/ui/kit';
 
-import { TodoItem } from '#modules/Todo/TodoItem.ts';
-
-import { doneTodo, openTodo } from './support/todos.ts';
+import { TodoItem } from './TodoItem.ts';
 
 const errorId = '0193a1b2-0000-7000-8000-0000000000ff';
 

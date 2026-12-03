@@ -1,15 +1,20 @@
 import * as Cloudflare from '@alchemy.run/cloudflare';
-import { AppRpcSerialization, rpcPath } from '@cave-stack/contracts/AppRpcs';
+import { AppRpcs, AppRpcSerialization, rpcPath } from '@cave-stack/contracts/AppRpcs';
 import { Config, Effect, Layer, Option } from 'effect';
 import { SecureRandom } from 'effect/crypto';
 import { HttpRouter } from 'effect/http';
 import { RpcServer } from 'effect/rpc';
 
 import { D1DbLayer } from '#lib/db/D1Db.ts';
+import { HealthRoute } from '#lib/http/HealthRoute.ts';
+import { RpcDefectBoundaryMiddlewareLayer } from '#lib/rpc/RpcDefectBoundary.ts';
+import { TodoHandlersLayer } from '#modules/Todo/Handlers.ts';
 import { TodoService } from '#modules/Todo/TodoService.ts';
 
-import { HealthRoute } from './HealthRoute.ts';
-import { RpcLayer } from './Rpc.ts';
+const RpcLayer = RpcServer.layer(AppRpcs).pipe(
+  Layer.provide(TodoHandlersLayer),
+  Layer.provide(RpcDefectBoundaryMiddlewareLayer),
+);
 
 const CorsLayer = Layer.unwrap(
   Effect.gen(function* () {

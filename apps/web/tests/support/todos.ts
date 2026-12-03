@@ -1,4 +1,4 @@
-import { type Todo, TodoId } from '@cave-stack/contracts/modules/Todo';
+import { type Todo, TodoId } from '@cave-stack/contracts/modules/Todo/Schemas';
 import { DateTime } from 'effect';
 
 const createdAt = DateTime.makeUnsafe('2026-11-02T09:00:00Z');

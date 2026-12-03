@@ -3,17 +3,16 @@ import {
   DeleteTodo,
   SetTodoStatus,
   Todos,
-} from '@cave-stack/client-runtime/modules/Todo';
-import { type Todo, TodoId } from '@cave-stack/contracts/modules/Todo';
+} from '@cave-stack/client-runtime/modules/Todo/Todos';
+import { type Todo, TodoId } from '@cave-stack/contracts/modules/Todo/Schemas';
 import { assert, layer } from '@effect/vitest';
 import { Effect, Layer, Ref } from 'effect';
 import { Router } from 'effect/ui';
 import { HtmlLocator, HtmlPlay } from 'effect/ui/html/testing';
 import { Locator, TestHost } from 'effect/ui/testing';
 
-import { App } from '#internal/App.ts';
-import { AppRoute } from '#internal/Routes.ts';
-
+import { App } from '../src/App.ts';
+import { AppRoute } from '../src/Routes.ts';
 import { doneTodo, openTodo } from './support/todos.ts';
 
 const newTodoId = TodoId.make('0193a1b2-0000-7000-8000-000000000003');

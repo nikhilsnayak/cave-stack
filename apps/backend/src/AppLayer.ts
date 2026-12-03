@@ -5,7 +5,7 @@ import { SecureRandom } from 'effect/crypto';
 import { HttpRouter } from 'effect/http';
 import { RpcServer } from 'effect/rpc';
 
-import { D1DbLayer } from '#db';
+import { D1DbLayer } from '#lib/db/D1Db.ts';
 import { TodoService } from '#modules/Todo/TodoService.ts';
 
 import { HealthRoute } from './HealthRoute.ts';

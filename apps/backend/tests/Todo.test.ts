@@ -1,9 +1,9 @@
-import { TodoId } from '@cave-stack/contracts/modules/Todo';
+import { TodoId } from '@cave-stack/contracts/modules/Todo/Schemas';
 import { assert, layer } from '@effect/vitest';
 import { Effect, Layer } from 'effect';
 import { SecureRandom } from 'effect/crypto';
 
-import { SqliteDbLayer } from '#internal/lib/db/SqliteDb.ts';
+import { SqliteDbLayer } from '#lib/db/SqliteDb.ts';
 import { TodoService } from '#modules/Todo/TodoService.ts';
 
 const missing = TodoId.make('00000000-0000-4000-8000-000000000000');

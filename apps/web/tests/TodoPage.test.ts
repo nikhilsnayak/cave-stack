@@ -1,11 +1,11 @@
+import { TodoItemEvents } from '@cave-stack/client-runtime/modules/Todo/TodoItemLogic';
+import { RefetchTodos } from '@cave-stack/client-runtime/modules/Todo/TodoPageLogic';
 import {
   CreateTodo,
   DeleteTodo,
-  RefetchTodos,
   SetTodoStatus,
-  TodoItemEvents,
   Todos,
-} from '@cave-stack/client-runtime/modules/Todo';
+} from '@cave-stack/client-runtime/modules/Todo/Todos';
 import { InternalServerError } from '@cave-stack/contracts/InternalServerError';
 import { assert, describe, it, layer } from '@effect/vitest';
 import { Context, Deferred, Effect, Layer } from 'effect';

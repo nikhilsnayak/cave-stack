@@ -1,5 +1,5 @@
 import { AppRpcClient } from '@cave-stack/client-runtime/AppRpcClient';
-import { TodoLayer } from '@cave-stack/client-runtime/modules/Todo';
+import { TodoLayer } from '@cave-stack/client-runtime/modules/Todo/Todos';
 import { Effect, Layer } from 'effect';
 import { FetchHttpClient } from 'effect/http';
 import { Router } from 'effect/ui';

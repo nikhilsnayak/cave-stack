@@ -1,4 +1,5 @@
-import { SetTodoStatus, TodoItemEvents } from '@cave-stack/client-runtime/modules/Todo';
+import { TodoItemEvents } from '@cave-stack/client-runtime/modules/Todo/TodoItemLogic';
+import { SetTodoStatus } from '@cave-stack/client-runtime/modules/Todo/Todos';
 import { InternalServerError } from '@cave-stack/contracts/InternalServerError';
 import { assert, describe, it } from '@effect/vitest';
 import { Effect } from 'effect';

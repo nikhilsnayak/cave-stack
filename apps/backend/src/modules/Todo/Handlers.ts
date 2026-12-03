@@ -1,4 +1,4 @@
-import { TodoRpcs } from '@cave-stack/contracts/modules/Todo';
+import { TodoRpcs } from '@cave-stack/contracts/modules/Todo/Rpcs';
 import { Effect } from 'effect';
 
 import { TodoService } from './TodoService.ts';

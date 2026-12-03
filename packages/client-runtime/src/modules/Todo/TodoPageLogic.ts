@@ -1,4 +1,4 @@
-import { Todo, TodoTitle } from '@cave-stack/contracts/modules/Todo';
+import { Todo, TodoTitle } from '@cave-stack/contracts/modules/Todo/Schemas';
 import { Command, Component, Head, UiSchema } from 'effect/ui';
 
 import { RequestError } from '#lib/rpc/RequestError.ts';

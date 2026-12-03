@@ -1,7 +1,8 @@
 import { RpcSerialization } from 'effect/rpc';
 
-import { RpcDefectBoundaryMiddleware } from '#internal/RpcMiddleware.ts';
 import { TodoRpcs } from '#modules/Todo/Rpcs.ts';
+
+import { RpcDefectBoundaryMiddleware } from './RpcMiddleware.ts';
 
 export const AppRpcs = TodoRpcs.middleware(RpcDefectBoundaryMiddleware);
 

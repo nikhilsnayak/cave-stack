@@ -5,14 +5,13 @@
   "type": "module",
   "sideEffects": false,
   "imports": {
-    "#internal/*": "./src/*",
     "#modules/*": "./src/modules/*"
   },
   "exports": {
     "./AppRpcs": "./src/AppRpcs.ts",
     "./InternalServerError": "./src/InternalServerError.ts",
     "./RpcMiddleware": "./src/RpcMiddleware.ts",
-    "./modules/*": "./src/modules/*/index.ts"
+    "./modules/*": "./src/modules/*.ts"
   },
   "dependencies": {
     "effect": "catalog:"

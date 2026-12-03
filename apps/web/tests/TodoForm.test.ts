@@ -1,4 +1,4 @@
-import { CreateTodo } from '@cave-stack/client-runtime/modules/Todo';
+import { CreateTodo } from '@cave-stack/client-runtime/modules/Todo/Todos';
 import { InternalServerError } from '@cave-stack/contracts/InternalServerError';
 import { describe, it } from '@effect/vitest';
 import { Effect } from 'effect';

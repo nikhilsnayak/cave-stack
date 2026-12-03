@@ -3,7 +3,8 @@ import { assert, describe, it } from '@effect/vitest';
 import { Effect } from 'effect';
 import { Story } from 'effect/ui/testing';
 
-import { CreateTodo, TodoFormLogic, TodoFormMessage } from '#modules/Todo/index.ts';
+import { TodoFormLogic, TodoFormMessage } from '#modules/Todo/TodoFormLogic.ts';
+import { CreateTodo } from '#modules/Todo/Todos.ts';
 
 import { openTodo } from './support/todos.ts';
 

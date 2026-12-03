@@ -1,14 +1,14 @@
-import { type Todo, TodoId, TodoNotFound } from '@cave-stack/contracts/modules/Todo';
+import { type Todo, TodoId, TodoNotFound } from '@cave-stack/contracts/modules/Todo/Schemas';
 import { assert, it } from '@effect/vitest';
 import { Effect, Fiber, Layer, Ref } from 'effect';
 import { HttpClient, HttpClientError } from 'effect/http';
 import { TestClock } from 'effect/testing';
 import { Query } from 'effect/ui';
 
-import { AppRpcClient } from '#internal/AppRpcClient.ts';
 import { requestErrorMessage } from '#lib/rpc/RequestError.ts';
 import { CreateTodo, DeleteTodo, SetTodoStatus, Todos } from '#modules/Todo/Todos.ts';
 
+import { AppRpcClient } from '../src/AppRpcClient.ts';
 import { appRpcTestClient } from './support/AppRpcTestClient.ts';
 import { openTodo } from './support/todos.ts';
 

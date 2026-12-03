@@ -1,4 +1,4 @@
-import { Todo } from '@cave-stack/contracts/modules/Todo';
+import { Todo } from '@cave-stack/contracts/modules/Todo/Schemas';
 import { Schema } from 'effect';
 import { Command, Component, UiSchema } from 'effect/ui';
 

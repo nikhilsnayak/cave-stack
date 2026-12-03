@@ -4,8 +4,7 @@
   "private": true,
   "type": "module",
   "imports": {
-    "#db": "./src/lib/db/index.ts",
-    "#internal/*": "./src/*",
+    "#lib/*": "./src/lib/*",
     "#modules/*": "./src/modules/*"
   },
   "exports": {

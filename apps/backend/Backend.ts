@@ -2,7 +2,7 @@ import * as Cloudflare from '@alchemy.run/cloudflare';
 import { Config, Effect, Logger } from 'effect';
 import { HttpRouter } from 'effect/http';
 
-import { AppLayer } from '#internal/AppLayer.ts';
+import { AppLayer } from './src/AppLayer.ts';
 
 export const compatibility = { date: '2026-10-26', flags: ['new_module_registry'] };
 

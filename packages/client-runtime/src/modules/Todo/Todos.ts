@@ -3,13 +3,14 @@ import {
   TodoCreateInput,
   TodoKey,
   TodoStatusInput,
-} from '@cave-stack/contracts/modules/Todo';
+} from '@cave-stack/contracts/modules/Todo/Schemas';
 import { Effect, Layer, Schema } from 'effect';
 import { Command, Query } from 'effect/ui';
 
-import { AppRpcClient } from '#internal/AppRpcClient.ts';
 import { RequestError } from '#lib/rpc/RequestError.ts';
 import { catchResponseDefects, withRequestPolicy } from '#lib/rpc/RequestPolicy.ts';
+
+import { AppRpcClient } from '../../AppRpcClient.ts';
 
 export class Todos extends Query.Service<Todos>()('Todo/Todos', {
   args: {},

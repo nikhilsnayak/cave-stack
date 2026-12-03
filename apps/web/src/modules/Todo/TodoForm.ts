@@ -3,13 +3,13 @@ import {
   TodoFormLogic,
   TodoFormMessage,
   TodoFormValidation,
-} from '@cave-stack/client-runtime/modules/Todo';
+} from '@cave-stack/client-runtime/modules/Todo/TodoFormLogic';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { Button, Field, fieldValidationProps, Form, Input } from 'effect/ui/kit';
 
-import { button, field } from '#internal/theme/controls.ts';
-import { space } from '#internal/theme/tokens.stylex.ts';
+import { button, field } from '#theme/controls.ts';
+import { space } from '#theme/tokens.stylex.ts';
 
 export const TodoForm = Html.component(TodoFormLogic).make({
   view: (h, model) => {

@@ -1,4 +1,4 @@
-import { TodoTitle } from '@cave-stack/contracts/modules/Todo';
+import { TodoTitle } from '@cave-stack/contracts/modules/Todo/Schemas';
 import { Option, Schema } from 'effect';
 import { Command, Component, UiSchema, Validation } from 'effect/ui';
 

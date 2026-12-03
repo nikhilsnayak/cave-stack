@@ -3,12 +3,8 @@ import { assert, describe, it } from '@effect/vitest';
 import { Effect } from 'effect';
 import { Story } from 'effect/ui/testing';
 
-import {
-  SetTodoStatus,
-  TodoItemEvents,
-  TodoItemLogic,
-  TodoItemMessage,
-} from '#modules/Todo/index.ts';
+import { TodoItemEvents, TodoItemLogic, TodoItemMessage } from '#modules/Todo/TodoItemLogic.ts';
+import { SetTodoStatus } from '#modules/Todo/Todos.ts';
 
 import { openTodo } from './support/todos.ts';
 

@@ -1,11 +1,14 @@
 import { requestErrorMessage } from '@cave-stack/client-runtime/lib/rpc/RequestError';
-import { TodoItemLogic, TodoItemMessage } from '@cave-stack/client-runtime/modules/Todo';
+import {
+  TodoItemLogic,
+  TodoItemMessage,
+} from '@cave-stack/client-runtime/modules/Todo/TodoItemLogic';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { Button, Checkbox } from 'effect/ui/kit';
 
-import { button, checkbox } from '#internal/theme/controls.ts';
-import { colors, space, text } from '#internal/theme/tokens.stylex.ts';
+import { button, checkbox } from '#theme/controls.ts';
+import { colors, space, text } from '#theme/tokens.stylex.ts';
 
 export const TodoItem = Html.component(TodoItemLogic).make({
   view: (h, model) => {

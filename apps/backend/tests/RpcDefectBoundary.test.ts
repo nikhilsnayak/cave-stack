@@ -5,7 +5,7 @@ import { Effect, Layer, Logger, Schema } from 'effect';
 import { SecureRandom } from 'effect/crypto';
 import { Rpc, RpcGroup, RpcTest } from 'effect/rpc';
 
-import { RpcDefectBoundaryMiddlewareLayer } from '#internal/RpcDefectBoundary.ts';
+import { RpcDefectBoundaryMiddlewareLayer } from '../src/RpcDefectBoundary.ts';
 
 const TestRpcs = RpcGroup.make(Rpc.make('Test.Defect', { success: Schema.Void })).middleware(
   RpcDefectBoundaryMiddleware,

@@ -4,13 +4,13 @@ import { Effect } from 'effect';
 import { Story } from 'effect/ui/testing';
 
 import {
-  DeleteTodo,
   RefetchTodos,
   remainingTodos,
   TodoPageLogic,
   TodoPageMessage,
   TodoPageModel,
-} from '#modules/Todo/index.ts';
+} from '#modules/Todo/TodoPageLogic.ts';
+import { DeleteTodo } from '#modules/Todo/Todos.ts';
 
 import { doneTodo, openTodo } from './support/todos.ts';
 

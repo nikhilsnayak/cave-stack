@@ -57,9 +57,9 @@ packages/contracts/src/
     Middleware.ts              RPC middleware the domain defines, and the services it provides
 
 apps/backend/
-  Backend.ts                   entry point: the Worker, logging, telemetry
+  Backend.ts                   entry point: the Worker, logging, telemetry, WEB_ORIGIN
   src/
-    AppLayer.ts                entry point: RPC server, middleware, routes, CORS, SQL client
+    AppLayer.ts                entry point: RPC server, middleware, routes, CORS for WEB_ORIGIN, SQL client
     lib/                       db/ (the D1 database, SQL client, migrations), rpc/, http/
     modules/<Domain>/
       <Domain>Service.ts       the domain's data access and rules over the SQL client
@@ -80,12 +80,12 @@ apps/web/
   Web.ts                       Alchemy resource
   src/
     Main.ts                    entry point: mounts App, provides platform layers
-    App.ts                     entry point: the root component, routes to pages, root-owned state
+    App.ts                     entry point and composition root: routes to pages, app-wide services
     Routes.ts                  AppRoute
     theme/                     design tokens and shared styles
-    components/                components that know no domain
     modules/<Domain>/
       <Component>.ts           a component: the view for <Component>Logic, or a stateless one
+      <Command>.ts             the web implementation of a host Command
 ```
 
 Create a file only when the module has that job. For example, `Todo` has no `Rules.ts`,
@@ -110,12 +110,12 @@ migrations for the whole database.
 **A unit provides the domain layers it uses, in the file that defines it. Entry points compose units
 and provide only platform layers.**
 
-| Package        | Where domain layers are provided                                                                                                                      | What entry points provide                                                                                                    |
-| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| contracts      | Defines no layers.                                                                                                                                    | none                                                                                                                         |
-| client-runtime | Defines them: each `<Component>Logic.ts` exports `<Component>Layer`, which merges the layers of its Commands and Queries. It provides nothing itself. | none                                                                                                                         |
-| web            | Each component with Commands or Queries, with `Component.provide`: its `<Component>Layer`, and the web implementation of any host Command it runs.    | `Main.ts`: router, HTTP client, RPC client. `App.ts`: stateful app-wide services.                                            |
-| backend        | `Handlers.ts` and middleware files close over any domain service they use with `Layer.provide`.                                                       | `AppLayer.ts`: RPC server and protocol, serialization, CORS, SQL client, secure random, health route. `Backend.ts`: logging. |
+| Package        | Where domain layers are provided                                                                                                                      | What entry points provide                                                                                                                                   |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| contracts      | Defines no layers.                                                                                                                                    | none                                                                                                                                                        |
+| client-runtime | Defines them: each `<Component>Logic.ts` exports `<Component>Layer`, which merges the layers of its Commands and Queries. It provides nothing itself. | none                                                                                                                                                        |
+| web            | Each component with Commands or Queries, with `Component.provide`: its `<Component>Layer`, and the web implementation of any host Command it runs.    | `Main.ts`: router, HTTP client, RPC client. `App.ts`: stateful app-wide services.                                                                           |
+| backend        | `Handlers.ts` and middleware files close over any domain service they use with `Layer.provide`.                                                       | `AppLayer.ts`: RPC server and protocol, serialization, CORS, SQL client, secure random, health route. `Backend.ts`: logging, `WebOrigin` from `WEB_ORIGIN`. |
 
 - A component exports one name: the provided component. There is no bare twin such as
   `TodoPageNoDeps`.
@@ -156,7 +156,8 @@ and provide only platform layers.**
   messages. If two components need the same write, each keeps its own Command over the same RPC.
 - A host Command is declared in client-runtime but needs the host to run, such as one that writes to
   the clipboard. It is declared in the logic file of the component that runs it and implemented in a
-  web file of the same module, and that component provides the implementation.
+  web file of the same module named after the Command, and that component provides the
+  implementation.
 - Queries live in `Queries.ts`. A Query's cache is shared by every component that reads or writes
   it, so no single component owns it.
 
@@ -166,8 +167,12 @@ and provide only platform layers.**
   its RPC group and its route use it bare (`Todo`, `TodoRpcs`, `AppRoute.Todo`); its parts get their
   own words (`TodoTitle`, `TodoStatus`).
 - Schemas: `<Component>Model`, `<Component>Message`, `<Component>Events`.
-- Messages state what happened, in the past tense: `UpdatedTitle`, `RequestedCreateTodo`,
-  `SucceededCreateTodo`, `FailedCreateTodo`, `ToggledDone`.
+- Messages state what happened, in the past tense: `UpdatedTitle`, `RequestedCreate`,
+  `SucceededCreate`, `FailedCreate`. A user's request is `Requested<Action>` and its outcome
+  `Succeeded<Action>` or `Failed<Action>`, with the same `<Action>`. While it runs, the status is
+  `Busy`.
+- A message's `<Action>` is the verb alone (`Create`, `SetStatus`, `Delete`): a component's messages
+  already belong to its domain. The Command it runs carries the domain (`CreateTodo`).
 - Command and Query keys: `<Domain>/<Name>`, with the class named `<Name>` (`Todo/CreateTodo`).
 - Layers: `<Thing>Layer` (`TodoPageLayer`, `TodoHandlersLayer`,
   `RpcDefectBoundaryMiddlewareLayer`). A service class exposes its layer as a static `layer`, or
@@ -179,7 +184,7 @@ and provide only platform layers.**
 ## Package imports
 
 - `package.json` `imports` maps only folders that other folders of the same package import:
-  `#lib/*`, `#modules/*`, `#components/*`, `#theme/*`. Map a folder only in packages that have it.
+  `#lib/*`, `#modules/*`, `#theme/*`. Map a folder only in packages that have it.
 - There is no alias for `src/` itself. Imports within a folder are relative, and so are imports of
   entry-point and wiring files (`../../AppRpcClient.ts`).
 - A package's `exports` expose only what other packages import: `./modules/*` and `./lib/*` as files

@@ -3,17 +3,17 @@ import { assert, layer } from '@effect/vitest';
 import { Effect, Layer } from 'effect';
 import { SecureRandom } from 'effect/crypto';
 
-import { SqliteDbLayer } from '#lib/db/SqliteDb.ts';
+import { LocalD1DbLayer } from '#lib/db/LocalD1Db.ts';
 
 import { TodoService } from './TodoService.ts';
 
 const missing = TodoId.make('00000000-0000-4000-8000-000000000000');
 
 const TestLayer = TodoService.layer.pipe(
-  Layer.provide([SqliteDbLayer, SecureRandom.layerWebCrypto]),
+  Layer.provide([LocalD1DbLayer, SecureRandom.layerWebCrypto]),
 );
 
-layer(TestLayer, { buildPerTest: true })('TodoService', (it) => {
+layer(TestLayer)('TodoService', (it) => {
   it.effect('lists todos newest first', () =>
     Effect.gen(function* () {
       const todos = yield* TodoService;
@@ -21,7 +21,7 @@ layer(TestLayer, { buildPerTest: true })('TodoService', (it) => {
       const second = yield* todos.create('Ship it');
       const listed = yield* todos.list;
       assert.deepStrictEqual(
-        listed.map(({ id }) => id),
+        listed.map(({ id }) => id).filter((id) => id === first.id || id === second.id),
         [second.id, first.id],
       );
       assert.strictEqual(second.status, 'open');
@@ -46,7 +46,7 @@ layer(TestLayer, { buildPerTest: true })('TodoService', (it) => {
       const todo = yield* todos.create('Delete me');
       yield* todos.remove(todo.id);
       const listed = yield* todos.list;
-      assert.deepStrictEqual(listed, []);
+      assert.isFalse(listed.some(({ id }) => id === todo.id));
       const again = yield* todos.remove(todo.id).pipe(Effect.flip);
       assert.strictEqual(again._tag, 'TodoNotFound');
     }),

@@ -37,15 +37,15 @@ export const TodoFormValidation = Validation.make({
 
 export const TodoFormMessage = UiSchema.TaggedEnum({
   UpdatedTitle: { title: Schema.String },
-  RequestedCreateTodo: {},
-  SucceededCreateTodo: {},
-  FailedCreateTodo: { error: RequestError },
+  RequestedCreate: {},
+  SucceededCreate: {},
+  FailedCreate: { error: RequestError },
 });
 export type TodoFormMessage = typeof TodoFormMessage.Type;
 
 const Submission = UiSchema.TaggedEnum({
   Idle: {},
-  Saving: {},
+  Busy: {},
   Failed: { error: RequestError },
 });
 
@@ -63,8 +63,8 @@ const emptyForm = (): TodoFormModel => ({
 const createTodo = (title: string) =>
   CreateTodo.make({ title }).pipe(
     Command.match({
-      onSuccess: () => TodoFormMessage.SucceededCreateTodo(),
-      onFailure: (error) => TodoFormMessage.FailedCreateTodo({ error }),
+      onSuccess: () => TodoFormMessage.SucceededCreate(),
+      onFailure: (error) => TodoFormMessage.FailedCreate({ error }),
     }),
   );
 
@@ -73,18 +73,18 @@ export const TodoFormLogic = Component.define({
   model: TodoFormModel,
   message: TodoFormMessage,
   restore: (model) =>
-    model.submission._tag === 'Saving' ? { ...model, submission: Submission.Idle() } : model,
+    model.submission._tag === 'Busy' ? { ...model, submission: Submission.Idle() } : model,
 }).logic({
   init: emptyForm,
   update: {
     UpdatedTitle: ($, { title }) =>
-      $.model.submission._tag === 'Saving'
+      $.model.submission._tag === 'Busy'
         ? $.model
         : $.evolve({
             form: (form) => TodoFormValidation.change(form, 'title', title),
             submission: Submission.Idle(),
           }),
-    RequestedCreateTodo: ($) => {
+    RequestedCreate: ($) => {
       const form = TodoFormValidation.submit($.model.form);
       const title = Option.flatMap(TodoFormValidation.validate(form).value, ({ title }) =>
         parseTitle(title),
@@ -92,12 +92,12 @@ export const TodoFormLogic = Component.define({
       return Option.match(title, {
         onNone: () => $.evolve({ form }),
         onSome: (title) =>
-          $.model.submission._tag === 'Saving'
+          $.model.submission._tag === 'Busy'
             ? $.model
-            : $.evolve({ form, submission: Submission.Saving() }).run(createTodo(title)),
+            : $.evolve({ form, submission: Submission.Busy() }).run(createTodo(title)),
       });
     },
-    SucceededCreateTodo: () => emptyForm(),
-    FailedCreateTodo: ($, { error }) => $.evolve({ submission: Submission.Failed({ error }) }),
+    SucceededCreate: () => emptyForm(),
+    FailedCreate: ($, { error }) => $.evolve({ submission: Submission.Failed({ error }) }),
   },
 });

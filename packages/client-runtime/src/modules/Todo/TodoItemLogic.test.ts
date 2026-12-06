@@ -17,11 +17,11 @@ describe('TodoItemLogic', () => {
   it.effect('sets the status asked for and keeps a failure until the next try', () =>
     Effect.gen(function* () {
       const s = yield* Story.make(TodoItemLogic, { todo: openTodo });
-      s.send(TodoItemMessage.ToggledDone({ checked: true })).expectExact(SetTodoStatus);
+      s.send(TodoItemMessage.RequestedSetStatus({ status: 'done' })).expectExact(SetTodoStatus);
       assert.deepStrictEqual(s.pending[0]?.command.args, { todoId: openTodo.id, status: 'done' });
       s.fail(SetTodoStatus, new InternalServerError({ errorId }));
       assert.strictEqual(s.model._tag, 'Failed');
-      s.send(TodoItemMessage.ToggledDone({ checked: true })).expectExact(SetTodoStatus);
+      s.send(TodoItemMessage.RequestedSetStatus({ status: 'done' })).expectExact(SetTodoStatus);
       assert.strictEqual(s.model._tag, 'Idle');
       s.resolve(SetTodoStatus, undefined);
       assert.strictEqual(s.model._tag, 'Idle');

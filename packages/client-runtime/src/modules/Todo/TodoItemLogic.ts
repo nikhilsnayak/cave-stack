@@ -1,4 +1,4 @@
-import { Todo, TodoStatusInput } from '@cave-stack/contracts/modules/Todo/Schemas';
+import { Todo, TodoStatus, TodoStatusInput } from '@cave-stack/contracts/modules/Todo/Schemas';
 import { Effect, Schema } from 'effect';
 import { Command, Component, UiSchema } from 'effect/ui';
 
@@ -37,9 +37,9 @@ export class SetTodoStatus extends Command.Service<SetTodoStatus>()('Todo/SetTod
 export const TodoItemLayer = SetTodoStatus.layer;
 
 export const TodoItemMessage = UiSchema.TaggedEnum({
-  ToggledDone: { checked: Schema.Boolean },
-  SucceededSetTodoStatus: {},
-  FailedSetTodoStatus: { error: RequestError },
+  RequestedSetStatus: { status: TodoStatus },
+  SucceededSetStatus: {},
+  FailedSetStatus: { error: RequestError },
   RequestedDelete: {},
 });
 export type TodoItemMessage = typeof TodoItemMessage.Type;
@@ -64,20 +64,17 @@ export const TodoItemLogic = Component.define({
 }).logic({
   init: () => TodoItemModel.Idle(),
   update: {
-    ToggledDone: ($, { checked }) =>
+    RequestedSetStatus: ($, { status }) =>
       $.set(TodoItemModel.Idle()).run(
-        SetTodoStatus.make({
-          todoId: $.props.todo.id,
-          status: checked ? 'done' : 'open',
-        }).pipe(
+        SetTodoStatus.make({ todoId: $.props.todo.id, status }).pipe(
           Command.match({
-            onSuccess: () => TodoItemMessage.SucceededSetTodoStatus(),
-            onFailure: (error) => TodoItemMessage.FailedSetTodoStatus({ error }),
+            onSuccess: () => TodoItemMessage.SucceededSetStatus(),
+            onFailure: (error) => TodoItemMessage.FailedSetStatus({ error }),
           }),
         ),
       ),
-    SucceededSetTodoStatus: ($) => $.model,
-    FailedSetTodoStatus: (_, { error }) => TodoItemModel.Failed({ error }),
+    SucceededSetStatus: ($) => $.model,
+    FailedSetStatus: (_, { error }) => TodoItemModel.Failed({ error }),
     RequestedDelete: ($) => $.emit(TodoItemEvents.RequestedDelete()),
   },
 });

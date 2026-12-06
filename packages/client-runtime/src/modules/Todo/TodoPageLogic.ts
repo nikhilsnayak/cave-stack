@@ -33,9 +33,9 @@ export const TodoPageLayer = Layer.mergeAll(Todos.layer, DeleteTodo.layer);
 
 export const TodoPageMessage = UiSchema.TaggedEnum({
   RequestedRetry: {},
-  RequestedDeleteTodoItem: { todo: Todo },
-  SucceededDeleteTodo: {},
-  FailedDeleteTodo: { title: TodoTitle, error: RequestError },
+  RequestedDelete: { todo: Todo },
+  SucceededDelete: {},
+  FailedDelete: { title: TodoTitle, error: RequestError },
 });
 export type TodoPageMessage = typeof TodoPageMessage.Type;
 
@@ -67,17 +67,17 @@ export const TodoPageLogic = Component.define({
   init: () => TodoPageModel.Idle(),
   update: {
     RequestedRetry: ($) => $.run(RefetchTodos.make({}).pipe(Command.asNoop)),
-    RequestedDeleteTodoItem: ($, { todo }) =>
+    RequestedDelete: ($, { todo }) =>
       $.set(TodoPageModel.Idle()).run(
         DeleteTodo.make({ todoId: todo.id }).pipe(
           Command.match({
-            onSuccess: () => TodoPageMessage.SucceededDeleteTodo(),
-            onFailure: (error) => TodoPageMessage.FailedDeleteTodo({ title: todo.title, error }),
+            onSuccess: () => TodoPageMessage.SucceededDelete(),
+            onFailure: (error) => TodoPageMessage.FailedDelete({ title: todo.title, error }),
           }),
         ),
       ),
-    SucceededDeleteTodo: ($) => $.model,
-    FailedDeleteTodo: (_, { title, error }) => TodoPageModel.FailedDelete({ title, error }),
+    SucceededDelete: ($) => $.model,
+    FailedDelete: (_, { title, error }) => TodoPageModel.FailedDelete({ title, error }),
   },
   head: () => [Head.title('Todos')],
 });

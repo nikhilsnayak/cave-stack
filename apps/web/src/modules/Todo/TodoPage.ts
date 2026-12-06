@@ -57,8 +57,7 @@ export const TodoPage = Html.component(TodoPageLogic)
                           key: todo.id,
                           props: { todo },
                           onEmit: {
-                            RequestedDelete: () =>
-                              TodoPageMessage.RequestedDeleteTodoItem({ todo }),
+                            RequestedDelete: () => TodoPageMessage.RequestedDelete({ todo }),
                           },
                           fallback: () =>
                             h.li

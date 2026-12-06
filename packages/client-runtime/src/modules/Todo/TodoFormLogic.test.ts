@@ -18,7 +18,7 @@ describe('TodoFormLogic', () => {
     Effect.gen(function* () {
       const s = yield* Story.make(TodoFormLogic, {});
       s.send(TodoFormMessage.UpdatedTitle({ title: '   ' }))
-        .send(TodoFormMessage.RequestedCreateTodo())
+        .send(TodoFormMessage.RequestedCreate())
         .expectNone();
       assert.strictEqual(s.model.submission._tag, 'Idle');
     }),
@@ -28,10 +28,10 @@ describe('TodoFormLogic', () => {
     Effect.gen(function* () {
       const s = yield* Story.make(TodoFormLogic, {});
       s.send(TodoFormMessage.UpdatedTitle({ title: `  ${openTodo.title} ` }))
-        .send(TodoFormMessage.RequestedCreateTodo())
+        .send(TodoFormMessage.RequestedCreate())
         .expectExact(CreateTodo);
       assert.deepStrictEqual(s.pending[0]?.command.args, { title: openTodo.title });
-      assert.strictEqual(s.model.submission._tag, 'Saving');
+      assert.strictEqual(s.model.submission._tag, 'Busy');
       s.resolve(CreateTodo, openTodo);
       assert.strictEqual(s.model.submission._tag, 'Idle');
       assert.strictEqual(s.model.form.values.title, '');
@@ -42,7 +42,7 @@ describe('TodoFormLogic', () => {
     Effect.gen(function* () {
       const s = yield* Story.make(TodoFormLogic, {});
       s.send(TodoFormMessage.UpdatedTitle({ title: openTodo.title }))
-        .send(TodoFormMessage.RequestedCreateTodo())
+        .send(TodoFormMessage.RequestedCreate())
         .fail(CreateTodo, new InternalServerError({ errorId }));
       assert.strictEqual(s.model.form.values.title, openTodo.title);
       assert.deepStrictEqual(s.model.submission, {
@@ -60,13 +60,13 @@ describe('TodoFormLogic', () => {
         messages: [
           TodoFormMessage.UpdatedTitle({ title: openTodo.title }),
           TodoFormMessage.UpdatedTitle({ title: ' ' }),
-          TodoFormMessage.RequestedCreateTodo(),
+          TodoFormMessage.RequestedCreate(),
         ],
         commands: [
           [CreateTodo, { success: [openTodo], error: [new InternalServerError({ errorId })] }],
         ],
         invariant: ({ model, pending }) =>
-          pending.length <= 1 && (model.submission._tag === 'Saving') === (pending.length === 1),
+          pending.length <= 1 && (model.submission._tag === 'Busy') === (pending.length === 1),
         depth: 8,
       },
     );

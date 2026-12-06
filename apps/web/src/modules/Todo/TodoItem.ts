@@ -20,7 +20,10 @@ export const TodoItem = Html.component(TodoItemLogic)
       return h.li.attrs(stylex.attrs(styles.row)).children(
         Checkbox(h, {
           props: { checked: done },
-          onEmit: { Toggled: ({ checked }) => TodoItemMessage.ToggledDone({ checked }) },
+          onEmit: {
+            Toggled: ({ checked }) =>
+              TodoItemMessage.RequestedSetStatus({ status: checked ? 'done' : 'open' }),
+          },
           view: (doneCheckbox) =>
             doneCheckbox
               .root(h.button)

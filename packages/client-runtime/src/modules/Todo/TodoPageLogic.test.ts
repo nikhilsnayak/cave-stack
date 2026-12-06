@@ -26,7 +26,7 @@ describe('TodoPageLogic', () => {
     Effect.gen(function* () {
       const s = yield* Story.make(TodoPageLogic, {});
       s.loaded('todos', [openTodo, doneTodo])
-        .send(TodoPageMessage.RequestedDeleteTodoItem({ todo: openTodo }))
+        .send(TodoPageMessage.RequestedDelete({ todo: openTodo }))
         .expectExact(DeleteTodo);
       assert.deepStrictEqual(s.pending[0]?.command.args, { todoId: openTodo.id });
       s.fail(DeleteTodo, new InternalServerError({ errorId }));
@@ -37,7 +37,7 @@ describe('TodoPageLogic', () => {
           error: new InternalServerError({ errorId }),
         }),
       );
-      s.send(TodoPageMessage.RequestedDeleteTodoItem({ todo: doneTodo })).expectExact(DeleteTodo);
+      s.send(TodoPageMessage.RequestedDelete({ todo: doneTodo })).expectExact(DeleteTodo);
       assert.strictEqual(s.model._tag, 'Idle');
       s.resolve(DeleteTodo, undefined);
       assert.strictEqual(s.model._tag, 'Idle');

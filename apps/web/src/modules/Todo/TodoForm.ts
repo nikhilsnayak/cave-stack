@@ -17,9 +17,9 @@ export const TodoForm = Html.component(TodoFormLogic)
   .make({
     view: (h, model) => {
       const { title } = TodoFormValidation.validate(model.form).fields;
-      const saving = model.submission._tag === 'Saving';
+      const busy = model.submission._tag === 'Busy';
       return Form(h, {
-        onEmit: () => TodoFormMessage.RequestedCreateTodo(),
+        onEmit: () => TodoFormMessage.RequestedCreate(),
         view: (form) =>
           form
             .root(h.form)
@@ -39,7 +39,7 @@ export const TodoForm = Html.component(TodoFormLogic)
                           .control(h.input)
                           .attr('autocomplete', 'off')
                           .attr('placeholder', 'What needs doing?')
-                          .attr('readonly', saving ? '' : undefined)
+                          .attr('readonly', busy ? '' : undefined)
                           .attrs(
                             stylex.attrs(field.control, title._tag === 'Invalid' && field.invalid),
                           ),
@@ -53,17 +53,12 @@ export const TodoForm = Html.component(TodoFormLogic)
                     ),
               }),
               Button(h, {
-                props: { type: 'submit', disabled: saving, focusableWhenDisabled: true },
+                props: { type: 'submit', disabled: busy, focusableWhenDisabled: true },
               })
                 .attrs(
-                  stylex.attrs(
-                    button.base,
-                    button.primary,
-                    styles.submit,
-                    saving && button.disabled,
-                  ),
+                  stylex.attrs(button.base, button.primary, styles.submit, busy && button.disabled),
                 )
-                .children(saving ? 'Adding…' : 'Add'),
+                .children(busy ? 'Adding…' : 'Add'),
               model.submission._tag === 'Failed' &&
                 h.p
                   .attr('role', 'alert')

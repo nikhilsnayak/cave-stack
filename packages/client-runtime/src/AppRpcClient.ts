@@ -8,11 +8,8 @@ export class AppRpcClient extends Context.Service<AppRpcClient>()(
 ) {
   static readonly layer = Layer.effect(this, this.make);
 
-  static readonly layerHttp = (backendUrl: string) =>
-    this.layer.pipe(
-      Layer.provide(
-        RpcClient.layerProtocolHttp({ url: `${backendUrl.replace(/\/+$/, '')}${rpcPath}` }),
-      ),
-      Layer.provide(AppRpcSerialization),
-    );
+  static readonly layerHttp = this.layer.pipe(
+    Layer.provide(RpcClient.layerProtocolHttp({ url: rpcPath })),
+    Layer.provide(AppRpcSerialization),
+  );
 }

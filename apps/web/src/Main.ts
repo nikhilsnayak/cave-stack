@@ -9,15 +9,13 @@ import { AppRoute } from './Routes.ts';
 
 import './Global.css';
 
-const backendUrl = import.meta.env.VITE_BACKEND_URL ?? 'http://localhost:1337';
-
 const root = document.getElementById('app');
 if (!root) {
   throw new Error('Missing app element');
 }
 
 const Main = BrowserHost.mount(App, Router.props(AppRoute), root).pipe(
-  Layer.provide([BrowserRouter.layer({ routes: AppRoute }), AppRpcClient.layerHttp(backendUrl)]),
+  Layer.provide([BrowserRouter.layer({ routes: AppRoute }), AppRpcClient.layerHttp]),
   Layer.provide(FetchHttpClient.layer),
 );
 

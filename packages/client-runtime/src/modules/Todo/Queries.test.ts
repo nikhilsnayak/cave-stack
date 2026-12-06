@@ -1,4 +1,4 @@
-import { assert, it } from '@effect/vitest';
+import { assert, it, vi } from '@effect/vitest';
 import { Effect, Fiber, Layer, Ref } from 'effect';
 import { HttpClient, HttpClientError } from 'effect/http';
 import { TestClock } from 'effect/testing';
@@ -8,6 +8,8 @@ import { requestErrorMessage } from '#lib/rpc/RequestError.ts';
 
 import { AppRpcClient } from '../../AppRpcClient.ts';
 import { Todos } from './Queries.ts';
+
+vi.stubGlobal('location', { origin: 'http://app.test', pathname: '/' });
 
 it.effect('retries a request that never reached the server, then gives up', () =>
   Effect.gen(function* () {
@@ -31,7 +33,7 @@ it.effect('retries a request that never reached the server, then gives up', () =
     }).pipe(
       Effect.provide(
         Layer.merge(Todos.layer, Query.layer()).pipe(
-          Layer.provide(AppRpcClient.layerHttp('http://backend.test')),
+          Layer.provide(AppRpcClient.layerHttp),
           Layer.provide(Layer.succeed(HttpClient.HttpClient, unreachable)),
         ),
       ),

@@ -1,4 +1,4 @@
-import { assert, it } from '@effect/vitest';
+import { assert, it, vi } from '@effect/vitest';
 import { Effect, Fiber, Layer } from 'effect';
 import { HttpClient } from 'effect/http';
 import { TestClock } from 'effect/testing';
@@ -9,8 +9,10 @@ import { requestTimeout } from '#lib/rpc/RequestPolicy.ts';
 import { AppRpcClient } from './AppRpcClient.ts';
 import { Todos } from './modules/Todo/Queries.ts';
 
+vi.stubGlobal('location', { origin: 'http://app.test', pathname: '/' });
+
 const silentBackend = Layer.merge(Todos.layer, Query.layer()).pipe(
-  Layer.provide(AppRpcClient.layerHttp('http://backend.test')),
+  Layer.provide(AppRpcClient.layerHttp),
   Layer.provide(
     Layer.succeed(
       HttpClient.HttpClient,

@@ -11,12 +11,12 @@
     "./Backend": "./Backend.ts"
   },
   "scripts": {
-    "dev": "pnpm -w run dev",
     "test": "vp test"
   },
   "dependencies": {
     "@alchemy.run/cloudflare": "catalog:",
     "@cave-stack/contracts": "workspace:*",
+    "@cave-stack/infra": "workspace:*",
     "@effect/sql-d1": "catalog:",
     "effect": "catalog:"
   },

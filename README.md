@@ -30,15 +30,15 @@ pnpm dev
 
 Run the initial sync from a clean checkout. It commits the pinned Effect sources under `vendor/` for reference. On later runs, just use `pnpm dev`.
 
-Open [localhost:5173](http://localhost:5173). The backend listens on port `1337`.
+Open [localhost:5173](http://localhost:5173). Vite serves the app with hot reload, and the web app's Worker forwards requests to `/rpc` to the backend Worker.
 
 ## Deployment
 
-Run `pnpm run ready` to check formatting and types, lint the code, run tests, and build the app. Before your first deployment, connect your Cloudflare account to the default Alchemy profile.
+Run `pnpm run ready` to check formatting and types, lint the code, and run tests. Alchemy builds the app in `pnpm dev` and `pnpm deploy`. Before your first deployment, connect your Cloudflare account to the default Alchemy profile.
 
 ```sh
 pnpm exec alchemy profile
 pnpm deploy
 ```
 
-Set `WEB_ORIGIN` to your web app's origin (for example `https://app.example.com`) when deploying, so browsers on other origins can't call the API. Without it, the backend allows browser requests from any origin.
+The backend deploys as a private Worker. The web app's Worker forwards `/rpc` to it through a service binding, so the browser calls the API on the app's own origin and needs no CORS setup. Logs are pretty in `pnpm dev` and JSON when deployed.

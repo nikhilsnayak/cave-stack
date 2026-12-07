@@ -6,32 +6,67 @@ import process from 'node:process';
 type Vendor = {
   readonly repository: string;
   readonly prefix: string;
-  readonly dependency: string;
   readonly releaseTag: (version: string) => string;
-};
+} & ({ readonly catalogDependency: string } | { readonly pinnedVersion: string });
 
 const vendors = {
   effect: {
     repository: 'https://github.com/Effect-TS/effect.git',
-    dependency: 'effect',
+    catalogDependency: 'effect',
     releaseTag: (version) => `effect@${version}`,
     prefix: 'vendor/effect',
   },
 } satisfies Record<string, Vendor>;
 
+const exactRelease = /^\d+\.\d+\.\d+(?:-[\w.-]+)?(?:\+[\w.-]+)?$/;
+
 function git(...args: string[]) {
   return execFileSync('git', args, { encoding: 'utf8' }).trim();
 }
 
-function vendorRef({ dependency, releaseTag }: Vendor) {
-  const version = execFileSync('pnpm', ['config', 'get', `catalog.${dependency}`], {
-    encoding: 'utf8',
-  }).trim();
-  if (!/^\d+\.\d+\.\d+(?:-[\w.-]+)?(?:\+[\w.-]+)?$/.test(version)) {
-    throw new Error(`Pin ${dependency} to an exact release in the pnpm workspace catalog.`);
+function releaseVersion(name: string, vendor: Vendor) {
+  if ('pinnedVersion' in vendor) {
+    if (!exactRelease.test(vendor.pinnedVersion)) {
+      throw new Error(`Pin ${name} to an exact release in scripts/sync-vendor.ts.`);
+    }
+    return vendor.pinnedVersion;
   }
 
-  return `refs/tags/${releaseTag(version)}`;
+  const version = execFileSync('pnpm', ['config', 'get', `catalog.${vendor.catalogDependency}`], {
+    encoding: 'utf8',
+  }).trim();
+  if (!exactRelease.test(version)) {
+    throw new Error(
+      `Pin ${vendor.catalogDependency} to an exact release in the pnpm workspace catalog.`,
+    );
+  }
+  return version;
+}
+
+function remoteReleaseCommit(repository: string, ref: string) {
+  const peeledRef = `${ref}^{}`;
+  const shaByRef = new Map(
+    git('ls-remote', repository, ref, peeledRef)
+      .split('\n')
+      .flatMap((line) => {
+        const [sha, name] = line.split('\t');
+        return sha && name ? [[name, sha] as const] : [];
+      }),
+  );
+  const commit = shaByRef.get(peeledRef) ?? shaByRef.get(ref);
+  if (!commit) {
+    throw new Error(`${repository} has no ${ref}.`);
+  }
+  return commit;
+}
+
+function isInOwnHistory(commit: string) {
+  try {
+    execFileSync('git', ['merge-base', '--is-ancestor', commit, 'HEAD'], { stdio: 'ignore' });
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function syncVendor({ repository, prefix }: Vendor, ref: string) {
@@ -52,14 +87,19 @@ function syncVendor({ repository, prefix }: Vendor, ref: string) {
     throw new Error(`${prefix} exists without git subtree metadata.`);
   }
 
+  const commit = remoteReleaseCommit(repository, ref);
+  if (exists && previous === commit) {
+    console.log(`${prefix} is already at ${ref} (${commit}).`);
+    return;
+  }
+
   console.log(`Fetching ${repository} at ${ref} for ${prefix}...`);
   execFileSync('git', ['fetch', '--depth=1', '--no-tags', '--progress', repository, ref], {
     stdio: 'inherit',
   });
-  const commit = git('rev-parse', '--verify', 'FETCH_HEAD^{commit}');
-  if (exists && previous === commit) {
-    console.log(`${prefix} is already at ${ref} (${commit}).`);
-    return;
+  git('rev-parse', '--verify', `${commit}^{commit}`);
+  if (isInOwnHistory(commit)) {
+    throw new Error(`${commit} is in this repository's history, not ${repository} at ${ref}.`);
   }
 
   const modes = git('ls-tree', '-r', '--format=%(objectmode)', commit);
@@ -102,8 +142,8 @@ function main() {
     throw new Error('Commit or stash your changes before syncing vendored sources.');
   }
 
-  for (const [, vendor] of selected) {
-    syncVendor(vendor, vendorRef(vendor));
+  for (const [name, vendor] of selected) {
+    syncVendor(vendor, `refs/tags/${vendor.releaseTag(releaseVersion(name, vendor))}`);
   }
 }
 

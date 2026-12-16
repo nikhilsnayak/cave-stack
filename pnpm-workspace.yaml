@@ -13,7 +13,7 @@ catalog:
   '@cloudflare/workers-types': 5.20261203.1
   '@effect/platform-node': 4.2.1
   '@effect/sql-d1': 4.2.1
-  '@effect/tsgo': 0.76.0
+  '@effect/tsgo': 0.78.0
   '@effect/ui-devtools': 4.2.1
   '@effect/vitest': 4.2.1
   '@stylexjs/stylex': 0.19.2

@@ -7,4 +7,5 @@ export default defineConfig({
     stylex({ runtimeInjection: false }),
     DevToolsVite.plugin({ overlay: { position: 'BottomRight' } }),
   ],
+  test: { isolate: false },
 });

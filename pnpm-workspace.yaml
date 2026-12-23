@@ -11,16 +11,16 @@ catalog:
   '@alchemy.run/sql': 2.0.0-beta.88
   '@alchemy.run/frontend-frameworks': 2.0.0-beta.88
   '@cloudflare/workers-types': 5.20261217.1
-  '@effect/platform-node': 4.2.1
-  '@effect/sql-d1': 4.2.1
+  '@effect/platform-node': 4.2.2
+  '@effect/sql-d1': 4.2.2
   '@effect/tsgo': 0.79.0
-  '@effect/ui-devtools': 4.2.1
-  '@effect/vitest': 4.2.1
+  '@effect/ui-devtools': 4.2.2
+  '@effect/vitest': 4.2.2
   '@stylexjs/stylex': 0.19.2
   '@stylexjs/unplugin': 0.19.2
   '@types/node': 26.6.12
   alchemy: 2.0.0-beta.88
-  effect: 4.2.1
+  effect: 4.2.2
   typescript: ^7.1.2
   vite: npm:@voidzero-dev/vite-plus-core@8.4.4001
   vite-plus: 1.11.1
@@ -29,3 +29,12 @@ overrides:
 allowBuilds:
   esbuild: true
   workerd: true
+patchedDependencies:
+  '@alchemy.run/cloudflare-runtime@2.0.0-beta.88': patches/@alchemy.run__cloudflare-runtime@2.0.0-beta.88.patch
+minimumReleaseAgeExclude:
+  - '@effect/platform-node-shared@4.2.2'
+  - '@effect/platform-node@4.2.2'
+  - '@effect/sql-d1@4.2.2'
+  - '@effect/ui-devtools@4.2.2'
+  - '@effect/vitest@4.2.2'
+  - effect@4.2.2

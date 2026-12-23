@@ -42,6 +42,10 @@ Web, backend, client-runtime and contracts share this layout. Infra keeps a flat
 - An adapter that wraps a Cloudflare binding is `src/lib/<area>/Cloudflare<Thing>.ts`.
 - Migrations live in `apps/backend/src/lib/db/migrations/`. Edit a migration in place while the
   project is unreleased; add a new one after the first deploy.
+- `patches/@alchemy.run__cloudflare-runtime@2.0.0-beta.88.patch` lets tests call D1's `batch()`
+  through `LocalD1.ts`. It backports the fix for
+  [#4181](https://github.com/alchemy-run/alchemy/issues/4181) and edits only `dist/`, the code that
+  runs. Remove it when upgrading to a release with the fix.
 
 ## Layers
 

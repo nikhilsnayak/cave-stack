@@ -16,8 +16,9 @@ const errorId = '0193a1b2-0000-7000-8000-0000000000ff';
 describe('TodoForm', () => {
   it.effect('asks for a title before adding', () =>
     Effect.gen(function* () {
-      const s = yield* HtmlScene.make(TodoForm, {});
-      s.type(title, '   ')
+      const scene = yield* HtmlScene.make(TodoForm, {});
+      scene
+        .type(title, '   ')
         .childEmit(Form, submit)
         .expectNone()
         .expect(title)
@@ -29,8 +30,9 @@ describe('TodoForm', () => {
 
   it.effect('shows the todo being added, then starts over', () =>
     Effect.gen(function* () {
-      const s = yield* HtmlScene.make(TodoForm, {});
-      s.type(title, openTodo.title)
+      const scene = yield* HtmlScene.make(TodoForm, {});
+      scene
+        .type(title, openTodo.title)
         .childEmit(Form, submit)
         .expectExact(CreateTodo)
         .expect(HtmlLocator.role('button', { name: 'Adding…' }))
@@ -43,10 +45,11 @@ describe('TodoForm', () => {
 
   it.effect('keeps the title and explains a failed add', () =>
     Effect.gen(function* () {
-      const s = yield* HtmlScene.make(TodoForm, {});
-      s.type(title, openTodo.title)
+      const scene = yield* HtmlScene.make(TodoForm, {});
+      scene
+        .type(title, openTodo.title)
         .childEmit(Form, submit)
-        .fail(CreateTodo, new InternalServerError({ errorId }))
+        .fail(CreateTodo, InternalServerError.make({ errorId }))
         .expect(HtmlLocator.role('alert'))
         .toHaveText(`Something went wrong on our side. Reference ${errorId}.`)
         .expect(title)

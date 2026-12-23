@@ -32,15 +32,15 @@ export default Alchemy.Stack(
   'CaveStack',
   {
     providers: Cloudflare.providers(),
-    state: Layer.unwrap(
-      Effect.map(Alchemy.Stage, (stage) =>
-        stage === 'development' ? State.localState() : Cloudflare.state(),
-      ),
+    state: Alchemy.Stage.pipe(
+      Effect.map((stage) => (stage === 'development' ? State.localState() : Cloudflare.state())),
+      Layer.unwrap,
     ),
   },
   Effect.gen(function* () {
     yield* Backend;
     const web = yield* Web;
+
     return { url: web.url };
   }),
 );

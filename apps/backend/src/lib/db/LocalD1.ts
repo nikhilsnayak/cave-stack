@@ -1,17 +1,15 @@
-import { fileURLToPath } from 'node:url';
-
 import { D1 } from '@alchemy.run/cloudflare-runtime/core/bindings';
 import { getPlatformProxy } from '@alchemy.run/cloudflare-runtime/core/platform-proxy';
 import * as SQL from '@alchemy.run/cloudflare/D1/SQL';
 import { listSqlFiles, splitSqliteStatements } from '@alchemy.run/sql/SqlFile';
 import type { D1Database } from '@cloudflare/workers-types';
-import * as NodeServices from '@effect/platform-node/NodeServices';
+import { NodeServices } from '@effect/platform-node';
 import { Effect, Layer } from 'effect';
 import { SqlClient } from 'effect/sql';
 
 import { snakeCaseColumns } from './ColumnNames.ts';
 
-const migrationsDirectory = fileURLToPath(new URL('migrations', import.meta.url));
+const migrationsDirectory = `${import.meta.dirname}/migrations`;
 
 const localDatabase = Effect.acquireRelease(
   Effect.promise(() =>
@@ -24,6 +22,7 @@ const LocalD1ClientLayer = Layer.effect(
   SqlClient.SqlClient,
   Effect.gen(function* () {
     const database = yield* localDatabase;
+
     return yield* SQL.D1(Effect.succeed(database), snakeCaseColumns);
   }),
 );
@@ -38,7 +37,7 @@ const migrate = Effect.gen(function* () {
   }
 });
 
-export const LocalD1DbLayer = Layer.effectDiscard(migrate).pipe(
+export const LocalD1Layer = Layer.effectDiscard(migrate).pipe(
   Layer.provideMerge(LocalD1ClientLayer),
   Layer.provide(NodeServices.layer),
   Layer.orDie,

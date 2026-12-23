@@ -1,6 +1,6 @@
 import * as stylex from '@stylexjs/stylex';
 
-import { colors, fonts, radii, space, text } from './tokens.stylex.ts';
+import { colors, fonts, radii, space, text } from './Tokens.stylex.ts';
 
 const focusRing = {
   outlineWidth: { default: '0', ':focus-visible': '2px' },

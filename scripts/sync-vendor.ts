@@ -1,155 +1,265 @@
-import { execFileSync } from 'node:child_process';
-import console from 'node:console';
-import { existsSync } from 'node:fs';
-import process from 'node:process';
+import { NodeRuntime, NodeServices } from '@effect/platform-node';
+import {
+  Array,
+  Console,
+  Context,
+  Effect,
+  FileSystem,
+  Layer,
+  Option,
+  Record,
+  Schema,
+  Stream,
+  String,
+} from 'effect';
+import { Argument, Command } from 'effect/cli';
+import { ChildProcess, ChildProcessSpawner } from 'effect/process';
 
-type Vendor = {
+class SyncVendorError extends Schema.TaggedError<
+  SyncVendorError,
+  { readonly brand: unique symbol }
+>()('SyncVendorError', {
+  message: Schema.String,
+}) {}
+
+interface Vendor {
   readonly repository: string;
   readonly prefix: string;
   readonly releaseTag: (version: string) => string;
-} & ({ readonly catalogDependency: string } | { readonly pinnedVersion: string });
+  readonly dependency: string;
+}
 
 const vendors = {
   effect: {
     repository: 'https://github.com/Effect-TS/effect.git',
-    catalogDependency: 'effect',
+    dependency: 'effect',
     releaseTag: (version) => `effect@${version}`,
     prefix: 'vendor/effect',
   },
-} satisfies Record<string, Vendor>;
+} satisfies Record.ReadonlyRecord<string, Vendor>;
 
-const exactRelease = /^\d+\.\d+\.\d+(?:-[\w.-]+)?(?:\+[\w.-]+)?$/;
+type VendorName = keyof typeof vendors;
 
-function git(...args: string[]) {
-  return execFileSync('git', args, { encoding: 'utf8' }).trim();
-}
+const exactRelease = /^\d+\.\d+\.\d+(?:-[\w.-]+)?(?:\+[\w.-]+)?$/u;
 
-function releaseVersion(name: string, vendor: Vendor) {
-  if ('pinnedVersion' in vendor) {
-    if (!exactRelease.test(vendor.pinnedVersion)) {
-      throw new Error(`Pin ${name} to an exact release in scripts/sync-vendor.ts.`);
-    }
-    return vendor.pinnedVersion;
+const fail = (message: string) => SyncVendorError.make({ message });
+
+const commandFailed = (command: string, args: ReadonlyArray<string>) =>
+  fail(`\`${Array.join([command, ...args], ' ')}\` failed.`);
+
+const succeeded = ChildProcessSpawner.ExitCode(0);
+
+const capture = Effect.fn('capture')(function* (
+  command: string,
+  args: ReadonlyArray<string>,
+  cwd: string | undefined,
+) {
+  const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
+  const handle = yield* spawner.spawn(ChildProcess.make(command, args, { cwd, stderr: 'inherit' }));
+  const [output, exitCode] = yield* Effect.all(
+    [handle.stdout.pipe(Stream.decodeText(), Stream.mkString), handle.exitCode],
+    { concurrency: 'unbounded' },
+  );
+  if (exitCode !== succeeded) {
+    return yield* commandFailed(command, args);
   }
 
-  const version = execFileSync('pnpm', ['config', 'get', `catalog.${vendor.catalogDependency}`], {
-    encoding: 'utf8',
-  }).trim();
+  return String.trim(output);
+}, Effect.scoped);
+
+class RepoRoot extends Context.Service<RepoRoot, string>()(
+  '@cave-stack/root/scripts/sync-vendor/RepoRoot',
+) {
+  static readonly layer = Layer.effect(
+    this,
+    capture('git', ['rev-parse', '--show-toplevel'], undefined),
+  );
+}
+
+const output = Effect.fn('output')(function* (command: string, args: ReadonlyArray<string>) {
+  const cwd = yield* RepoRoot;
+
+  return yield* capture(command, args, cwd);
+});
+
+const exitCodeOf = Effect.fn('exitCodeOf')(function* (
+  command: string,
+  args: ReadonlyArray<string>,
+  stdio: 'inherit' | 'pipe',
+) {
+  const cwd = yield* RepoRoot;
+  const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
+
+  return yield* spawner.exitCode(
+    ChildProcess.make(command, args, { cwd, stdout: stdio, stderr: stdio }),
+  );
+});
+
+const succeeds = Effect.fn('succeeds')(function* (command: string, args: ReadonlyArray<string>) {
+  const exitCode = yield* exitCodeOf(command, args, 'pipe');
+
+  return exitCode === succeeded;
+});
+
+const runShown = (command: string, args: ReadonlyArray<string>) =>
+  exitCodeOf(command, args, 'inherit').pipe(
+    Effect.filterOrFail(
+      (exitCode) => exitCode === succeeded,
+      () => commandFailed(command, args),
+    ),
+    Effect.asVoid,
+  );
+
+const releaseRef = Effect.fn('releaseRef')(function* (name: VendorName) {
+  const { dependency, releaseTag } = vendors[name];
+  const version = yield* output('pnpm', ['config', 'get', `catalog.${dependency}`]);
   if (!exactRelease.test(version)) {
-    throw new Error(
-      `Pin ${vendor.catalogDependency} to an exact release in the pnpm workspace catalog.`,
-    );
+    return yield* fail(`Pin ${dependency} to an exact release in the pnpm workspace catalog.`);
   }
-  return version;
-}
 
-function remoteReleaseCommit(repository: string, ref: string) {
+  return `refs/tags/${releaseTag(version)}`;
+});
+
+const remoteReleaseCommit = Effect.fn('remoteReleaseCommit')(function* (
+  repository: string,
+  ref: string,
+) {
   const peeledRef = `${ref}^{}`;
-  const shaByRef = new Map(
-    git('ls-remote', repository, ref, peeledRef)
-      .split('\n')
-      .flatMap((line) => {
-        const [sha, name] = line.split('\t');
-        return sha && name ? [[name, sha] as const] : [];
-      }),
+  const listing = yield* output('git', ['ls-remote', repository, ref, peeledRef]);
+  const shaByRef = Record.fromEntries(
+    Array.flatMap(String.split(listing, '\n'), (line) => {
+      const [sha, name] = String.split(line, '\t');
+      return sha !== undefined && name !== undefined ? [[name, sha] as const] : [];
+    }),
   );
-  const commit = shaByRef.get(peeledRef) ?? shaByRef.get(ref);
-  if (!commit) {
-    throw new Error(`${repository} has no ${ref}.`);
-  }
-  return commit;
-}
 
-function isInOwnHistory(commit: string) {
-  try {
-    execFileSync('git', ['merge-base', '--is-ancestor', commit, 'HEAD'], { stdio: 'ignore' });
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-function syncVendor({ repository, prefix }: Vendor, ref: string) {
-  const exists = existsSync(prefix);
-  const split = () => {
-    const message = git(
-      'log',
-      '-1',
-      '--format=%B',
-      '--extended-regexp',
-      `--grep=^git-subtree-dir: ${prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`,
-      'HEAD',
-    );
-    return /^git-subtree-split: ([0-9a-f]{40})$/m.exec(message)?.[1];
-  };
-  const previous = split();
-  if (exists && !previous) {
-    throw new Error(`${prefix} exists without git subtree metadata.`);
-  }
-
-  const commit = remoteReleaseCommit(repository, ref);
-  if (exists && previous === commit) {
-    console.log(`${prefix} is already at ${ref} (${commit}).`);
-    return;
-  }
-
-  console.log(`Fetching ${repository} at ${ref} for ${prefix}...`);
-  execFileSync('git', ['fetch', '--depth=1', '--no-tags', '--progress', repository, ref], {
-    stdio: 'inherit',
-  });
-  git('rev-parse', '--verify', `${commit}^{commit}`);
-  if (isInOwnHistory(commit)) {
-    throw new Error(`${commit} is in this repository's history, not ${repository} at ${ref}.`);
-  }
-
-  const modes = git('ls-tree', '-r', '--format=%(objectmode)', commit);
-  if (modes.split('\n').includes('160000')) {
-    throw new Error(
-      `${ref} contains a submodule. The reference tree must contain regular Git content.`,
-    );
-  }
-
-  execFileSync(
-    'git',
-    ['subtree', exists ? 'merge' : 'add', `--prefix=${prefix}`, commit, '--squash'],
-    {
-      stdio: 'inherit',
-    },
+  return yield* Record.get(shaByRef, peeledRef).pipe(
+    Option.orElse(() => Record.get(shaByRef, ref)),
+    Option.match({
+      onNone: () => fail(`${repository} has no ${ref}.`),
+      onSome: Effect.succeed,
+    }),
   );
-  if (split() !== commit) {
-    throw new Error(`Expected ${prefix} to record subtree split ${commit}.`);
-  }
-  console.log(`Synced ${prefix} to ${ref} (${commit}).`);
-}
+});
 
-function main() {
-  const entries = Object.entries(vendors);
-  const names = entries.map(([name]) => name);
-  const usage = `Usage: pnpm run vendor:sync <${[...names, 'all'].join('|')}>`;
-  const [requested, ...extra] = process.argv.slice(2);
-  if (requested === '--help' || requested === '-h') {
-    console.log(usage);
-    return;
-  }
-  const selected = requested === 'all' ? entries : entries.filter(([name]) => name === requested);
-  if (extra.length || selected.length === 0) {
-    throw new Error(usage);
+const subtreeSplit = Effect.fn('subtreeSplit')(function* (prefix: string) {
+  const escapedPrefix = String.replaceAll(
+    prefix,
+    /[.*+?^${}()|[\]\\]/gu,
+    globalThis.String.raw`\$&`,
+  );
+  const message = yield* output('git', [
+    'log',
+    '-1',
+    '--format=%B',
+    '--extended-regexp',
+    `--grep=^git-subtree-dir: ${escapedPrefix}$`,
+    'HEAD',
+  ]);
+
+  return Option.fromNullishOr(
+    /^git-subtree-split: (?<split>[0-9a-f]{40})$/mu.exec(message)?.groups?.split,
+  );
+});
+
+const vendoredState = Effect.fn('vendoredState')(function* (prefix: string) {
+  const fs = yield* FileSystem.FileSystem;
+  const cwd = yield* RepoRoot;
+  const exists = yield* fs.exists(`${cwd}/${prefix}`);
+  const maybePreviousSplit = yield* subtreeSplit(prefix);
+  if (exists && Option.isNone(maybePreviousSplit)) {
+    return yield* fail(`${prefix} exists without git subtree metadata.`);
   }
 
-  process.chdir(git('rev-parse', '--show-toplevel'));
-  git('rev-parse', '--verify', 'HEAD');
-  if (git('status', '--porcelain')) {
-    throw new Error('Commit or stash your changes before syncing vendored sources.');
+  return { exists, maybePreviousSplit };
+});
+
+const fetchRelease = Effect.fn('fetchRelease')(function* ({
+  repository,
+  ref,
+  commit,
+}: {
+  readonly repository: string;
+  readonly ref: string;
+  readonly commit: string;
+}) {
+  yield* runShown('git', ['fetch', '--depth=1', '--no-tags', '--progress', repository, ref]);
+  yield* output('git', ['rev-parse', '--verify', `${commit}^{commit}`]);
+  const isOwnCommit = yield* succeeds('git', ['merge-base', '--is-ancestor', commit, 'HEAD']);
+  if (isOwnCommit) {
+    return yield* fail(`${commit} is in this repository's history, not ${repository} at ${ref}.`);
   }
 
-  for (const [name, vendor] of selected) {
-    syncVendor(vendor, `refs/tags/${vendor.releaseTag(releaseVersion(name, vendor))}`);
-  }
-}
+  const modes = yield* output('git', ['ls-tree', '-r', '--format=%(objectmode)', commit]);
+  const hasSubmodule = Array.contains(String.split(modes, '\n'), '160000');
 
-try {
-  main();
-} catch (error) {
-  console.error(error instanceof Error ? error.message : error);
-  process.exitCode = 1;
-}
+  return yield* hasSubmodule
+    ? fail(`${ref} contains a submodule. The reference tree must contain regular Git content.`)
+    : Effect.void;
+});
+
+const mergeRelease = Effect.fn('mergeRelease')(function* ({
+  prefix,
+  commit,
+  exists,
+}: {
+  readonly prefix: string;
+  readonly commit: string;
+  readonly exists: boolean;
+}) {
+  yield* runShown('git', [
+    'subtree',
+    exists ? 'merge' : 'add',
+    `--prefix=${prefix}`,
+    commit,
+    '--squash',
+  ]);
+  const maybeRecordedSplit = yield* subtreeSplit(prefix);
+
+  return yield* Option.contains(maybeRecordedSplit, commit)
+    ? Effect.void
+    : fail(`Expected ${prefix} to record subtree split ${commit}.`);
+});
+
+const syncVendor = Effect.fn('syncVendor')(function* (name: VendorName) {
+  const { repository, prefix } = vendors[name];
+  const ref = yield* releaseRef(name);
+  const { exists, maybePreviousSplit } = yield* vendoredState(prefix);
+  const commit = yield* remoteReleaseCommit(repository, ref);
+  if (exists && Option.contains(maybePreviousSplit, commit)) {
+    return yield* Console.log(`${prefix} is already at ${ref} (${commit}).`);
+  }
+
+  yield* Console.log(`Fetching ${repository} at ${ref} for ${prefix}...`);
+  yield* fetchRelease({ repository, ref, commit });
+  yield* mergeRelease({ prefix, commit, exists });
+
+  return yield* Console.log(`Synced ${prefix} to ${ref} (${commit}).`);
+});
+
+const vendorNames = Record.keys(vendors);
+
+const sync = Command.make(
+  'vendor:sync',
+  {
+    vendor: Argument.Literals('vendor', [...vendorNames, 'all']).pipe(
+      Argument.withDescription('The vendored source to sync, or `all`.'),
+    ),
+  },
+  Effect.fn(function* ({ vendor }) {
+    yield* output('git', ['rev-parse', '--verify', 'HEAD']);
+    const status = yield* output('git', ['status', '--porcelain']);
+    if (!String.isEmpty(status)) {
+      return yield* fail('Commit or stash your changes before syncing vendored sources.');
+    }
+
+    const selected = vendor === 'all' ? vendorNames : [vendor];
+    return yield* Effect.forEach(selected, syncVendor, { concurrency: 1, discard: true });
+  }),
+).pipe(Command.withDescription('Sync vendored reference sources to their pinned releases.'));
+
+sync.pipe(
+  Command.run({ version: '0.0.0' }),
+  Effect.provide(RepoRoot.layer.pipe(Layer.provideMerge(NodeServices.layer))),
+  NodeRuntime.runMain(),
+);

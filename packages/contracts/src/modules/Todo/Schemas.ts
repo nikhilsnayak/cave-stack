@@ -3,10 +3,15 @@ import { Schema } from 'effect';
 export const TodoId = Schema.String.check(Schema.isUUID()).pipe(Schema.brand('TodoId'));
 export type TodoId = typeof TodoId.Type;
 
-export const TodoStatus = Schema.Literals(['open', 'done']);
+export const TodoStatus = Schema.Literals(['Open', 'Done']);
 export type TodoStatus = typeof TodoStatus.Type;
 
-export const TodoTitle = Schema.Trimmed.check(Schema.isNonEmpty(), Schema.isMaxLength(200));
+export const todoTitleMaxLength = 200;
+
+export const TodoTitle = Schema.Trimmed.check(
+  Schema.isNonEmpty(),
+  Schema.isMaxLength(todoTitleMaxLength),
+);
 
 export const Todo = Schema.Struct({
   id: TodoId,

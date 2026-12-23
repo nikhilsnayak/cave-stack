@@ -7,4 +7,4 @@
 
 ## Conventions
 
-- Follow `docs/conventions.md` for code layout, layers and naming.
+- Follow `docs/conventions.md`.

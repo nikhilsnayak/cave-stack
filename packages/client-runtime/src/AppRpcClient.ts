@@ -1,4 +1,4 @@
-import { AppRpcs, AppRpcSerialization, rpcPath } from '@cave-stack/contracts/AppRpcs';
+import { AppRpcs, AppRpcSerializationLayer, rpcPath } from '@cave-stack/contracts/AppRpcs';
 import { Context, Layer } from 'effect';
 import { RpcClient } from 'effect/rpc';
 
@@ -10,6 +10,6 @@ export class AppRpcClient extends Context.Service<AppRpcClient>()(
 
   static readonly layerHttp = this.layer.pipe(
     Layer.provide(RpcClient.layerProtocolHttp({ url: rpcPath })),
-    Layer.provide(AppRpcSerialization),
+    Layer.provide(AppRpcSerializationLayer),
   );
 }

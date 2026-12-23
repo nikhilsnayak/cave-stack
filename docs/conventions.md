@@ -1,201 +1,106 @@
-# Code layout and naming
+# Conventions
 
-These rules apply to the app packages: contracts, client-runtime, backend and web. When a rule and
-the code disagree, fix one of them in the same change.
+Rules the compiler and linter can't check. When this file and the code disagree, fix one of them in
+the same change.
 
-## Terms
+## Linting
 
-- **Module**: one domain, such as `Todo`. A domain has its own data, rules and errors. A module
-  lives in `src/modules/<Domain>/` and has the same name in every package.
-- **Feature**: something a person sees and uses, such as adding a todo. A feature has no folder. An
-  entry point builds it from the pieces of one or more modules.
-- **Entry point**: a file directly in `src/`, or `Backend.ts`. Only entry points compose pieces from
-  several modules.
-- **Unit**: a piece that runs and needs layers: a web component with Commands or Queries, an RPC
-  handlers layer, an RPC middleware layer.
-- **Domain layer**: a layer a module defines, such as a Command, a Query, a service or a handlers
-  layer.
-- **Platform layer**: a layer that knows no domain, such as the HTTP client, the RPC client and
-  server, the router, secure random, the SQL client, serialization.
+- Turn a rule off where it doesn't apply, with the rule and the reason:
+  `// oxlint-disable-next-line <rule> -- <reason>`, or `/* oxlint-disable <rule> -- <reason> */` at
+  the top of the file for a rule that reports on the whole file. Turn it off in
+  `tooling/oxlint/src/preset.ts`, with its reason, only when it's wrong for a whole folder or the
+  whole project.
+- A convention that can be checked from syntax becomes a rule in `tooling/oxlint`, with a test,
+  instead of a line here.
 
-## Folders
+## Where code goes
 
-```
-src/
-  <EntryPoint>.ts              composes modules and provides platform layers
-  lib/                         infrastructure that knows no domain
-  modules/<Domain>/            everything this package does for one domain
-```
+Web, backend, client-runtime and contracts share this layout. Infra keeps a flat `src/`, and
+`tooling/oxlint` keeps its rules in `src/rules/` and their helpers in `src/lib/`.
 
-- A module holds all of its package's code for its domain, pages included.
-- Put a file in `lib/` only if it would make sense in an app with different domains.
-- An entry point or wiring file holds only its own composition. Code that knows no domain and that
-  other files import goes in `lib/`: `RequestError` and the request policy live in client-runtime's
-  `lib/rpc/`, not in `AppRpcClient.ts`, and the D1 database and its SQL client live in backend's
-  `lib/db/D1Db.ts`.
-- Contracts splits `lib/` by role, as it splits a module: `Errors.ts`, `Middleware.ts`. The other
-  packages group `lib/` by concern once it has more than one file (`lib/db/`, `lib/rpc/`).
-- Name each file after its job (`Rpcs.ts`, `Handlers.ts`, `Queries.ts`) or its main export
-  (`TodoService.ts`, `TodoPage.ts`, `TodoPageLogic.ts`).
-- Put each test beside its file, under the same name: `TodoPage.test.ts` tests `TodoPage.ts`. There
-  is no `tests/` folder.
-- Client test data for a domain lives in client-runtime's `modules/<Domain>/Fixtures.ts`, and web
-  tests import it. Backend tests keep their data in the test file.
+| Path                    | Holds                                                      |
+| ----------------------- | ---------------------------------------------------------- |
+| `src/modules/<Domain>/` | All of the package's code for one domain, pages included   |
+| `src/lib/`              | Code that would fit unchanged in an app with other domains |
+| `src/` (directly)       | Wiring: entry points and the files that connect modules    |
 
-## Packages
-
-```
-packages/contracts/src/
-  AppRpcs.ts                   every module's RPC group, the app middleware, serialization
-  lib/
-    Errors.ts                  errors any RPC can fail with (InternalServerError)
-    Middleware.ts              RPC middleware for every group (RpcDefectBoundaryMiddleware)
-  modules/<Domain>/
-    Schemas.ts                 ids and data shapes: schemas, brands and their types
-    Rules.ts                   pure rules both sides must agree on
-    Errors.ts                  tagged errors, and each RPC's error union
-    Rpcs.ts                    <Domain>Rpcs
-    Middleware.ts              RPC middleware the domain defines, and the services it provides
-
-apps/backend/
-  Backend.ts                   entry point: the backend Worker, its logging and telemetry
-  src/
-    AppLayer.ts                entry point: RPC server, middleware, SQL client
-    lib/                       db/ (the D1 database, its SQL client, migrations), rpc/
-    modules/<Domain>/
-      <Domain>Service.ts       the domain's data access and rules over the SQL client
-      Handlers.ts              <Domain>HandlersLayer for <Domain>Rpcs
-      <Name>Middleware.ts      <Name>MiddlewareLayer for a contracts middleware
-
-packages/infra/src/
-  Compatibility.ts             the Workers compatibility date every Worker shares
-  RpcForwarder.ts              each client website's Worker: forwards /rpc to the backend binding
-
-packages/client-runtime/src/
-  AppRpcClient.ts              the RPC client
-  AppRpcTestClient.ts          an in-memory RPC client for tests
-  lib/                         rpc/ (request errors and request policy), other helpers that know no domain
-  modules/<Domain>/
-    Queries.ts                 Query services, shared by every component that reads or writes them
-    Format.ts                  how the domain's values read on screen
-    <Component>Logic.ts        one component's logic and Commands
-    Fixtures.ts
-
-apps/web/
-  src/
-    Main.ts                    entry point: mounts App, provides platform layers
-    App.ts                     entry point and composition root: routes to pages, app-wide services
-    Routes.ts                  AppRoute
-    theme/                     design tokens and shared styles
-    modules/<Domain>/
-      <Component>.ts           a component: the view for <Component>Logic, or a stateless one
-      <Command>.ts             the web implementation of a host Command
-```
-
-Create a file only when the module has that job. For example, `Todo` has no `Rules.ts`,
-`Middleware.ts` or `Format.ts`.
-
-SQL migrations stay in `apps/backend/src/lib/db/migrations/`, because D1 applies one folder of
-migrations for the whole database.
+- The wiring files are `Main.ts`, `App.ts` and `Routes.ts` in web, `AppLayer.ts` (and
+  `Backend.ts` beside `src/`) in backend, `AppRpcClient.ts` and `AppRpcTestClient.ts` in
+  client-runtime, and `AppRpcs.ts` in contracts. Only wiring files combine several modules.
+- A module imports another module only when its domain depends on it. The only wiring a module
+  imports is `AppRpcClient.ts`, `AppRpcTestClient.ts` and `Routes.ts`, each by its package name.
+- A domain uses the same `<Domain>` name in every package.
+- A rule that the backend enforces and the client repeats lives in contracts, in the domain's
+  `Schemas.ts`, so both sides use one definition.
 
 ## Dependencies
 
-- Contracts imports no workspace package. Backend, client-runtime and infra import contracts. Web
-  imports client-runtime and contracts. Backend imports infra. Web and backend never import each
-  other, and web never imports infra.
-- `alchemy.run.ts` is the one stack: it imports the backend Worker, which has no public URL, and
-  declares each client website, which binds it as `BACKEND` and runs infra's `RpcForwarder.ts`.
-  The forwarder sends `/rpc` to that binding, so every client calls the backend on its own origin.
-- A module may import `lib/`; `lib/` never imports a module.
-- There are no barrel files (`index.ts`). Every import names the file that defines what it imports,
-  so a reader sees where each name comes from and an import never pulls in a whole module.
-- A module imports another module's files only when its own domain depends on the other one.
-- A module never imports an entry point, except for app wiring in client-runtime and web:
-  `AppRpcClient.ts` and `Routes.ts`.
+- `package.json` `imports` maps only folders that other folders of the same package import.
+
+## Cloudflare
+
+- An adapter that wraps a Cloudflare binding is `src/lib/<area>/Cloudflare<Thing>.ts`.
+- Migrations live in `apps/backend/src/lib/db/migrations/`. Edit a migration in place while the
+  project is unreleased; add a new one after the first deploy.
 
 ## Layers
 
-**A unit provides the domain layers it uses, in the file that defines it. Entry points compose units
-and provide only platform layers.**
-
-| Package        | Where domain layers are provided                                                                                                                      | What entry points provide                                                                                           |
-| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| contracts      | Defines no layers.                                                                                                                                    | none                                                                                                                |
-| client-runtime | Defines them: each `<Component>Logic.ts` exports `<Component>Layer`, which merges the layers of its Commands and Queries. It provides nothing itself. | none                                                                                                                |
-| web            | Each component with Commands or Queries, with `Component.provide`: its `<Component>Layer`, and the web implementation of any host Command it runs.    | `Main.ts`: router, HTTP client, RPC client. `App.ts`: stateful app-wide services.                                   |
-| backend        | `Handlers.ts` and middleware files close over any domain service they use with `Layer.provide`.                                                       | `AppLayer.ts`: RPC server and protocol, serialization, SQL client, secure random. `Backend.ts`: logging, telemetry. |
-
-- A component exports one name: the provided component. There is no bare twin such as
-  `TodoPageNoDeps`.
-- Tests use the provided component. A Story or Scene answers Commands and Queries itself, so it
-  never builds the component's layers.
-- A Scene shows a child component as a leaf: its own view doesn't run. Each component has its own
-  test, and a parent's test checks only the markup it draws itself and the slot content it passes.
-- Stateful app-wide services, such as a toaster, are provided by `App.ts`, the root component that
-  owns their lifetime.
-- On the web, this is what makes code splitting possible. A page loaded with `Component.lazy`
-  carries its layers into its own chunk only if the page provides them. A static import of the page
-  or its layers from an entry point pulls them back into the entry chunk.
-- On the backend, chunking doesn't matter. The same rule still holds there, so the whole repository
-  works one way.
+- A unit provides its own domain layers where it is defined. A unit is a component with Commands or
+  Queries, an RPC handlers layer, or an RPC middleware layer.
+- Wiring provides only layers that know no domain, such as the host, router, HTTP client, RPC
+  transport, serialization, database, randomness, logging and telemetry.
+- A service class exposes its layers as statics.
+- A test provides layers with `@effect/vitest`'s `layer(...)`. A test that needs a fresh layer per
+  test passes `{ buildPerTest: true }`.
 
 ## Components and Commands
 
-- Every piece of markup is a component or sits inline in its component's view. There are no view
-  functions that take `h` and return markup. Pure helpers that compute values are fine.
-- A component owns the state and Commands it uses: `TodoForm` owns the title field and
-  `CreateTodo`, and `TodoPage` only lays out the form and the list.
-- A component with state or Commands has a `<Component>Logic.ts` in client-runtime. A stateless
-  component is defined in web with `Html.component`, an empty `model` and a `Schema.Never` message,
-  and reads `h.props`.
-- A page is the layout for its module: it draws the frame shared by every state and renders the
-  component for the current state inside it, as a Next.js `layout` wraps its `children`.
-- A parent that narrows a union passes the narrowed part to its children as a prop. Children never
-  narrow it again from the whole value.
-- Pure helpers shared by several components of a module live in a client-runtime file named after
-  their subject (`Format.ts`).
-- A rule the backend enforces and the client must reproduce lives in contracts'
-  `modules/<Domain>/Rules.ts`: if it changed on one side only, the two would disagree about the
-  domain. A helper only the client needs stays in client-runtime, and one only the backend needs
-  stays in the backend. `Rules.ts` imports `Schemas.ts`, never the reverse.
-- `<Component>Logic.ts` holds the component's Model, Message and Events schemas, its Commands, the
-  pure helpers its view needs, `.logic()` and `<Component>Layer`.
-- A Command lives in the logic file of the component that runs it and returns that component's
-  messages. If two components need the same write, each keeps its own Command over the same RPC.
-- A host Command is declared in client-runtime but needs the host to run, such as one that writes to
-  the clipboard. It is declared in the logic file of the component that runs it and implemented in a
-  web file of the same module named after the Command, and that component provides the
-  implementation.
-- Queries live in `Queries.ts`. A Query's cache is shared by every component that reads or writes
-  it, so no single component owns it.
+- A component's logic is `<Component>Logic.ts` in client-runtime and its view is `<Component>.ts`
+  in web. A component exports only its provided form.
+- A view's sub-part used by one component stays in that view. Markup used by two components is a
+  component.
+- A Command is defined in the logic file of the component that runs it. Two components that need
+  the same RPC each define their own Command.
+- A request that isn't safe to repeat (a create) uses `withRequestTimeout`. Every other request
+  uses `withRequestPolicy`, which also retries.
+- A Command result that `update` ignores maps to `Component.noop`, not to a message.
+- Show that a Command is running with `h.isRunning`. Add a phase such as `Submitting` to the Model
+  only when `update` must refuse a second run, and clear it in `restore`.
+- A view keeps a Query's last value on screen while it reloads or fails.
+- A host Command (clipboard, storage) is declared in the logic file of the component that runs it
+  and implemented in a web file named after it, which that component provides.
+- A service that holds app-wide state is provided by `App.ts`.
+
+## Effect code
+
+- Each way a request can fail is its own tagged error.
+- A value that may be missing is an `Option` named `maybe<Thing>`. A view turns it into `null` as
+  its last step.
+- A list of names is declared once (`Schema.Literals`, a union's variants). Every other copy is
+  derived from it or type-checked against it. Migrations are the exception: SQL can't import the
+  schema, so a migration's `CHECK` repeats it.
+- A stored shape is a schema, and its type is derived from it.
+- Transform a value that has `.pipe` with `value.pipe(...)`, also for a single step.
+- Change fields of a struct with `$.evolve` in `update` and `UiStruct.evolve` elsewhere, not with a
+  spread.
+
+## Tests
+
+- Test each behaviour once, at the cheapest level that shows it: logic in a Story, markup in a
+  Scene, a flow across components in `App.test.ts`.
+- A Scene renders child components as leaves, so a parent's test checks only its own markup.
+- Client test data lives in client-runtime's `modules/<Domain>/Fixtures.ts`, shared by logic and
+  view tests.
 
 ## Naming
 
-- One name per concept. A domain's name means the whole domain. Only the module, its main schema,
-  its RPC group and its route use it bare (`Todo`, `TodoRpcs`, `AppRoute.Todo`); its parts get their
-  own words (`TodoTitle`, `TodoStatus`).
-- Schemas: `<Component>Model`, `<Component>Message`, `<Component>Events`.
-- Messages state what happened, in the past tense: `UpdatedTitle`, `RequestedCreate`,
-  `SucceededCreate`, `FailedCreate`. A user's request is `Requested<Action>` and its outcome
-  `Succeeded<Action>` or `Failed<Action>`, with the same `<Action>`. While it runs, the status is
-  `Busy`.
-- A message's `<Action>` is the verb alone (`Create`, `SetStatus`, `Delete`): a component's messages
-  already belong to its domain. The Command it runs carries the domain (`CreateTodo`).
-- Command and Query keys: `<Domain>/<Name>`, with the class named `<Name>` (`Todo/CreateTodo`).
-- Layers: `<Thing>Layer` (`TodoPageLayer`, `TodoHandlersLayer`,
-  `RpcDefectBoundaryMiddlewareLayer`). A service class exposes its layer as a static `layer`, or
-  `layer<Variant>` when it has several (`AppRpcClient.layerHttp`).
-- RPCs: `<Domain>.<Verb>` (`Todo.SetStatus`). An RPC that can fail in more than one way names its
-  error union `<Action>Error` (`SetTodoStatusError`). Client failure unions add `RequestError`:
-  `<Action>Failure` (`SetTodoStatusFailure`).
-
-## Package imports
-
-- `package.json` `imports` maps only folders that other folders of the same package import:
-  `#lib/*`, `#modules/*`, `#theme/*`. Map a folder only in packages that have it.
-- There is no alias for `src/` itself. Imports within a folder are relative, and so are imports of
-  entry-point and wiring files (`../../AppRpcClient.ts`).
-- A package's `exports` expose only what other packages import: `./modules/*` and `./lib/*` as files
-  without the `.ts` (`"./modules/*": "./src/modules/*.ts"`), and entry points by name (`./AppRpcs`,
-  `./AppRpcClient`, `./AppRpcTestClient`). Other packages import the exact file:
-  `@cave-stack/contracts/modules/Todo/Schemas`.
+| Thing                 | Pattern                                 | Example                             |
+| --------------------- | --------------------------------------- | ----------------------------------- |
+| The whole domain      | `<Domain>`                              | `Todo`, `TodoRpcs`, `AppRoute.Todo` |
+| A part of the domain  | `<Domain><Part>`                        | `TodoTitle`, `TodoStatus`           |
+| Message from the view | `<PastVerb><Control>`                   | `UpdatedTitle`, `ClickedDelete`     |
+| Message from a child  | `<ChildEvent><ChildName>`               | `RequestedDeleteTodoItem`           |
+| Command result        | `Succeeded<Command>`, `Failed<Command>` | `FailedCreateTodo`                  |
+| Event to the parent   | `Requested<Change>`                     | `RequestedDelete`                   |
+| Model phase           | The component's state, not the domain's | `Idle`, `Submitting`, `Failed`      |
+| RPC                   | `<Domain>.<Verb>`                       | `'Todo.SetStatus'`                  |

@@ -3,11 +3,18 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "exports": "./src/cave-stack.js",
+  "imports": {
+    "#lib/*": "./src/lib/*"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./preset": "./src/preset.ts"
+  },
   "scripts": {
     "test": "vp test"
   },
   "devDependencies": {
+    "@effect/tsgo": "catalog:",
     "vite-plus": "catalog:"
   }
 }

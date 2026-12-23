@@ -3,72 +3,17 @@ import {
   TodoFormLayer,
   TodoFormLogic,
   TodoFormMessage,
+  TodoFormModel,
   TodoFormValidation,
 } from '@cave-stack/client-runtime/modules/Todo/TodoFormLogic';
 import * as stylex from '@stylexjs/stylex';
+import { Predicate } from 'effect';
 import { Component } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 import { Button, Field, fieldValidationProps, Form, Input } from 'effect/ui/kit';
 
-import { button, field } from '#theme/controls.ts';
-import { space } from '#theme/tokens.stylex.ts';
-
-export const TodoForm = Html.component(TodoFormLogic)
-  .make({
-    view: (h, model) => {
-      const { title } = TodoFormValidation.validate(model.form).fields;
-      const busy = model.submission._tag === 'Busy';
-      return Form(h, {
-        onEmit: () => TodoFormMessage.RequestedCreate(),
-        view: (form) =>
-          form
-            .root(h.form)
-            .attr('aria-label', 'Add a todo')
-            .attrs(stylex.attrs(styles.form))
-            .children(
-              Field(h, {
-                props: fieldValidationProps(title),
-                view: (titleField) =>
-                  titleField
-                    .root(h.div)
-                    .attrs(stylex.attrs(styles.field))
-                    .children(
-                      titleField.label(h.label).attrs(stylex.attrs(field.label)).children('Todo'),
-                      Input(h, {
-                        element: titleField
-                          .control(h.input)
-                          .attr('autocomplete', 'off')
-                          .attr('placeholder', 'What needs doing?')
-                          .attr('readonly', busy ? '' : undefined)
-                          .attrs(
-                            stylex.attrs(field.control, title._tag === 'Invalid' && field.invalid),
-                          ),
-                        props: { value: title.value },
-                        onUpdate: ({ value }) => TodoFormMessage.UpdatedTitle({ title: value }),
-                      }),
-                      titleField
-                        .error(h.p)
-                        ?.attrs(stylex.attrs(field.error))
-                        .children(title._tag === 'Invalid' ? (title.errors[0] ?? '') : ''),
-                    ),
-              }),
-              Button(h, {
-                props: { type: 'submit', disabled: busy, focusableWhenDisabled: true },
-              })
-                .attrs(
-                  stylex.attrs(button.base, button.primary, styles.submit, busy && button.disabled),
-                )
-                .children(busy ? 'Adding…' : 'Add'),
-              model.submission._tag === 'Failed' &&
-                h.p
-                  .attr('role', 'alert')
-                  .attrs(stylex.attrs(field.error, styles.failure))
-                  .children(requestErrorMessage(model.submission.error)),
-            ),
-      });
-    },
-  })
-  .pipe(Component.provide(TodoFormLayer));
+import { button, field } from '#lib/theme/Controls.ts';
+import { space } from '#lib/theme/Tokens.stylex.ts';
 
 const styles = stylex.create({
   form: {
@@ -89,3 +34,70 @@ const styles = stylex.create({
     gridColumn: '1 / -1',
   },
 });
+
+export const TodoForm = Html.component(TodoFormLogic)
+  .make({
+    view: (h, model) => {
+      const { title } = TodoFormValidation.validate(model.form).fields;
+      const submitting = TodoFormModel.guards.Submitting(model);
+      return Form(h, {
+        onEmit: () => TodoFormMessage.SubmittedForm(),
+        view: (form) =>
+          form
+            .root(h.form)
+            .attr('aria-label', 'Add a todo')
+            .attrs(stylex.attrs(styles.form))
+            .children(
+              Field(h, {
+                props: fieldValidationProps(title),
+                view: (titleField) =>
+                  titleField
+                    .root(h.div)
+                    .attrs(stylex.attrs(styles.field))
+                    .children(
+                      titleField.label(h.label).attrs(stylex.attrs(field.label)).children('Todo'),
+                      Input(h, {
+                        element: titleField
+                          .control(h.input)
+                          .attr('autocomplete', 'off')
+                          .attr('placeholder', 'What needs doing?')
+                          .attr('readonly', submitting ? '' : undefined)
+                          .attrs(
+                            stylex.attrs(
+                              field.control,
+                              Predicate.isTagged(title, 'Invalid') && field.invalid,
+                            ),
+                          ),
+                        props: { value: title.value },
+                        onUpdate: ({ value }) => TodoFormMessage.UpdatedTitle({ title: value }),
+                      }),
+                      titleField
+                        .error(h.p)
+                        ?.attrs(stylex.attrs(field.error))
+                        .children(
+                          Predicate.isTagged(title, 'Invalid') ? (title.errors[0] ?? '') : '',
+                        ),
+                    ),
+              }),
+              Button(h, {
+                props: { type: 'submit', disabled: submitting, focusableWhenDisabled: true },
+              })
+                .attrs(
+                  stylex.attrs(
+                    button.base,
+                    button.primary,
+                    styles.submit,
+                    submitting && button.disabled,
+                  ),
+                )
+                .children(submitting ? 'Adding…' : 'Add'),
+              TodoFormModel.guards.Failed(model) &&
+                h.p
+                  .attr('role', 'alert')
+                  .attrs(stylex.attrs(field.error, styles.failure))
+                  .children(requestErrorMessage(model.error)),
+            ),
+      });
+    },
+  })
+  .pipe(Component.provide(TodoFormLayer));

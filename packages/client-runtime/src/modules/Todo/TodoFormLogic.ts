@@ -1,11 +1,16 @@
-import { Todo, TodoCreateInput, TodoTitle } from '@cave-stack/contracts/modules/Todo/Schemas';
-import { Effect, Option, Schema } from 'effect';
+import { AppRpcClient } from '@cave-stack/client-runtime/AppRpcClient';
+import {
+  Todo,
+  TodoCreateInput,
+  TodoTitle,
+  todoTitleMaxLength,
+} from '@cave-stack/contracts/modules/Todo/Schemas';
+import { Effect, Option, Schema, String } from 'effect';
 import { Command, Component, UiSchema, Validation } from 'effect/ui';
 
 import { RequestError } from '#lib/rpc/RequestError.ts';
-import { catchResponseDefects } from '#lib/rpc/RequestPolicy.ts';
+import { withRequestTimeout } from '#lib/rpc/RequestPolicy.ts';
 
-import { AppRpcClient } from '../../AppRpcClient.ts';
 import { Todos } from './Queries.ts';
 
 export class CreateTodo extends Command.Service<CreateTodo>()('Todo/CreateTodo', {
@@ -17,7 +22,8 @@ export class CreateTodo extends Command.Service<CreateTodo>()('Todo/CreateTodo',
   static readonly layer = this.toLayer(
     Effect.gen(function* () {
       const client = yield* AppRpcClient;
-      return (input) => client['Todo.Create'](input).pipe(catchResponseDefects);
+
+      return (input) => client['Todo.Create'](input).pipe(withRequestTimeout);
     }),
   );
 }
@@ -30,41 +36,38 @@ const parseTitle = Schema.decodeOption(TitleInput);
 export const TodoFormValidation = Validation.make({
   title: {
     required: 'Enter a title',
-    isEmpty: (value) => value.trim() === '',
-    rules: [Validation.Rule.fromSchema(TitleInput, 'Keep the title to 200 characters or fewer')],
+    isEmpty: (value) => String.isEmpty(String.trim(value)),
+    rules: [
+      Validation.Rule.fromSchema(
+        TitleInput,
+        `Keep the title to ${todoTitleMaxLength} characters or fewer`,
+      ),
+    ],
   },
 });
 
 export const TodoFormMessage = UiSchema.TaggedEnum({
   UpdatedTitle: { title: Schema.String },
-  RequestedCreate: {},
-  SucceededCreate: {},
-  FailedCreate: { error: RequestError },
+  SubmittedForm: {},
+  SucceededCreateTodo: {},
+  FailedCreateTodo: { error: RequestError },
 });
 export type TodoFormMessage = typeof TodoFormMessage.Type;
 
-const Submission = UiSchema.TaggedEnum({
-  Idle: {},
-  Busy: {},
-  Failed: { error: RequestError },
+export const TodoFormModel = UiSchema.TaggedEnum({
+  Idle: { form: TodoFormValidation.State },
+  Submitting: { form: TodoFormValidation.State },
+  Failed: { form: TodoFormValidation.State, error: RequestError },
 });
+export type TodoFormModel = typeof TodoFormModel.Type;
 
-const TodoFormModel = Schema.Struct({
-  form: TodoFormValidation.State,
-  submission: Submission,
-});
-type TodoFormModel = typeof TodoFormModel.Type;
-
-const emptyForm = (): TodoFormModel => ({
-  form: TodoFormValidation.init({ title: '' }),
-  submission: Submission.Idle(),
-});
+const emptyForm = () => TodoFormModel.Idle({ form: TodoFormValidation.init({ title: '' }) });
 
 const createTodo = (title: string) =>
   CreateTodo.make({ title }).pipe(
     Command.match({
-      onSuccess: () => TodoFormMessage.SucceededCreate(),
-      onFailure: (error) => TodoFormMessage.FailedCreate({ error }),
+      onSuccess: () => TodoFormMessage.SucceededCreateTodo(),
+      onFailure: (error) => TodoFormMessage.FailedCreateTodo({ error }),
     }),
   );
 
@@ -73,31 +76,34 @@ export const TodoFormLogic = Component.define({
   model: TodoFormModel,
   message: TodoFormMessage,
   restore: (model) =>
-    model.submission._tag === 'Busy' ? { ...model, submission: Submission.Idle() } : model,
+    TodoFormModel.guards.Submitting(model) ? TodoFormModel.Idle({ form: model.form }) : model,
 }).logic({
   init: emptyForm,
   update: {
     UpdatedTitle: ($, { title }) =>
-      $.model.submission._tag === 'Busy'
+      TodoFormModel.guards.Submitting($.model)
         ? $.model
-        : $.evolve({
-            form: (form) => TodoFormValidation.change(form, 'title', title),
-            submission: Submission.Idle(),
-          }),
-    RequestedCreate: ($) => {
+        : TodoFormModel.Idle({ form: TodoFormValidation.change($.model.form, 'title', title) }),
+
+    SubmittedForm: ($) => {
+      if (TodoFormModel.guards.Submitting($.model)) {
+        return $.model;
+      }
       const form = TodoFormValidation.submit($.model.form);
-      const title = Option.flatMap(TodoFormValidation.validate(form).value, ({ title }) =>
-        parseTitle(title),
+      const maybeTitle = TodoFormValidation.validate(form).value.pipe(
+        Option.flatMap((values) => parseTitle(values.title)),
       );
-      return Option.match(title, {
-        onNone: () => $.evolve({ form }),
-        onSome: (title) =>
-          $.model.submission._tag === 'Busy'
-            ? $.model
-            : $.evolve({ form, submission: Submission.Busy() }).run(createTodo(title)),
-      });
+
+      return maybeTitle.pipe(
+        Option.match({
+          onNone: () => TodoFormModel.Idle({ form }),
+          onSome: (title) => $.set(TodoFormModel.Submitting({ form })).run(createTodo(title)),
+        }),
+      );
     },
-    SucceededCreate: () => emptyForm(),
-    FailedCreate: ($, { error }) => $.evolve({ submission: Submission.Failed({ error }) }),
+
+    SucceededCreateTodo: () => emptyForm(),
+
+    FailedCreateTodo: ($, { error }) => TodoFormModel.Failed({ form: $.model.form, error }),
   },
 });

@@ -6,6 +6,7 @@ import { TodoService } from './TodoService.ts';
 export const TodoHandlersLayer = TodoRpcs.toLayer(
   Effect.gen(function* () {
     const todoService = yield* TodoService;
+
     return TodoRpcs.of({
       'Todo.List': () => todoService.list,
       'Todo.Create': ({ title }) => todoService.create(title),

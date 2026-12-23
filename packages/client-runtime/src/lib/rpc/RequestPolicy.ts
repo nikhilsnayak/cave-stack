@@ -6,11 +6,11 @@ import { isUnreachable } from './RequestError.ts';
 export const requestTimeout = '10 seconds';
 
 const clientFailure = (message: string, cause: unknown) =>
-  new RpcClientError.RpcClientError({
-    reason: new RpcClientError.RpcClientDefect({ message, cause }),
+  RpcClientError.RpcClientError.make({
+    reason: RpcClientError.RpcClientDefect.make({ message, cause }),
   });
 
-export const catchResponseDefects = <A, E, R>(effect: Effect.Effect<A, E, R>) =>
+const catchResponseDefects = <A, E, R>(effect: Effect.Effect<A, E, R>) =>
   effect.pipe(
     Effect.catchDefect((defect) =>
       Effect.logError(defect).pipe(
@@ -25,12 +25,17 @@ const isRetryable = (error: unknown) => isRpcClientError(error) && isUnreachable
 
 const retrySchedule = Schedule.exponential('200 millis').pipe(Schedule.jittered);
 
-export const withRequestPolicy = <A, E, R>(effect: Effect.Effect<A, E, R>) =>
+export const withRequestTimeout = <A, E, R>(effect: Effect.Effect<A, E, R>) =>
   effect.pipe(
-    Effect.retry({ schedule: retrySchedule, times: 2, while: isRetryable }),
     Effect.timeoutOrElse({
       duration: requestTimeout,
       orElse: () => Effect.fail(clientFailure('The server did not answer in time.', null)),
     }),
     catchResponseDefects,
+  );
+
+export const withRequestPolicy = <A, E, R>(effect: Effect.Effect<A, E, R>) =>
+  effect.pipe(
+    Effect.retry({ schedule: retrySchedule, times: 2, while: isRetryable }),
+    withRequestTimeout,
   );

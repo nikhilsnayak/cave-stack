@@ -5,7 +5,10 @@
   "type": "module",
   "imports": {
     "#modules/*": "./src/modules/*",
-    "#theme/*": "./src/theme/*"
+    "#lib/*": "./src/lib/*"
+  },
+  "exports": {
+    "./Routes": "./src/Routes.ts"
   },
   "scripts": {
     "test": "vp test"

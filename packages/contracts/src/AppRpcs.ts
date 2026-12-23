@@ -6,4 +6,4 @@ import { TodoRpcs } from '#modules/Todo/Rpcs.ts';
 export const AppRpcs = TodoRpcs.middleware(RpcDefectBoundaryMiddleware);
 
 export const rpcPath = '/rpc';
-export const AppRpcSerialization = RpcSerialization.layerNdjson;
+export const AppRpcSerializationLayer = RpcSerialization.layerNdjson;

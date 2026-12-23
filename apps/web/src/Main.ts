@@ -9,14 +9,14 @@ import { AppRoute } from './Routes.ts';
 
 import './Global.css';
 
-const root = document.getElementById('app');
-if (!root) {
+const root = document.querySelector('#app');
+if (root === null) {
   throw new Error('Missing app element');
 }
 
-const Main = BrowserHost.mount(App, Router.props(AppRoute), root).pipe(
+const MainLayer = BrowserHost.mount(App, Router.props(AppRoute), root).pipe(
   Layer.provide([BrowserRouter.layer({ routes: AppRoute }), AppRpcClient.layerHttp]),
   Layer.provide(FetchHttpClient.layer),
 );
 
-Layer.launch(Main).pipe(Effect.runFork);
+MainLayer.pipe(Layer.launch, Effect.runFork);

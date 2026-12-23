@@ -1,4 +1,7 @@
-import { assert, it, vi } from '@effect/vitest';
+import { AppRpcClient } from '@cave-stack/client-runtime/AppRpcClient';
+import { Todos } from '@cave-stack/client-runtime/modules/Todo/Queries';
+import { CreateTodo } from '@cave-stack/client-runtime/modules/Todo/TodoFormLogic';
+import { assert, layer, vi } from '@effect/vitest';
 import { Effect, Fiber, Layer } from 'effect';
 import { HttpClient } from 'effect/http';
 import { TestClock } from 'effect/testing';
@@ -6,12 +9,10 @@ import { Query } from 'effect/ui';
 
 import { requestTimeout } from '#lib/rpc/RequestPolicy.ts';
 
-import { AppRpcClient } from './AppRpcClient.ts';
-import { Todos } from './modules/Todo/Queries.ts';
-
 vi.stubGlobal('location', { origin: 'http://app.test', pathname: '/' });
 
-const silentBackend = Layer.merge(Todos.layer, Query.layer()).pipe(
+const SilentBackendLayer = Layer.mergeAll(Todos.layer, CreateTodo.layer).pipe(
+  Layer.provideMerge(Query.layer()),
   Layer.provide(AppRpcClient.layerHttp),
   Layer.provide(
     Layer.succeed(
@@ -21,12 +22,24 @@ const silentBackend = Layer.merge(Todos.layer, Query.layer()).pipe(
   ),
 );
 
-it.effect('gives up on a request the server never answers', () =>
-  Effect.gen(function* () {
-    const todos = yield* Todos;
-    const request = yield* Effect.forkChild(Effect.flip(todos({})));
-    yield* TestClock.adjust(requestTimeout);
-    const error = yield* Fiber.join(request);
-    assert.strictEqual(error._tag, 'RpcClientError');
-  }).pipe(Effect.provide(silentBackend)),
-);
+layer(SilentBackendLayer, { buildPerTest: true })('AppRpcClient against a silent server', (it) => {
+  it.effect('gives up on a request the server never answers', () =>
+    Effect.gen(function* () {
+      const todos = yield* Todos;
+      const request = yield* todos({}).pipe(Effect.flip, Effect.forkChild);
+      yield* TestClock.adjust(requestTimeout);
+      const error = yield* Fiber.join(request);
+      assert.strictEqual(error._tag, 'RpcClientError');
+    }),
+  );
+
+  it.effect('gives up on a create the server never answers', () =>
+    Effect.gen(function* () {
+      const create = CreateTodo.make({ title: 'Ship it' }).effect;
+      const request = yield* create.pipe(Effect.flip, Effect.forkChild);
+      yield* TestClock.adjust(requestTimeout);
+      const error = yield* Fiber.join(request);
+      assert.strictEqual(error._tag, 'RpcClientError');
+    }),
+  );
+});

@@ -7,7 +7,7 @@ import { SqlClient, SqlSchema } from 'effect/sql';
 const TodoRow = Schema.Struct({ ...Todo.fields, createdAt: Schema.DateTimeUtcFromMillis });
 
 export class TodoService extends Context.Service<TodoService>()(
-  '@cave-stack/backend/Todo/TodoService',
+  '@cave-stack/backend/modules/Todo/TodoService',
   {
     make: Effect.gen(function* () {
       const sql = yield* SqlClient.SqlClient;
@@ -46,15 +46,16 @@ export class TodoService extends Context.Service<TodoService>()(
       const create = Effect.fn('TodoService.create')(function* (title: string) {
         const uuid = yield* random.uuidV7();
         const createdAt = yield* DateTime.now;
-        const todo: Todo = { id: TodoId.make(uuid), title, status: 'open', createdAt };
+        const todo: Todo = { id: TodoId.make(uuid), title, status: 'Open', createdAt };
         yield* insertTodo(todo);
+
         return todo;
       }, Effect.orDie);
 
       const setStatus = (todoId: TodoId, status: TodoStatus) =>
         updateStatus({ todoId, status }).pipe(
           Effect.catchTags({
-            NoSuchElementError: () => new TodoNotFound({ todoId }),
+            NoSuchElementError: () => TodoNotFound.make({ todoId }),
             SchemaError: Effect.die,
             SqlError: Effect.die,
           }),
@@ -65,7 +66,7 @@ export class TodoService extends Context.Service<TodoService>()(
         deleteTodo(todoId).pipe(
           Effect.asVoid,
           Effect.catchTags({
-            NoSuchElementError: () => new TodoNotFound({ todoId }),
+            NoSuchElementError: () => TodoNotFound.make({ todoId }),
             SchemaError: Effect.die,
             SqlError: Effect.die,
           }),

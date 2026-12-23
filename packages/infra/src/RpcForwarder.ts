@@ -3,6 +3,7 @@ import { env } from 'cloudflare:workers';
 
 const isRpcRequest = (request: Request) => {
   const { pathname } = new URL(request.url);
+  // oxlint-disable-next-line effecttsgo/prefer-effect-string -- a plain Worker that doesn't depend on Effect
   return pathname === rpcPath || pathname.startsWith(`${rpcPath}/`);
 };
 

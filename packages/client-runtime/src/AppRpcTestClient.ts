@@ -1,7 +1,7 @@
 import { AppRpcs } from '@cave-stack/contracts/AppRpcs';
 import { RpcDefectBoundaryMiddleware } from '@cave-stack/contracts/lib/Middleware';
 import { Effect, Layer } from 'effect';
-import { type Rpc, type RpcGroup, RpcTest } from 'effect/rpc';
+import { RpcTest, type Rpc, type RpcGroup } from 'effect/rpc';
 
 type AppRpcHandlers = {
   readonly [Current in RpcGroup.Rpcs<typeof AppRpcs> as Current['_tag']]: Rpc.ToHandlerFn<
@@ -10,21 +10,23 @@ type AppRpcHandlers = {
   >;
 };
 
-const unexpected = new Error('Unexpected RPC.');
+const unexpectedRpc = () => Effect.die(new Error('Unexpected RPC.'));
 
-const unusedHandlers: Record<string, () => Effect.Effect<never>> = Object.fromEntries(
-  Array.from(AppRpcs.requests.keys(), (tag) => [tag, () => Effect.die(unexpected)]),
-);
+const unusedHandlers: AppRpcHandlers = {
+  'Todo.List': unexpectedRpc,
+  'Todo.Create': unexpectedRpc,
+  'Todo.SetStatus': unexpectedRpc,
+  'Todo.Delete': unexpectedRpc,
+};
 
-const passThroughMiddleware = Layer.succeed(RpcDefectBoundaryMiddleware, (effect) => effect);
+const PassThroughMiddlewareLayer = Layer.succeed(RpcDefectBoundaryMiddleware, (effect) => effect);
 
-export const appRpcTestClient = <const Handlers extends Partial<AppRpcHandlers>>(
-  handlers: Handlers,
-) =>
+export const appRpcTestClient = (handlers: Partial<AppRpcHandlers>) =>
   RpcTest.makeClient(AppRpcs).pipe(
+    // oxlint-disable-next-line effecttsgo/strict-effect-provide -- RpcTest.makeClient needs the handlers provided
     Effect.provide(
-      AppRpcs.toLayer({ ...unusedHandlers, ...handlers } as AppRpcHandlers).pipe(
-        Layer.provideMerge(passThroughMiddleware),
+      AppRpcs.toLayer({ ...unusedHandlers, ...handlers }).pipe(
+        Layer.provideMerge(PassThroughMiddlewareLayer),
       ),
     ),
   );

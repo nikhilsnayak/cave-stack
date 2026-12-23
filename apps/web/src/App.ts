@@ -3,55 +3,10 @@ import { Schema } from 'effect';
 import { Head, Router, UiSchema } from 'effect/ui';
 import { Html, HtmlHead } from 'effect/ui/html';
 
+import { colors, fonts, layout, radii, space, text } from '#lib/theme/Tokens.stylex.ts';
 import { TodoPage } from '#modules/Todo/TodoPage.ts';
 
 import { AppRoute } from './Routes.ts';
-import { colors, fonts, layout, radii, space, text } from './theme/tokens.stylex.ts';
-
-export const AppMessage = UiSchema.TaggedEnum({
-  ChangedRoute: { route: AppRoute },
-});
-
-export const App = Html.component({
-  name: 'App',
-  props: Schema.Struct({ route: AppRoute }),
-  model: AppRoute,
-  message: AppMessage,
-}).make({
-  init: ({ props }) => props.route,
-  update: {
-    ChangedRoute: (_, { route }) => route,
-  },
-  subscriptions: ({ model }) => [
-    Router.subscription(AppRoute, model, (route) => AppMessage.ChangedRoute({ route })),
-  ],
-  head: () => [Head.titleTemplate((title) => `${title} · CAVE Stack`), HtmlHead.lang('en')],
-  view: (h, route) =>
-    h.div.attrs(stylex.attrs(styles.shell)).children(
-      h.header.attrs(stylex.attrs(styles.header)).children(
-        h.a
-          .attr('href', AppRoute.Todo.href())
-          .attrs(stylex.attrs(styles.brand))
-          .children(
-            h.img.attr('src', '/favicon.png').attr('alt', '').attrs(stylex.attrs(styles.mark)),
-            h.span.attrs(stylex.attrs(styles.cave)).children('CAVE'),
-            h.span.attrs(stylex.attrs(styles.stack)).children('Stack'),
-          ),
-      ),
-      h.main.attrs(stylex.attrs(styles.main)).children(
-        AppRoute.match(route, {
-          Todo: (route) => TodoPage(h, { key: AppRoute.printPath(route) }),
-          NotFound: () =>
-            h.section
-              .attrs(stylex.attrs(styles.notFound))
-              .children(
-                h.h1.attrs(stylex.attrs(styles.heading)).children('Page not found'),
-                h.a.attr('href', AppRoute.Todo.href()).children('Back to your todos'),
-              ),
-        }),
-      ),
-    ),
-});
 
 const styles = stylex.create({
   shell: {
@@ -109,4 +64,49 @@ const styles = stylex.create({
     lineHeight: 1,
     letterSpacing: '-0.04em',
   },
+});
+
+const AppMessage = UiSchema.TaggedEnum({
+  ChangedRoute: { route: AppRoute },
+});
+
+export const App = Html.component({
+  name: 'App',
+  props: Schema.Struct({ route: AppRoute }),
+  model: AppRoute,
+  message: AppMessage,
+}).make({
+  init: ({ props }) => props.route,
+  update: {
+    ChangedRoute: (_, { route }) => route,
+  },
+  subscriptions: ({ model }) => [
+    Router.subscription(AppRoute, model, (route) => AppMessage.ChangedRoute({ route })),
+  ],
+  head: () => [Head.titleTemplate((title) => `${title} · CAVE Stack`), HtmlHead.lang('en')],
+  view: (h, route) =>
+    h.div.attrs(stylex.attrs(styles.shell)).children(
+      h.header.attrs(stylex.attrs(styles.header)).children(
+        h.a
+          .attr('href', AppRoute.Todo.href())
+          .attrs(stylex.attrs(styles.brand))
+          .children(
+            h.img.attr('src', '/favicon.png').attr('alt', '').attrs(stylex.attrs(styles.mark)),
+            h.span.attrs(stylex.attrs(styles.cave)).children('CAVE'),
+            h.span.attrs(stylex.attrs(styles.stack)).children('Stack'),
+          ),
+      ),
+      h.main.attrs(stylex.attrs(styles.main)).children(
+        AppRoute.match(route, {
+          Todo: (todoRoute) => TodoPage(h, { key: AppRoute.printPath(todoRoute) }),
+          NotFound: () =>
+            h.section
+              .attrs(stylex.attrs(styles.notFound))
+              .children(
+                h.h1.attrs(stylex.attrs(styles.heading)).children('Page not found'),
+                h.a.attr('href', AppRoute.Todo.href()).children('Back to your todos'),
+              ),
+        }),
+      ),
+    ),
 });

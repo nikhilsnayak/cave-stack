@@ -32,6 +32,9 @@ Run the initial sync from a clean checkout. It commits the pinned Effect sources
 
 Open [localhost:5173](http://localhost:5173). Vite serves the app with hot reload, and the web app's Worker forwards requests to `/rpc` to the backend Worker.
 
+- [localhost:5173/\_\_workbench/](http://localhost:5173/__workbench/) shows every state in the `*.cases.ts` files, such as a failed load, using fake data.
+- [.mcp.json](.mcp.json) connects coding agents to Effect UI's DevTools, so they can read the app's state and send it messages while `pnpm dev` runs.
+
 ## Deployment
 
 Run `pnpm run ready` to check formatting and types, lint the code, and run tests. Alchemy builds the app in `pnpm dev` and `pnpm deploy`. Before your first deployment, connect your Cloudflare account to the default Alchemy profile.

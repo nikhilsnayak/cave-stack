@@ -1,3 +1,4 @@
+import { InternalServerError } from '@cave-stack/contracts/lib/Errors';
 import { TodoId, type Todo } from '@cave-stack/contracts/modules/Todo/Schemas';
 import { DateTime } from 'effect';
 
@@ -16,3 +17,7 @@ export const doneTodo: Todo = {
   status: 'Done',
   createdAt,
 };
+
+export const serverError = InternalServerError.make({
+  errorId: '0193a1b2-0000-7000-8000-0000000000ff',
+});

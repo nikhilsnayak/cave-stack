@@ -1,6 +1,5 @@
-import { openTodo } from '@cave-stack/client-runtime/modules/Todo/Fixtures';
-import { CreateTodo } from '@cave-stack/client-runtime/modules/Todo/TodoFormLogic';
-import { InternalServerError } from '@cave-stack/contracts/lib/Errors';
+import { openTodo, serverError } from '@cave-stack/client-runtime/modules/Todo/Fixtures';
+import { CreateTodo, TodoFormEvents } from '@cave-stack/client-runtime/modules/Todo/TodoFormLogic';
 import { describe, it } from '@effect/vitest';
 import { Effect } from 'effect';
 import { HtmlLocator, HtmlScene } from 'effect/ui/html/testing';
@@ -11,7 +10,6 @@ import { TodoForm } from './TodoForm.ts';
 
 const title = HtmlLocator.role('textbox', { name: 'Todo' });
 const submit = FormEvents.Submitted({ fields: {}, entries: [] });
-const errorId = '0193a1b2-0000-7000-8000-0000000000ff';
 
 describe('TodoForm', () => {
   it.effect('asks for a title before adding', () =>
@@ -34,10 +32,12 @@ describe('TodoForm', () => {
       scene
         .type(title, openTodo.title)
         .childEmit(Form, submit)
+        .emitted(TodoFormEvents.StartedSave())
         .expectExact(CreateTodo)
         .expect(HtmlLocator.role('button', { name: 'Adding…' }))
         .toHaveAttribute('aria-disabled', 'true')
         .resolve(CreateTodo, openTodo)
+        .emitted(TodoFormEvents.SucceededSave())
         .expect(title)
         .toHaveValue('');
     }),
@@ -49,9 +49,11 @@ describe('TodoForm', () => {
       scene
         .type(title, openTodo.title)
         .childEmit(Form, submit)
-        .fail(CreateTodo, InternalServerError.make({ errorId }))
+        .emitted(TodoFormEvents.StartedSave())
+        .fail(CreateTodo, serverError)
+        .emitted(TodoFormEvents.FailedSave())
         .expect(HtmlLocator.role('alert'))
-        .toHaveText(`Something went wrong on our side. Reference ${errorId}.`)
+        .toHaveText(`Something went wrong on our side. Reference ${serverError.errorId}.`)
         .expect(title)
         .toHaveValue(openTodo.title);
     }),

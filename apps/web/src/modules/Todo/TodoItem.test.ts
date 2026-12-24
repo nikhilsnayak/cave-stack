@@ -1,17 +1,11 @@
 import { doneTodo, openTodo } from '@cave-stack/client-runtime/modules/Todo/Fixtures';
-import {
-  SetTodoStatus,
-  TodoItemEvents,
-} from '@cave-stack/client-runtime/modules/Todo/TodoItemLogic';
-import { InternalServerError } from '@cave-stack/contracts/lib/Errors';
-import { assert, describe, it } from '@effect/vitest';
+import { TodoItemEvents } from '@cave-stack/client-runtime/modules/Todo/TodoItemLogic';
+import { describe, it } from '@effect/vitest';
 import { Effect } from 'effect';
 import { HtmlLocator, HtmlScene } from 'effect/ui/html/testing';
 import { Checkbox, CheckboxEvents } from 'effect/ui/kit';
 
 import { TodoItem } from './TodoItem.ts';
-
-const errorId = '0193a1b2-0000-7000-8000-0000000000ff';
 
 describe('TodoItem', () => {
   it.effect('shows whether the todo is done', () =>
@@ -23,20 +17,12 @@ describe('TodoItem', () => {
     }),
   );
 
-  it.effect('marks the todo done and explains a failure', () =>
+  it.effect('asks its list to mark the todo done', () =>
     Effect.gen(function* () {
       const scene = yield* HtmlScene.make(TodoItem, { todo: openTodo });
       scene
         .childEmit(Checkbox, CheckboxEvents.Toggled({ checked: true }))
-        .expectExact(SetTodoStatus);
-      assert.deepStrictEqual(scene.pending[0]?.command.args, {
-        todoId: openTodo.id,
-        status: 'Done',
-      });
-      scene
-        .fail(SetTodoStatus, InternalServerError.make({ errorId }))
-        .expect(HtmlLocator.role('alert'))
-        .toHaveText(`Something went wrong on our side. Reference ${errorId}.`);
+        .emitted(TodoItemEvents.RequestedStatusChange({ status: 'Done' }));
     }),
   );
 

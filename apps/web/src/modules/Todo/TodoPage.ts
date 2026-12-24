@@ -1,7 +1,10 @@
 import { requestErrorMessage } from '@cave-stack/client-runtime/lib/rpc/RequestError';
 import {
-  loadFailureMessage,
+  emptyListMessages,
+  matchesFilter,
   remainingTodos,
+  TodoFilter,
+  type TodoPageFailure,
   TodoPageLayer,
   TodoPageLogic,
   TodoPageMessage,
@@ -14,26 +17,38 @@ import { Component } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 import { Button } from 'effect/ui/kit';
 
-import { button } from '#lib/theme/Controls.ts';
+import { heading } from '#lib/theme/Controls.ts';
 import { colors, space, text } from '#lib/theme/Tokens.stylex.ts';
 
 import { TodoForm } from './TodoForm.ts';
 import { TodoItem } from './TodoItem.ts';
+import { TodoLoadState } from './TodoLoadState.ts';
 
 const styles = stylex.create({
   page: {
     display: 'grid',
     gap: space.lg,
   },
-  heading: {
-    fontSize: text.display,
-    fontWeight: 800,
-    lineHeight: 1,
-    letterSpacing: '-0.04em',
-  },
   note: {
     fontSize: text.small,
     color: colors.muted,
+  },
+  filters: {
+    display: 'flex',
+    gap: space.md,
+    paddingBottom: space.sm,
+    fontSize: text.small,
+  },
+  filter: {
+    color: { default: colors.muted, ':hover': colors.ink },
+    padding: 0,
+    backgroundColor: 'transparent',
+    borderWidth: 0,
+    cursor: 'pointer',
+  },
+  activeFilter: {
+    color: colors.ink,
+    fontWeight: 700,
   },
   list: {
     maxHeight: '50vh',
@@ -49,61 +64,72 @@ const styles = stylex.create({
     fontVariantNumeric: 'tabular-nums',
   },
   failure: {
-    display: 'grid',
-    justifyItems: 'start',
-    gap: space.sm,
     color: colors.danger,
   },
 });
+
+const failureLabels: Record<TodoPageFailure['_tag'], string> = {
+  StatusChange: "Couldn't update",
+  Delete: "Couldn't delete",
+};
 
 export const TodoPage = Html.component(TodoPageLogic)
   .make({
     view: (h, model) =>
       h.section.attrs(stylex.attrs(styles.page)).children(
-        h.h1.attrs(stylex.attrs(styles.heading)).children('Todos'),
+        h.h1.attrs(stylex.attrs(heading.page)).children('Todos'),
         TodoForm(h, {
+          onEmit: {
+            StartedSave: () => TodoPageMessage.StartedSaveTodoForm(),
+            SucceededSave: () => TodoPageMessage.SucceededSaveTodoForm(),
+            FailedSave: () => TodoPageMessage.FailedSaveTodoForm(),
+          },
           fallback: () => h.p.attr('role', 'alert').children("The form couldn't load."),
         }),
-        TodoPageModel.guards.Failed(model) &&
-          h.p
-            .attr('role', 'alert')
-            .attrs(stylex.attrs(styles.failure))
-            .children(`Couldn't delete "${model.title}". ${requestErrorMessage(model.error)}`),
-        h.queries.todos.pipe(
-          AsyncResult.match({
-            onInitial: () =>
-              h.p
-                .attr('role', 'status')
-                .attrs(stylex.attrs(styles.note))
-                .children('Loading todos…'),
-            onFailure: ({ cause }) =>
-              h.div
-                .attr('role', 'alert')
-                .attrs(stylex.attrs(styles.failure))
-                .children(
-                  h.p.children(loadFailureMessage(cause)),
-                  Button(h, { onPress: TodoPageMessage.ClickedRetry() })
-                    .attrs(stylex.attrs(button.base, button.secondary))
-                    .children('Try again'),
-                ),
-            onSuccess: () => null,
-          }),
+        model.maybeFailure.pipe(
+          Option.map(({ _tag, title, error }) =>
+            h.p
+              .attr('role', 'alert')
+              .attrs(stylex.attrs(styles.failure))
+              .children(`${failureLabels[_tag]} "${title}". ${requestErrorMessage(error)}`),
+          ),
+          Option.getOrNull,
         ),
+        TodoPageModel.guards.Saving(model) &&
+          Option.isSome(model.maybeNext) &&
+          h.p.attr('role', 'status').attrs(stylex.attrs(styles.note)).children('Saving…'),
+        TodoLoadState(h, {}),
         h.queries.todos.pipe(
           AsyncResult.value,
-          Option.map((todos) =>
-            Array.isReadonlyArrayEmpty(todos)
-              ? h.p.attrs(stylex.attrs(styles.note)).children('Nothing to do. Add a todo above.')
-              : h.div.children(
-                  h.ul
+          Option.map((todos) => {
+            const { filter } = h.props;
+            const shownTodos = Array.filter(todos, matchesFilter(filter));
+            return h.div.children(
+              h.div
+                .attr('role', 'group')
+                .attr('aria-label', 'Filter todos')
+                .attrs(stylex.attrs(styles.filters))
+                .children(
+                  Array.map(TodoFilter.literals, (status) =>
+                    Button(h, { onPress: TodoPageMessage.ClickedFilter({ filter: status }) })
+                      .attr('aria-pressed', status === filter ? 'true' : 'false')
+                      .attrs(stylex.attrs(styles.filter, status === filter && styles.activeFilter))
+                      .children(status),
+                  ),
+                ),
+              Array.isReadonlyArrayEmpty(shownTodos)
+                ? h.p.attrs(stylex.attrs(styles.note)).children(emptyListMessages[filter])
+                : h.ul
                     .attr('aria-label', 'Todos')
                     .attrs(stylex.attrs(styles.list))
                     .children(
-                      Array.map(todos, (todo) =>
+                      Array.map(shownTodos, (todo) =>
                         TodoItem(h, {
                           key: todo.id,
                           props: { todo },
                           onEmit: {
+                            RequestedStatusChange: ({ status }) =>
+                              TodoPageMessage.RequestedStatusChangeTodoItem({ todo, status }),
                             RequestedDelete: () =>
                               TodoPageMessage.RequestedDeleteTodoItem({ todo }),
                           },
@@ -115,11 +141,10 @@ export const TodoPage = Html.component(TodoPageLogic)
                         }),
                       ),
                     ),
-                  h.p
-                    .attrs(stylex.attrs(styles.note, styles.count))
-                    .children(remainingTodos(todos)),
-                ),
-          ),
+              Array.isReadonlyArrayNonEmpty(todos) &&
+                h.p.attrs(stylex.attrs(styles.note, styles.count)).children(remainingTodos(todos)),
+            );
+          }),
           Option.getOrNull,
         ),
       ),

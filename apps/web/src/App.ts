@@ -1,20 +1,30 @@
+import { TodoFilter } from '@cave-stack/client-runtime/modules/Todo/TodoPageLogic';
 import * as stylex from '@stylexjs/stylex';
-import { Schema } from 'effect';
-import { Head, Router, UiSchema } from 'effect/ui';
+import { Predicate, Schema } from 'effect';
+import { Command, Component, Head, Router, UiSchema } from 'effect/ui';
 import { Html, HtmlHead } from 'effect/ui/html';
 
+import { heading } from '#lib/theme/Controls.ts';
 import { colors, fonts, layout, radii, space, text } from '#lib/theme/Tokens.stylex.ts';
 import { TodoPage } from '#modules/Todo/TodoPage.ts';
 
 import { AppRoute } from './Routes.ts';
 
+const TodoDetailPage = Component.lazy('TodoDetailPage', () =>
+  import('#modules/Todo/TodoDetailPage.ts').then((module) => module.TodoDetailPage),
+);
+
 const styles = stylex.create({
-  shell: {
-    minHeight: '100vh',
-    color: colors.ink,
-    backgroundColor: colors.page,
-    fontFamily: fonts.sans,
-    lineHeight: 1.5,
+  skipLink: {
+    position: 'absolute',
+    top: space.xs,
+    left: space.xs,
+    paddingBlock: space.xs,
+    paddingInline: space.md,
+    borderRadius: radii.control,
+    color: colors.accentInk,
+    backgroundColor: colors.accent,
+    transform: { default: 'translateY(-200%)', ':focus': 'none' },
   },
   header: {
     maxWidth: layout.column,
@@ -52,22 +62,35 @@ const styles = stylex.create({
     paddingInline: space.md,
     paddingTop: space.xl,
     paddingBottom: space.xxl,
+    outlineStyle: 'none',
   },
   notFound: {
     display: 'grid',
     justifyItems: 'start',
     gap: space.sm,
   },
-  heading: {
-    fontSize: text.display,
-    fontWeight: 800,
-    lineHeight: 1,
-    letterSpacing: '-0.04em',
-  },
+});
+
+const NotFoundPage = Html.component({
+  name: 'NotFoundPage',
+  model: Schema.Null,
+  message: Schema.Never,
+}).make({
+  init: () => null,
+  update: () => null,
+  head: () => [Head.title('Page not found')],
+  view: (h) =>
+    h.section
+      .attrs(stylex.attrs(styles.notFound))
+      .children(
+        h.h1.attrs(stylex.attrs(heading.page)).children('Page not found'),
+        h.a.attr('href', AppRoute.Todo.href()).children('Back to your todos'),
+      ),
 });
 
 const AppMessage = UiSchema.TaggedEnum({
   ChangedRoute: { route: AppRoute },
+  RequestedFilterChangeTodoPage: { route: AppRoute.cases.Todo, filter: TodoFilter },
 });
 
 export const App = Html.component({
@@ -79,13 +102,30 @@ export const App = Html.component({
   init: ({ props }) => props.route,
   update: {
     ChangedRoute: (_, { route }) => route,
+
+    RequestedFilterChangeTodoPage: ($, { route, filter }) =>
+      $.run(
+        Router.patchSearch(AppRoute, route, { status: filter }, { history: 'push' }).pipe(
+          Command.asNoop,
+        ),
+      ),
   },
   subscriptions: ({ model }) => [
     Router.subscription(AppRoute, model, (route) => AppMessage.ChangedRoute({ route })),
   ],
-  head: () => [Head.titleTemplate((title) => `${title} · CAVE Stack`), HtmlHead.lang('en')],
+  head: () => [
+    Head.title('CAVE Stack'),
+    Head.titleTemplate((title) => `${title} · CAVE Stack`),
+    HtmlHead.lang('en'),
+  ],
   view: (h, route) =>
-    h.div.attrs(stylex.attrs(styles.shell)).children(
+    h.div.children(
+      h.a
+        .attr('href', '#main')
+        // The router only scrolls for a hash link. The browser also moves focus.
+        .attr('rel', 'external')
+        .attrs(stylex.attrs(styles.skipLink))
+        .children('Skip to content'),
       h.header.attrs(stylex.attrs(styles.header)).children(
         h.a
           .attr('href', AppRoute.Todo.href())
@@ -96,17 +136,40 @@ export const App = Html.component({
             h.span.attrs(stylex.attrs(styles.stack)).children('Stack'),
           ),
       ),
-      h.main.attrs(stylex.attrs(styles.main)).children(
-        AppRoute.match(route, {
-          Todo: (todoRoute) => TodoPage(h, { key: AppRoute.printPath(todoRoute) }),
-          NotFound: () =>
-            h.section
-              .attrs(stylex.attrs(styles.notFound))
-              .children(
-                h.h1.attrs(stylex.attrs(styles.heading)).children('Page not found'),
-                h.a.attr('href', AppRoute.Todo.href()).children('Back to your todos'),
-              ),
-        }),
-      ),
+      h.main
+        .id('main')
+        .attr('tabindex', '-1')
+        .attrs(stylex.attrs(styles.main))
+        .children(
+          AppRoute.match(route, {
+            Todo: (todoRoute) =>
+              TodoPage(h, {
+                key: AppRoute.printPath(todoRoute),
+                props: { filter: todoRoute.search.status },
+                onEmit: {
+                  RequestedFilterChange: ({ filter }) =>
+                    AppMessage.RequestedFilterChangeTodoPage({ route: todoRoute, filter }),
+                },
+              }),
+            TodoDetail: (detailRoute) =>
+              TodoDetailPage(h, {
+                key: AppRoute.printPath(detailRoute),
+                props: { todoId: detailRoute.params.todoId },
+                fallback: (result) =>
+                  Predicate.isTagged(result, 'Failure')
+                    ? h.p
+                        .attr('role', 'alert')
+                        .children(
+                          "This page couldn't load. ",
+                          h.a
+                            .attr('href', AppRoute.print(detailRoute))
+                            .attr('rel', 'external')
+                            .children('Reload'),
+                        )
+                    : h.p.attr('role', 'status').children('Loading…'),
+              }),
+            NotFound: () => NotFoundPage(h, {}),
+          }),
+        ),
     ),
 });

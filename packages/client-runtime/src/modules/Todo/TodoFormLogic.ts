@@ -54,6 +54,13 @@ export const TodoFormMessage = UiSchema.TaggedEnum({
 });
 export type TodoFormMessage = typeof TodoFormMessage.Type;
 
+export const TodoFormEvents = UiSchema.TaggedEnum({
+  StartedSave: {},
+  SucceededSave: {},
+  FailedSave: {},
+});
+export type TodoFormEvents = typeof TodoFormEvents.Type;
+
 export const TodoFormModel = UiSchema.TaggedEnum({
   Idle: { form: TodoFormValidation.State },
   Submitting: { form: TodoFormValidation.State },
@@ -75,6 +82,7 @@ export const TodoFormLogic = Component.define({
   name: 'TodoForm',
   model: TodoFormModel,
   message: TodoFormMessage,
+  events: TodoFormEvents,
   restore: (model) =>
     TodoFormModel.guards.Submitting(model) ? TodoFormModel.Idle({ form: model.form }) : model,
 }).logic({
@@ -97,13 +105,17 @@ export const TodoFormLogic = Component.define({
       return maybeTitle.pipe(
         Option.match({
           onNone: () => TodoFormModel.Idle({ form }),
-          onSome: (title) => $.set(TodoFormModel.Submitting({ form })).run(createTodo(title)),
+          onSome: (title) =>
+            $.set(TodoFormModel.Submitting({ form }))
+              .emit(TodoFormEvents.StartedSave())
+              .run(createTodo(title)),
         }),
       );
     },
 
-    SucceededCreateTodo: () => emptyForm(),
+    SucceededCreateTodo: ($) => $.set(emptyForm()).emit(TodoFormEvents.SucceededSave()),
 
-    FailedCreateTodo: ($, { error }) => TodoFormModel.Failed({ form: $.model.form, error }),
+    FailedCreateTodo: ($, { error }) =>
+      $.set(TodoFormModel.Failed({ form: $.model.form, error })).emit(TodoFormEvents.FailedSave()),
   },
 });

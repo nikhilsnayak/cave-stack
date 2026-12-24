@@ -9,6 +9,16 @@ const focusRing = {
   outlineOffset: '2px',
 } as const;
 
+export const heading = stylex.create({
+  page: {
+    fontSize: text.display,
+    fontWeight: 800,
+    lineHeight: 1,
+    letterSpacing: '-0.04em',
+    overflowWrap: 'anywhere',
+  },
+});
+
 export const button = stylex.create({
   base: {
     ...focusRing,

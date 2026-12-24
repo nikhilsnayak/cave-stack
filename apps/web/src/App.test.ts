@@ -1,7 +1,6 @@
 import { AppRpcClient } from '@cave-stack/client-runtime/AppRpcClient';
 import { appRpcTestClient } from '@cave-stack/client-runtime/AppRpcTestClient';
-import { doneTodo, openTodo } from '@cave-stack/client-runtime/modules/Todo/Fixtures';
-import { InternalServerError } from '@cave-stack/contracts/lib/Errors';
+import { doneTodo, openTodo, serverError } from '@cave-stack/client-runtime/modules/Todo/Fixtures';
 import { TodoId, type Todo } from '@cave-stack/contracts/modules/Todo/Schemas';
 import { assert, layer } from '@effect/vitest';
 import { Array, Context, Effect, Latch, Layer, Option, Ref } from 'effect';
@@ -74,10 +73,55 @@ layer(AppTestLayer(AppRoute.Todo.href()), { buildPerTest: true })('App', (it) =>
   );
 });
 
+layer(AppTestLayer(AppRoute.Todo.href({ search: { status: 'Open' } })), { buildPerTest: true })(
+  'App filtered to open todos',
+  (it) => {
+    it.effect('saves a todo that leaves the list when it is ticked', () =>
+      Effect.gen(function* () {
+        const router = yield* Router.Router;
+        const row = HtmlLocator.role('checkbox', { name: openTodo.title });
+        const play = yield* HtmlPlay.make(App, Router.props(AppRoute));
+        yield* play.expect(HtmlLocator.role('checkbox', { name: doneTodo.title })).toBeAbsent();
+        yield* play.click(row);
+        yield* play.expect(row).toBeAbsent();
+        yield* play.expect(Locator.text('Nothing left to do.')).toExist();
+
+        yield* play.click(HtmlLocator.role('button', { name: 'Done' }));
+        yield* play.expect(row).toBeChecked();
+        assert.strictEqual(router.location().url, '/?status=Done');
+
+        yield* play.click(HtmlLocator.role('button', { name: 'All' }));
+        yield* play.expect(HtmlLocator.role('checkbox', { name: doneTodo.title })).toExist();
+        assert.strictEqual(router.location().url, '/');
+      }),
+    );
+  },
+);
+
+layer(AppTestLayer(AppRoute.Todo.href()), { buildPerTest: true })('App on a todo', (it) => {
+  it.effect('opens a todo from the list and titles the page after it', () =>
+    Effect.gen(function* () {
+      const router = yield* Router.Router;
+      const url = AppRoute.TodoDetail.href({ params: { todoId: openTodo.id } });
+      const play = yield* HtmlPlay.make(App, Router.props(AppRoute));
+      yield* play
+        .expect(HtmlLocator.role('link', { name: openTodo.title }))
+        .toHaveAttribute('href', url);
+      yield* router.navigate(url);
+      yield* play.expect(HtmlLocator.role('heading', { name: openTodo.title })).toExist();
+      assert.strictEqual(play.root.head().title, `${openTodo.title} · CAVE Stack`);
+
+      yield* router.navigate('/todos/not-an-id');
+      yield* play.expect(HtmlLocator.role('heading', { name: 'Page not found' })).toExist();
+    }),
+  );
+});
+
 layer(AppTestLayer('/missing'), { buildPerTest: true })('App on an unknown path', (it) => {
-  it.effect('offers a way back to the todos', () =>
+  it.effect('is titled and offers a way back to the todos', () =>
     Effect.gen(function* () {
       const play = yield* HtmlPlay.make(App, Router.props(AppRoute));
+      assert.strictEqual(play.root.head().title, 'Page not found · CAVE Stack');
       yield* play
         .expect(HtmlLocator.role('link', { name: 'Back to your todos' }))
         .toHaveAttribute('href', AppRoute.Todo.href());
@@ -85,25 +129,78 @@ layer(AppTestLayer('/missing'), { buildPerTest: true })('App on an unknown path'
   );
 });
 
-class DeleteGate extends Context.Service<DeleteGate, Latch.Latch>()(
-  '@cave-stack/web/App.test/DeleteGate',
+class ResponseGate extends Context.Service<ResponseGate, Latch.Latch>()(
+  '@cave-stack/web/App.test/ResponseGate',
 ) {
   static readonly layer = Layer.effect(this, Latch.make());
 }
 
-const deleteErrorId = '0193a1b2-0000-7000-8000-0000000000fe';
+const SlowSaveBackendLayer = Layer.effect(
+  AppRpcClient,
+  Effect.gen(function* () {
+    const gate = yield* ResponseGate;
+    const stored = yield* Ref.make(openTodo);
+
+    return yield* appRpcTestClient({
+      'Todo.List': () => Ref.get(stored).pipe(Effect.map(Array.of)),
+      'Todo.Create': ({ title }) =>
+        gate.await.pipe(Effect.as(UiStruct.evolve(openTodo, { id: newTodoId, title }))),
+      'Todo.SetStatus': ({ status }) =>
+        gate.await.pipe(Effect.andThen(Ref.updateAndGet(stored, UiStruct.evolve({ status })))),
+    });
+  }),
+);
+
+layer(
+  Layer.mergeAll(
+    Router.memory({ routes: AppRoute, url: AppRoute.Todo.href() }),
+    SlowSaveBackendLayer,
+  ).pipe(Layer.provideMerge(ResponseGate.layer), Layer.provideMerge(TestHost.layer())),
+  { buildPerTest: true },
+)('App when a save is slow', (it) => {
+  it.effect('leaves the page once the save finishes', () =>
+    Effect.gen(function* () {
+      const router = yield* Router.Router;
+      const gate = yield* ResponseGate;
+      const play = yield* HtmlPlay.make(App, Router.props(AppRoute));
+      const url = AppRoute.TodoDetail.href({ params: { todoId: openTodo.id } });
+      yield* play.click(HtmlLocator.role('checkbox', { name: openTodo.title }));
+      const outcome = yield* router.navigate(url);
+      assert.strictEqual(outcome, 'blocked');
+      assert.strictEqual(router.location().url, AppRoute.Todo.href());
+      yield* play.expect(Locator.text('Saving…')).toExist();
+      yield* gate.open;
+      yield* play.expect(HtmlLocator.role('heading', { name: openTodo.title })).toExist();
+      assert.strictEqual(router.location().url, url);
+      yield* play.expect(Locator.text('Done')).toExist();
+    }),
+  );
+
+  it.effect('leaves the page once a new todo is added', () =>
+    Effect.gen(function* () {
+      const router = yield* Router.Router;
+      const gate = yield* ResponseGate;
+      const play = yield* HtmlPlay.make(App, Router.props(AppRoute));
+      yield* play.type(HtmlLocator.role('textbox', { name: 'Todo' }), 'Ship it');
+      yield* play.click(HtmlLocator.role('button', { name: 'Add' }));
+      const outcome = yield* router.navigate(
+        AppRoute.TodoDetail.href({ params: { todoId: openTodo.id } }),
+      );
+      assert.strictEqual(outcome, 'blocked');
+      yield* gate.open;
+      yield* play.expect(HtmlLocator.role('heading', { name: openTodo.title })).toExist();
+    }),
+  );
+});
 
 const FailingDeleteBackendLayer = Layer.effect(
   AppRpcClient,
   Effect.gen(function* () {
-    const gate = yield* DeleteGate;
+    const gate = yield* ResponseGate;
 
     return yield* appRpcTestClient({
       'Todo.List': () => Effect.succeed([openTodo, doneTodo]),
-      'Todo.Delete': () =>
-        gate.await.pipe(
-          Effect.andThen(Effect.fail(InternalServerError.make({ errorId: deleteErrorId }))),
-        ),
+      'Todo.Delete': () => gate.await.pipe(Effect.andThen(Effect.fail(serverError))),
     });
   }),
 );
@@ -112,24 +209,27 @@ layer(
   Layer.mergeAll(
     Router.memory({ routes: AppRoute, url: AppRoute.Todo.href() }),
     FailingDeleteBackendLayer,
-  ).pipe(Layer.provideMerge(DeleteGate.layer), Layer.provideMerge(TestHost.layer())),
+  ).pipe(Layer.provideMerge(ResponseGate.layer), Layer.provideMerge(TestHost.layer())),
   { buildPerTest: true },
 )('App when a delete fails', (it) => {
-  it.effect('hides the todo while it is deleted and brings it back', () =>
+  it.effect('brings the todo back and stays on the page to explain', () =>
     Effect.gen(function* () {
-      const gate = yield* DeleteGate;
+      const router = yield* Router.Router;
+      const gate = yield* ResponseGate;
       const row = HtmlLocator.role('checkbox', { name: openTodo.title });
       const play = yield* HtmlPlay.make(App, Router.props(AppRoute));
       yield* play.expect(row).toExist();
       yield* play.click(HtmlLocator.role('button', { name: `Delete ${openTodo.title}` }));
       yield* play.expect(row).toBeAbsent();
       yield* play.expect(Locator.text('0 left')).toExist();
+      yield* router.navigate(AppRoute.TodoDetail.href({ params: { todoId: doneTodo.id } }));
       yield* gate.open;
       yield* play.expect(row).toExist();
+      assert.strictEqual(router.location().url, AppRoute.Todo.href());
       yield* play
         .expect(HtmlLocator.role('alert'))
         .toHaveText(
-          `Couldn't delete "${openTodo.title}". Something went wrong on our side. Reference ${deleteErrorId}.`,
+          `Couldn't delete "${openTodo.title}". Something went wrong on our side. Reference ${serverError.errorId}.`,
         );
     }),
   );

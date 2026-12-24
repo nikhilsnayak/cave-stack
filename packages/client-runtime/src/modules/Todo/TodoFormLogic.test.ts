@@ -1,17 +1,20 @@
 import { AppRpcClient } from '@cave-stack/client-runtime/AppRpcClient';
 import { appRpcTestClient } from '@cave-stack/client-runtime/AppRpcTestClient';
-import { InternalServerError } from '@cave-stack/contracts/lib/Errors';
 import type { Todo } from '@cave-stack/contracts/modules/Todo/Schemas';
 import { assert, layer } from '@effect/vitest';
 import { Array, Effect, Layer, Ref } from 'effect';
 import { Query, UiStruct } from 'effect/ui';
 import { Story } from 'effect/ui/testing';
 
-import { openTodo } from './Fixtures.ts';
+import { openTodo, serverError } from './Fixtures.ts';
 import { Todos } from './Queries.ts';
-import { CreateTodo, TodoFormLogic, TodoFormMessage, TodoFormModel } from './TodoFormLogic.ts';
-
-const errorId = '0193a1b2-0000-7000-8000-0000000000ff';
+import {
+  CreateTodo,
+  TodoFormEvents,
+  TodoFormLogic,
+  TodoFormMessage,
+  TodoFormModel,
+} from './TodoFormLogic.ts';
 
 const minimumStatesExplored = 10;
 
@@ -53,10 +56,11 @@ layer(
       story
         .send(TodoFormMessage.UpdatedTitle({ title: `  ${openTodo.title} ` }))
         .send(TodoFormMessage.SubmittedForm())
+        .emitted(TodoFormEvents.StartedSave())
         .expectExact(CreateTodo);
       assert.deepStrictEqual(story.pending[0]?.command.args, { title: openTodo.title });
       assert.strictEqual(story.model._tag, 'Submitting');
-      story.resolve(CreateTodo, openTodo);
+      story.resolve(CreateTodo, openTodo).emitted(TodoFormEvents.SucceededSave());
       assert.strictEqual(story.model._tag, 'Idle');
       assert.strictEqual(story.model.form.values.title, '');
     }),
@@ -68,10 +72,12 @@ layer(
       story
         .send(TodoFormMessage.UpdatedTitle({ title: openTodo.title }))
         .send(TodoFormMessage.SubmittedForm())
-        .fail(CreateTodo, InternalServerError.make({ errorId }));
+        .emitted(TodoFormEvents.StartedSave())
+        .fail(CreateTodo, serverError)
+        .emitted(TodoFormEvents.FailedSave());
       assert.strictEqual(story.model.form.values.title, openTodo.title);
       assert(TodoFormModel.guards.Failed(story.model));
-      assert.deepStrictEqual(story.model.error, InternalServerError.make({ errorId }));
+      assert.deepStrictEqual(story.model.error, serverError);
     }),
   );
 
@@ -85,9 +91,7 @@ layer(
           TodoFormMessage.UpdatedTitle({ title: ' ' }),
           TodoFormMessage.SubmittedForm(),
         ],
-        commands: [
-          [CreateTodo, { success: [openTodo], error: [InternalServerError.make({ errorId })] }],
-        ],
+        commands: [[CreateTodo, { success: [openTodo], error: [serverError] }]],
         invariant: ({ model, pending }) =>
           TodoFormModel.guards.Submitting(model)
             ? pending.length === 1

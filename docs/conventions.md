@@ -63,13 +63,22 @@ Web, backend, client-runtime and contracts share this layout. Infra keeps a flat
   in web. A component exports only its provided form.
 - A view's sub-part used by one component stays in that view. Markup used by two components is a
   component.
+- The visible states of a component in `modules/` are the `Case`s in `<Component>.cases.ts` beside its
+  view. A child's states belong to the child's cases. A component that makes requests gets a fake `AppRpcClient`.
+  `pnpm dev` shows each case at `/__workbench/<Component>/<key>`.
+- `App.ts` loads every page except the landing and not-found pages with `Component.lazy`. Only a lazy
+  page's tests and cases import it as well, or it moves back into the first download.
 - A Command is defined in the logic file of the component that runs it. Two components that need
   the same RPC each define their own Command.
 - A request that isn't safe to repeat (a create) uses `withRequestTimeout`. Every other request
   uses `withRequestPolicy`, which also retries.
+- A page holds `Router.blocked` while it or a child saves, because leaving would cancel the save. It
+  follows the blocked navigation when the last save succeeds, and stays when one fails. Only the page
+  blocks: the Router reports a navigation to the newest block alone.
 - A Command result that `update` ignores maps to `Component.noop`, not to a message.
 - Show that a Command is running with `h.isRunning`. Add a phase such as `Submitting` to the Model
-  only when `update` must refuse a second run, and clear it in `restore`.
+  only when `update` must refuse a second run or a Subscription depends on it, and clear it in
+  `restore`.
 - A view keeps a Query's last value on screen while it reloads or fails.
 - A host Command (clipboard, storage) is declared in the logic file of the component that runs it
   and implemented in a web file named after it, which that component provides.
@@ -105,6 +114,7 @@ Web, backend, client-runtime and contracts share this layout. Infra keeps a flat
 | Message from the view | `<PastVerb><Control>`                   | `UpdatedTitle`, `ClickedDelete`     |
 | Message from a child  | `<ChildEvent><ChildName>`               | `RequestedDeleteTodoItem`           |
 | Command result        | `Succeeded<Command>`, `Failed<Command>` | `FailedCreateTodo`                  |
-| Event to the parent   | `Requested<Change>`                     | `RequestedDelete`                   |
+| Request to the parent | `Requested<Change>`                     | `RequestedDelete`                   |
+| Report to the parent  | `<PastVerb><Fact>`                      | `StartedSave`, `FailedSave`         |
 | Model phase           | The component's state, not the domain's | `Idle`, `Submitting`, `Failed`      |
 | RPC                   | `<Domain>.<Verb>`                       | `'Todo.SetStatus'`                  |

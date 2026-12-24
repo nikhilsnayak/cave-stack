@@ -1,60 +1,135 @@
 import { AppRpcClient } from '@cave-stack/client-runtime/AppRpcClient';
 import { appRpcTestClient } from '@cave-stack/client-runtime/AppRpcTestClient';
-import { InternalServerError } from '@cave-stack/contracts/lib/Errors';
 import { TodoNotFound } from '@cave-stack/contracts/modules/Todo/Errors';
 import { TodoId } from '@cave-stack/contracts/modules/Todo/Schemas';
 import { assert, layer } from '@effect/vitest';
-import { Effect, Layer } from 'effect';
-import { Query } from 'effect/ui';
+import { Array, Effect, Layer, Option } from 'effect';
+import { Query, Router } from 'effect/ui';
 import { Story } from 'effect/ui/testing';
 
-import { doneTodo, openTodo } from './Fixtures.ts';
+import { doneTodo, openTodo, serverError } from './Fixtures.ts';
 import { Todos } from './Queries.ts';
 import {
   DeleteTodo,
-  RefetchTodos,
+  matchesFilter,
   remainingTodos,
+  SetTodoStatus,
+  TodoPageFailure,
   TodoPageLogic,
   TodoPageMessage,
   TodoPageModel,
 } from './TodoPageLogic.ts';
-
-const errorId = '0193a1b2-0000-7000-8000-0000000000ff';
 
 const missing = TodoId.make('00000000-0000-4000-8000-000000000000');
 
 const MissingTodoBackendLayer = Layer.effect(
   AppRpcClient,
   appRpcTestClient({
+    'Todo.SetStatus': ({ todoId }) => Effect.fail(TodoNotFound.make({ todoId })),
     'Todo.Delete': ({ todoId }) => Effect.fail(TodoNotFound.make({ todoId })),
   }),
 );
 
 layer(
-  DeleteTodo.layer.pipe(Layer.provide(MissingTodoBackendLayer), Layer.provideMerge(Query.layer())),
+  Layer.mergeAll(SetTodoStatus.layer, DeleteTodo.layer).pipe(
+    Layer.provide(MissingTodoBackendLayer),
+    Layer.provideMerge(Query.layer()),
+  ),
 )('TodoPageLogic', (it) => {
+  it.effect('changes a status and remembers which todo failed until the next try', () =>
+    Effect.gen(function* () {
+      const story = yield* Story.make(TodoPageLogic, { filter: 'All' });
+      const markDone = TodoPageMessage.RequestedStatusChangeTodoItem({
+        todo: openTodo,
+        status: 'Done',
+      });
+      story.loaded('todos', [openTodo, doneTodo]).send(markDone).expectExact(SetTodoStatus);
+      assert.deepStrictEqual(story.pending[0]?.command.args, {
+        todoId: openTodo.id,
+        status: 'Done',
+      });
+      story.fail(SetTodoStatus, serverError);
+      assert.deepStrictEqual(
+        story.model,
+        TodoPageModel.Idle({
+          maybeFailure: Option.some(
+            TodoPageFailure.StatusChange({ title: openTodo.title, error: serverError }),
+          ),
+        }),
+      );
+      story.send(markDone).expectExact(SetTodoStatus).resolve(SetTodoStatus, undefined);
+      assert.deepStrictEqual(story.model, TodoPageModel.Idle({ maybeFailure: Option.none() }));
+    }),
+  );
+
   it.effect('deletes a todo and remembers which one failed', () =>
     Effect.gen(function* () {
-      const story = yield* Story.make(TodoPageLogic, {});
+      const story = yield* Story.make(TodoPageLogic, { filter: 'All' });
       story
         .loaded('todos', [openTodo, doneTodo])
         .send(TodoPageMessage.RequestedDeleteTodoItem({ todo: openTodo }))
         .expectExact(DeleteTodo);
       assert.deepStrictEqual(story.pending[0]?.command.args, { todoId: openTodo.id });
-      story.fail(DeleteTodo, InternalServerError.make({ errorId }));
+      story.fail(DeleteTodo, serverError);
       assert.deepStrictEqual(
         story.model,
-        TodoPageModel.Failed({
-          title: openTodo.title,
-          error: InternalServerError.make({ errorId }),
+        TodoPageModel.Idle({
+          maybeFailure: Option.some(
+            TodoPageFailure.Delete({ title: openTodo.title, error: serverError }),
+          ),
         }),
       );
       story
         .send(TodoPageMessage.RequestedDeleteTodoItem({ todo: doneTodo }))
-        .expectExact(DeleteTodo);
-      assert.strictEqual(story.model._tag, 'Idle');
-      story.resolve(DeleteTodo, undefined);
-      assert.strictEqual(story.model._tag, 'Idle');
+        .expectExact(DeleteTodo)
+        .resolve(DeleteTodo, undefined);
+      assert.deepStrictEqual(story.model, TodoPageModel.Idle({ maybeFailure: Option.none() }));
+    }),
+  );
+
+  it.effect('leaves only after the last save finishes', () =>
+    Effect.gen(function* () {
+      const story = yield* Story.make(TodoPageLogic, { filter: 'All' });
+      const [, Load] = Router.Attempt.members;
+      const attempt = Load.make({ href: '/elsewhere' });
+      story
+        .loaded('todos', [openTodo, doneTodo])
+        .send(TodoPageMessage.RequestedStatusChangeTodoItem({ todo: openTodo, status: 'Done' }))
+        .keepPending(SetTodoStatus)
+        .send(TodoPageMessage.RequestedDeleteTodoItem({ todo: doneTodo }))
+        .keepPending(SetTodoStatus)
+        .keepPending(DeleteTodo)
+        .send(TodoPageMessage.BlockedNavigation({ attempt }))
+        .resolve(SetTodoStatus, undefined)
+        .expectExact(DeleteTodo)
+        .resolve(DeleteTodo, undefined)
+        .expectExact(Router.Retry);
+      assert.deepStrictEqual(story.pending[0]?.command.args, { attempt });
+      story.resolve(Router.Retry, 'navigated');
+    }),
+  );
+
+  it.effect('stays to show a failure when another save succeeds later', () =>
+    Effect.gen(function* () {
+      const story = yield* Story.make(TodoPageLogic, { filter: 'All' });
+      const [, Load] = Router.Attempt.members;
+      story
+        .loaded('todos', [openTodo, doneTodo])
+        .send(TodoPageMessage.RequestedStatusChangeTodoItem({ todo: openTodo, status: 'Done' }))
+        .keepPending(SetTodoStatus)
+        .send(TodoPageMessage.StartedSaveTodoForm())
+        .send(TodoPageMessage.BlockedNavigation({ attempt: Load.make({ href: '/elsewhere' }) }))
+        .fail(SetTodoStatus, serverError)
+        .send(TodoPageMessage.SucceededSaveTodoForm())
+        .expectNone();
+      assert.deepStrictEqual(
+        story.model,
+        TodoPageModel.Idle({
+          maybeFailure: Option.some(
+            TodoPageFailure.StatusChange({ title: openTodo.title, error: serverError }),
+          ),
+        }),
+      );
     }),
   );
 
@@ -65,21 +140,24 @@ layer(
     ]);
   });
 
-  it.effect('refetches the list on retry', () =>
-    Effect.gen(function* () {
-      const story = yield* Story.make(TodoPageLogic, {});
-      story
-        .loadFailed('todos', InternalServerError.make({ errorId }))
-        .send(TodoPageMessage.ClickedRetry())
-        .expectExact(RefetchTodos)
-        .resolve(RefetchTodos, undefined);
-    }),
-  );
-
   it('counts only the open todos', () => {
     assert.strictEqual(remainingTodos([openTodo, doneTodo]), '1 left');
     assert.strictEqual(remainingTodos([]), '0 left');
   });
+
+  it('shows the todos the filter asks for', () => {
+    const todos = [openTodo, doneTodo];
+    assert.deepStrictEqual(Array.filter(todos, matchesFilter('All')), todos);
+    assert.deepStrictEqual(Array.filter(todos, matchesFilter('Open')), [openTodo]);
+    assert.deepStrictEqual(Array.filter(todos, matchesFilter('Done')), [doneTodo]);
+  });
+
+  it.effect('treats a status change on a deleted todo as done', () =>
+    Effect.gen(function* () {
+      const result = yield* SetTodoStatus.make({ todoId: missing, status: 'Done' }).effect;
+      assert.isUndefined(result);
+    }),
+  );
 
   it.effect('treats deleting a deleted todo as done', () =>
     Effect.gen(function* () {

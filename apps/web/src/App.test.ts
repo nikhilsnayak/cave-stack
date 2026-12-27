@@ -43,10 +43,11 @@ const TodoBackendLayer = Layer.effect(
   }),
 );
 
-const AppTestLayer = (url: string) =>
-  Layer.mergeAll(Router.memory({ routes: AppRoute, url }), TodoBackendLayer).pipe(
+function AppTestLayer(url: string) {
+  return Layer.mergeAll(Router.memory({ routes: AppRoute, url }), TodoBackendLayer).pipe(
     Layer.provideMerge(TestHost.layer()),
   );
+}
 
 const todoList = HtmlLocator.role('list', { name: 'Todos' });
 

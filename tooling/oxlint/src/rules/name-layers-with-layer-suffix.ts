@@ -18,20 +18,29 @@ const nonLayerFunctions = new Set([
   'forkMemoMapUnsafe',
 ]);
 
-const isPascalCase = (name: string | undefined) => name !== undefined && /^[A-Z]/u.test(name);
+function isPascalCase(name: string | undefined) {
+  return name !== undefined && /^[A-Z]/u.test(name);
+}
 
-const isLayerOwner = (node: Node) =>
-  isPascalCase(objectName(node)) ||
-  (node.type === 'MemberExpression' && node.object.type === 'ThisExpression');
+function isLayerOwner(node: Node) {
+  return (
+    isPascalCase(objectName(node)) ||
+    (node.type === 'MemberExpression' && node.object.type === 'ThisExpression')
+  );
+}
 
-const isLayerFunction = (node: Node) =>
-  objectName(node) === 'Layer' && !nonLayerFunctions.has(memberName(node) ?? '');
+function isLayerFunction(node: Node) {
+  return objectName(node) === 'Layer' && !nonLayerFunctions.has(memberName(node) ?? '');
+}
 
-const isLayerStep = (node: Node | undefined) =>
-  node !== undefined &&
-  (isLayerFunction(node) || (node.type === 'CallExpression' && isLayerFunction(node.callee)));
+function isLayerStep(node: Node | undefined) {
+  return (
+    node !== undefined &&
+    (isLayerFunction(node) || (node.type === 'CallExpression' && isLayerFunction(node.callee)))
+  );
+}
 
-const isLayerSource = (node: Node) => {
+function isLayerSource(node: Node) {
   if (node.type === 'MemberExpression') {
     return (
       isLayerFunction(node) || (isLayerOwner(node) && layerProperty.test(memberName(node) ?? ''))
@@ -45,27 +54,30 @@ const isLayerSource = (node: Node) => {
     (node.callee.type === 'CallExpression' && isLayerFunction(node.callee.callee)) ||
     (isLayerOwner(node.callee) && layerProperty.test(memberName(node.callee) ?? ''))
   );
-};
+}
 
-const isLayerExpression = (node: Node) =>
-  node.type === 'CallExpression' && memberName(node.callee) === 'pipe'
+function isLayerExpression(node: Node) {
+  return node.type === 'CallExpression' && memberName(node.callee) === 'pipe'
     ? isLayerStep(node.arguments.at(-1))
     : isLayerSource(node);
+}
 
-const returnedExpression = (init: Node) => {
-  if (init.type !== 'ArrowFunctionExpression') {
-    return init;
+function returnedExpression(node: Node) {
+  if (node.type !== 'ArrowFunctionExpression' && node.type !== 'FunctionDeclaration') {
+    return node;
   }
-  if (init.body.type !== 'BlockStatement') {
-    return init.body;
+  if (node.body?.type !== 'BlockStatement') {
+    return node.body ?? undefined;
   }
-  const last = init.body.body.at(-1);
+  const last = node.body.body.at(-1);
   return last?.type === 'ReturnStatement' ? (last.argument ?? undefined) : undefined;
-};
+}
 
 const staticLayerName = /^layer(?:[A-Z]\w*)?$/u;
 
-const capitalize = (name: string) => name.charAt(0).toUpperCase() + name.slice(1);
+function capitalize(name: string) {
+  return name.charAt(0).toUpperCase() + name.slice(1);
+}
 
 export const nameLayersWithLayerSuffix = defineRule({
   meta: {
@@ -76,27 +88,12 @@ export const nameLayersWithLayerSuffix = defineRule({
       nameStaticLayer: 'Name a static Layer `layer`, plus `layer<Variant>` for each further one.',
     },
   },
-  create: (context) => ({
-    PropertyDefinition: (node) => {
-      const { key, value } = node;
-      if (
-        !node.static ||
-        key.type !== 'Identifier' ||
-        value === null ||
-        staticLayerName.test(key.name) ||
-        !isLayerExpression(value)
-      ) {
+  create: (context) => {
+    const check = (id: Node | null, value: Node | null) => {
+      if (id?.type !== 'Identifier' || value === null || layerName.test(id.name)) {
         return;
       }
-
-      context.report({ node: key, messageId: 'nameStaticLayer' });
-    },
-    VariableDeclarator: (node) => {
-      const { id, init } = node;
-      if (id.type !== 'Identifier' || init === null || layerName.test(id.name)) {
-        return;
-      }
-      const expression = returnedExpression(init);
+      const expression = returnedExpression(value);
       if (expression === undefined || !isLayerExpression(expression)) {
         return;
       }
@@ -106,6 +103,29 @@ export const nameLayersWithLayerSuffix = defineRule({
         messageId: 'nameLayer',
         data: { name: capitalize(id.name.replace(/Layer$/u, '')) },
       });
-    },
-  }),
+    };
+
+    return {
+      PropertyDefinition: (node) => {
+        const { key, value } = node;
+        if (
+          !node.static ||
+          key.type !== 'Identifier' ||
+          value === null ||
+          staticLayerName.test(key.name) ||
+          !isLayerExpression(value)
+        ) {
+          return;
+        }
+
+        context.report({ node: key, messageId: 'nameStaticLayer' });
+      },
+      VariableDeclarator: ({ id, init }) => {
+        check(id, init);
+      },
+      FunctionDeclaration: (node) => {
+        check(node.id, node);
+      },
+    };
+  },
 });

@@ -2,7 +2,7 @@ import { defineRule, type ESTree } from 'vite-plus/lint/plugins';
 
 import { isCallOf, memberName, objectName, propertyKey, type Node } from '#lib/ast.ts';
 
-const returned = (node: Node | undefined): Node | undefined => {
+function returned(node: Node | undefined): Node | undefined {
   if (node?.type !== 'ArrowFunctionExpression') {
     return undefined;
   }
@@ -13,45 +13,54 @@ const returned = (node: Node | undefined): Node | undefined => {
   return rest.length === 0 && only?.type === 'ReturnStatement'
     ? (only.argument ?? undefined)
     : undefined;
-};
+}
 
-const parameterName = (node: Node | undefined) =>
-  node?.type === 'ArrowFunctionExpression' && node.params[0]?.type === 'Identifier'
+function parameterName(node: Node | undefined) {
+  return node?.type === 'ArrowFunctionExpression' && node.params[0]?.type === 'Identifier'
     ? node.params[0].name
     : undefined;
+}
 
-const isParameterOf = (node: Node | null | undefined, fn: Node | undefined) =>
-  node?.type === 'Identifier' && node.name === parameterName(fn);
+function isParameterOf(node: Node | null | undefined, fn: Node | undefined) {
+  return node?.type === 'Identifier' && node.name === parameterName(fn);
+}
 
-const caseValue = (cases: ESTree.ObjectExpression, name: string): Node | undefined => {
+function caseValue(cases: ESTree.ObjectExpression, name: string): Node | undefined {
   const found = cases.properties.find((property) => propertyKey(property) === name);
   return found?.type === 'Property' ? found.value : undefined;
-};
+}
 
-const isEmptyArray = (node: Node | undefined) =>
-  node?.type === 'ArrayExpression' && node.elements.length === 0;
+function isEmptyArray(node: Node | undefined) {
+  return node?.type === 'ArrayExpression' && node.elements.length === 0;
+}
 
-const isSingletonArray = (node: Node | undefined) =>
-  node?.type === 'ArrayExpression' &&
-  node.elements.length === 1 &&
-  node.elements[0]?.type !== 'SpreadElement';
+function isSingletonArray(node: Node | undefined) {
+  return (
+    node?.type === 'ArrayExpression' &&
+    node.elements.length === 1 &&
+    node.elements[0]?.type !== 'SpreadElement'
+  );
+}
 
-const isEffectSucceed = (node: Node | undefined) =>
-  (node?.type === 'MemberExpression' &&
-    objectName(node) === 'Effect' &&
-    memberName(node) === 'succeed') ||
-  isCallOf(returned(node), { object: 'Effect', property: 'succeed' });
+function isEffectSucceed(node: Node | undefined) {
+  return (
+    (node?.type === 'MemberExpression' &&
+      objectName(node) === 'Effect' &&
+      memberName(node) === 'succeed') ||
+    isCallOf(returned(node), { object: 'Effect', property: 'succeed' })
+  );
+}
 
-const passesSuccessThrough = (node: Node | undefined) => {
+function passesSuccessThrough(node: Node | undefined) {
   const body = returned(node);
   return (
     node?.type === 'MemberExpression' ||
     (isCallOf(body, { object: 'Effect', property: 'succeed' }) &&
       isParameterOf(body.arguments[0], node))
   );
-};
+}
 
-const optionReplacement = (cases: ESTree.ObjectExpression): string | undefined => {
+function optionReplacement(cases: ESTree.ObjectExpression): string | undefined {
   const onNone = returned(caseValue(cases, 'onNone'));
   const onSome = caseValue(cases, 'onSome');
   const some = returned(onSome);
@@ -70,9 +79,9 @@ const optionReplacement = (cases: ESTree.ObjectExpression): string | undefined =
     return '`Option.getOrUndefined` (after `Option.map`)';
   }
   return undefined;
-};
+}
 
-const resultReplacement = (cases: ESTree.ObjectExpression): string | undefined => {
+function resultReplacement(cases: ESTree.ObjectExpression): string | undefined {
   const onFailure = caseValue(cases, 'onFailure');
   const onSuccess = caseValue(cases, 'onSuccess');
   const failure = returned(onFailure);
@@ -82,12 +91,12 @@ const resultReplacement = (cases: ESTree.ObjectExpression): string | undefined =
   return isParameterOf(failure.arguments[0], onFailure) && passesSuccessThrough(onSuccess)
     ? undefined
     : '`Effect.fromResult` (after `Result.map` or `Result.mapError`)';
-};
+}
 
-const replacementFor = (
+function replacementFor(
   node: ESTree.CallExpression,
   cases: ESTree.ObjectExpression,
-): string | undefined => {
+): string | undefined {
   if (isCallOf(node, { object: 'Option', property: 'match' })) {
     return optionReplacement(cases);
   }
@@ -95,7 +104,7 @@ const replacementFor = (
     return resultReplacement(cases);
   }
   return undefined;
-};
+}
 
 export const preferNamedCombinators = defineRule({
   meta: {

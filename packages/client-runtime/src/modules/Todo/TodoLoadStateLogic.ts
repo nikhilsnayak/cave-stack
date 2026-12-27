@@ -14,14 +14,15 @@ export const TodoLoadStateMessage = UiSchema.TaggedEnum({
 });
 export type TodoLoadStateMessage = typeof TodoLoadStateMessage.Type;
 
-export const loadFailureMessage = (cause: Cause.Cause<RequestError>) =>
-  cause.pipe(
+export function loadFailureMessage(cause: Cause.Cause<RequestError>) {
+  return cause.pipe(
     Cause.findErrorOption,
     Option.match({
       onNone: () => "Your todos couldn't be loaded.",
       onSome: requestErrorMessage,
     }),
   );
+}
 
 export const TodoLoadStateLogic = Component.define({
   name: 'TodoLoadState',

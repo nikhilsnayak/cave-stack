@@ -2,9 +2,13 @@ import { defineRule } from 'vite-plus/lint/plugins';
 
 import { memberName, type Node } from '#lib/ast.ts';
 
-const isTagRead = (node: Node) => memberName(node) === '_tag';
+function isTagRead(node: Node) {
+  return memberName(node) === '_tag';
+}
 
-const isStringLiteral = (node: Node) => node.type === 'Literal' && typeof node.value === 'string';
+function isStringLiteral(node: Node) {
+  return node.type === 'Literal' && typeof node.value === 'string';
+}
 
 const tagComparisonOperators = new Set(['===', '!==', '==', '!=']);
 

@@ -108,24 +108,27 @@ const importBans = {
   localD1: localD1Imports,
 };
 
-const restrictImports = (
+function restrictImports(
   lifted: ReadonlyArray<keyof typeof importBans>,
   ...scoped: Array<ImportPattern>
-): ['error', { readonly paths: typeof testingPaths; readonly patterns: Array<ImportPattern> }] => [
-  'error',
-  {
-    paths: testingPaths,
-    patterns: [
-      ...Object.entries(importBans).flatMap(([ban, pattern]) =>
-        lifted.some((name) => name === ban) ? [] : [pattern],
-      ),
-      ...scoped,
-    ],
-  },
-];
+): ['error', { readonly paths: typeof testingPaths; readonly patterns: Array<ImportPattern> }] {
+  return [
+    'error',
+    {
+      paths: testingPaths,
+      patterns: [
+        ...Object.entries(importBans).flatMap(([ban, pattern]) =>
+          lifted.some((name) => name === ban) ? [] : [pattern],
+        ),
+        ...scoped,
+      ],
+    },
+  ];
+}
 
-const off = (reasons: Record<string, string>) =>
-  Object.fromEntries(Object.keys(reasons).map((rule) => [rule, 'off'] as const));
+function off(reasons: Record<string, string>) {
+  return Object.fromEntries(Object.keys(reasons).map((rule) => [rule, 'off'] as const));
+}
 
 export const recommended: OxlintConfig = {
   extends: [effect, effectNative, effectStyle],
@@ -143,7 +146,6 @@ export const recommended: OxlintConfig = {
   rules: {
     ...Object.fromEntries(Object.keys(plugin.rules).map((name) => [`cave-stack/${name}`, 'error'])),
     'eslint/curly': 'error',
-    'eslint/func-style': ['error', 'expression'],
     'eslint/max-params': 'error',
     'eslint/no-duplicate-imports': 'error',
     'eslint/no-magic-numbers': ['error', { ignore: [-1, 0, 1], ignoreArrayIndexes: true }],

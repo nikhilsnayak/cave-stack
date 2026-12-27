@@ -10,7 +10,9 @@ const harnessKinds = new Map([
   ['HtmlPlay', 'play'],
 ]);
 
-const capitalize = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
+function capitalize(word: string) {
+  return word.charAt(0).toUpperCase() + word.slice(1);
+}
 
 export const nameTestHarnessesByKind = defineRule({
   meta: {

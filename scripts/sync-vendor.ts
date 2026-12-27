@@ -42,10 +42,13 @@ type VendorName = keyof typeof vendors;
 
 const exactRelease = /^\d+\.\d+\.\d+(?:-[\w.-]+)?(?:\+[\w.-]+)?$/u;
 
-const fail = (message: string) => SyncVendorError.make({ message });
+function fail(message: string) {
+  return SyncVendorError.make({ message });
+}
 
-const commandFailed = (command: string, args: ReadonlyArray<string>) =>
-  fail(`\`${Array.join([command, ...args], ' ')}\` failed.`);
+function commandFailed(command: string, args: ReadonlyArray<string>) {
+  return fail(`\`${Array.join([command, ...args], ' ')}\` failed.`);
+}
 
 const succeeded = ChildProcessSpawner.ExitCode(0);
 
@@ -101,14 +104,15 @@ const succeeds = Effect.fn('succeeds')(function* (command: string, args: Readonl
   return exitCode === succeeded;
 });
 
-const runShown = (command: string, args: ReadonlyArray<string>) =>
-  exitCodeOf(command, args, 'inherit').pipe(
+function runShown(command: string, args: ReadonlyArray<string>) {
+  return exitCodeOf(command, args, 'inherit').pipe(
     Effect.filterOrFail(
       (exitCode) => exitCode === succeeded,
       () => commandFailed(command, args),
     ),
     Effect.asVoid,
   );
+}
 
 const releaseRef = Effect.fn('releaseRef')(function* (name: VendorName) {
   const { dependency, releaseTag } = vendors[name];

@@ -8,10 +8,12 @@ import { noDataFirstCalls } from './rules/no-data-first-calls.ts';
 import { noInlineYield } from './rules/no-inline-yield.ts';
 import { noInstanceof } from './rules/no-instanceof.ts';
 import { noLiteralTagObjects } from './rules/no-literal-tag-objects.ts';
+import { noNestedFunctionDeclaration } from './rules/no-nested-function-declaration.ts';
 import { noPipeImport } from './rules/no-pipe-import.ts';
 import { noReExports } from './rules/no-re-exports.ts';
 import { noRenamedEffectImports } from './rules/no-renamed-effect-imports.ts';
 import { noSwitch } from './rules/no-switch.ts';
+import { noTopLevelArrowFunction } from './rules/no-top-level-arrow-function.ts';
 import { noUnexplainedDisables } from './rules/no-unexplained-disables.ts';
 import { preferAndForOptionalChildren } from './rules/prefer-and-for-optional-children.ts';
 import { preferEmptinessGuards } from './rules/prefer-emptiness-guards.ts';
@@ -33,10 +35,12 @@ export default definePlugin({
     'no-inline-yield': noInlineYield,
     'no-instanceof': noInstanceof,
     'no-literal-tag-objects': noLiteralTagObjects,
+    'no-nested-function-declaration': noNestedFunctionDeclaration,
     'no-pipe-import': noPipeImport,
     'no-re-exports': noReExports,
     'no-renamed-effect-imports': noRenamedEffectImports,
     'no-switch': noSwitch,
+    'no-top-level-arrow-function': noTopLevelArrowFunction,
     'no-unexplained-disables': noUnexplainedDisables,
     'prefer-and-for-optional-children': preferAndForOptionalChildren,
     'prefer-emptiness-guards': preferEmptinessGuards,

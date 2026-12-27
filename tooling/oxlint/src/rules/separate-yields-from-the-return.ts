@@ -2,7 +2,7 @@ import { defineRule } from 'vite-plus/lint/plugins';
 
 import { hasBlankLineBetween, type Node } from '#lib/ast.ts';
 
-const statementExpression = (statement: Node) => {
+function statementExpression(statement: Node) {
   if (statement.type === 'ExpressionStatement') {
     return statement.expression;
   }
@@ -10,12 +10,12 @@ const statementExpression = (statement: Node) => {
     return statement.declarations.at(-1)?.init;
   }
   return undefined;
-};
+}
 
-const isYieldStatement = (statement: Node) => {
+function isYieldStatement(statement: Node) {
   const expression = statementExpression(statement);
   return expression?.type === 'YieldExpression' && expression.delegate;
-};
+}
 
 export const separateYieldsFromTheReturn = defineRule({
   meta: {

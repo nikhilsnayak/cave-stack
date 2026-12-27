@@ -5,8 +5,9 @@ import { Component, Head } from 'effect/ui';
 
 import { Todos } from './Queries.ts';
 
-export const findTodo = (todoId: TodoId) => (todos: ReadonlyArray<Todo>) =>
-  Array.findFirst(todos, ({ id }) => id === todoId);
+export function findTodo(todoId: TodoId) {
+  return (todos: ReadonlyArray<Todo>) => Array.findFirst(todos, ({ id }) => id === todoId);
+}
 
 export const todoNotFoundTitle = 'Todo not found';
 

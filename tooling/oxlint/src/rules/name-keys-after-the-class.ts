@@ -6,9 +6,9 @@ const keyedServices = new Set(['Command', 'Query']);
 
 const domainKey = /^[A-Z][\dA-Za-z]*\/(?<name>[A-Z][\dA-Za-z]*)$/u;
 
-const serviceKey = (
+function serviceKey(
   superClass: Node | null,
-): { kind: string; key: ESTree.StringLiteral } | undefined => {
+): { kind: string; key: ESTree.StringLiteral } | undefined {
   if (superClass?.type !== 'CallExpression' || superClass.callee.type !== 'CallExpression') {
     return undefined;
   }
@@ -20,9 +20,9 @@ const serviceKey = (
     typeof key.value === 'string'
     ? { kind, key: key }
     : undefined;
-};
+}
 
-const madeKey = (init: Node | null): { kind: string; key: ESTree.StringLiteral } | undefined => {
+function madeKey(init: Node | null): { kind: string; key: ESTree.StringLiteral } | undefined {
   if (init?.type !== 'CallExpression') {
     return undefined;
   }
@@ -34,7 +34,7 @@ const madeKey = (init: Node | null): { kind: string; key: ESTree.StringLiteral }
     typeof key.value === 'string'
     ? { kind, key }
     : undefined;
-};
+}
 
 export const nameKeysAfterTheClass = defineRule({
   meta: {

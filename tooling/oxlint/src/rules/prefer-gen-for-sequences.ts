@@ -6,8 +6,9 @@ const sequencingSteps = ['andThen', 'flatMap', 'tap'];
 
 const minimumSteps = 2;
 
-const isSequencingStep = (node: Node) =>
-  sequencingSteps.some((property) => isCallOf(node, { object: 'Effect', property }));
+function isSequencingStep(node: Node) {
+  return sequencingSteps.some((property) => isCallOf(node, { object: 'Effect', property }));
+}
 
 export const preferGenForSequences = defineRule({
   meta: {

@@ -2,11 +2,17 @@ import { defineRule } from 'vite-plus/lint/plugins';
 
 import { memberName, type Node } from '#lib/ast.ts';
 
-const isLength = (node: Node) => memberName(node) === 'length';
+function isLength(node: Node) {
+  return memberName(node) === 'length';
+}
 
-const isZero = (node: Node) => node.type === 'Literal' && node.value === 0;
+function isZero(node: Node) {
+  return node.type === 'Literal' && node.value === 0;
+}
 
-const isOne = (node: Node) => node.type === 'Literal' && node.value === 1;
+function isOne(node: Node) {
+  return node.type === 'Literal' && node.value === 1;
+}
 
 const emptinessOperators = new Set(['===', '!==', '==', '!=', '>', '<=']);
 

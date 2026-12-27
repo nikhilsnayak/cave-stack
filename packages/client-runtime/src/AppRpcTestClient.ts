@@ -10,7 +10,9 @@ type AppRpcHandlers = {
   >;
 };
 
-const unexpectedRpc = () => Effect.die(new Error('Unexpected RPC.'));
+function unexpectedRpc() {
+  return Effect.die(new Error('Unexpected RPC.'));
+}
 
 const unusedHandlers: AppRpcHandlers = {
   'Todo.List': unexpectedRpc,
@@ -21,8 +23,8 @@ const unusedHandlers: AppRpcHandlers = {
 
 const PassThroughMiddlewareLayer = Layer.succeed(RpcDefectBoundaryMiddleware, (effect) => effect);
 
-export const appRpcTestClient = (handlers: Partial<AppRpcHandlers>) =>
-  RpcTest.makeClient(AppRpcs).pipe(
+export function appRpcTestClient(handlers: Partial<AppRpcHandlers>) {
+  return RpcTest.makeClient(AppRpcs).pipe(
     // oxlint-disable-next-line effecttsgo/strict-effect-provide -- RpcTest.makeClient needs the handlers provided
     Effect.provide(
       AppRpcs.toLayer({ ...unusedHandlers, ...handlers }).pipe(
@@ -30,3 +32,4 @@ export const appRpcTestClient = (handlers: Partial<AppRpcHandlers>) =>
       ),
     ),
   );
+}

@@ -1,6 +1,8 @@
 import { defineRule } from 'vite-plus/lint/plugins';
 
-const isEffectSource = (source: string) => source === 'effect' || source.startsWith('effect/');
+function isEffectSource(source: string) {
+  return source === 'effect' || source.startsWith('effect/');
+}
 
 export const noRenamedEffectImports = defineRule({
   meta: {

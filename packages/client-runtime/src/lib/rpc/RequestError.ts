@@ -7,14 +7,16 @@ export const RequestError = Schema.Union([InternalServerError, RpcClientError.Rp
 );
 export type RequestError = typeof RequestError.Type;
 
-export const isUnreachable = (error: RpcClientError.RpcClientError) =>
-  Predicate.isTagged(error.reason, 'HttpError') && error.reason.kind === 'TransportError';
+export function isUnreachable(error: RpcClientError.RpcClientError) {
+  return Predicate.isTagged(error.reason, 'HttpError') && error.reason.kind === 'TransportError';
+}
 
-export const requestErrorMessage = (error: RequestError) =>
-  RequestError.match(error, {
+export function requestErrorMessage(error: RequestError) {
+  return RequestError.match(error, {
     InternalServerError: ({ errorId }) => `Something went wrong on our side. Reference ${errorId}.`,
     RpcClientError: (clientError) =>
       isUnreachable(clientError)
         ? "Couldn't reach the server. Check your connection and try again."
         : 'Something went wrong. Try again.',
   });
+}

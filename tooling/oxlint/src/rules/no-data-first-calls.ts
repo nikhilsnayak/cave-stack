@@ -2,68 +2,134 @@ import { defineRule } from 'vite-plus/lint/plugins';
 
 import { memberName, objectName } from '#lib/ast.ts';
 
-const noArguments = 0;
+const operatorsByArgumentCount = [
+  {
+    AsyncResult: ['getOrThrow', 'value'],
+    Atom: ['keepAlive', 'refreshOnWindowFocus'],
+    Config: ['option'],
+    Effect: [
+      'asSome',
+      'asVoid',
+      'cached',
+      'exit',
+      'flip',
+      'option',
+      'orDie',
+      'result',
+      'runSync',
+      'scoped',
+      'uninterruptible',
+    ],
+    HttpClient: ['filterStatusOk'],
+    HttpClientRequest: ['acceptJson'],
+    HttpClientResponse: ['filterStatusOk'],
+    HttpMiddleware: ['withLoggerDisabled'],
+    Layer: ['build', 'launch', 'orDie', 'unwrap'],
+    Option: ['flatten', 'getOrNull', 'getOrThrow', 'getOrUndefined', 'toArray'],
+    Result: ['getFailure', 'getOrThrow', 'getSuccess'],
+    Schedule: ['jittered'],
+    Stream: [
+      'drain',
+      'encodeText',
+      'flattenIterable',
+      'mkString',
+      'runCollect',
+      'runDrain',
+      'runHead',
+      'runLast',
+      'unwrap',
+    ],
+  },
+  {
+    AsyncResult: ['getOrElse', 'map', 'match'],
+    Atom: ['initialValue', 'map', 'setIdleTTL', 'withEquality', 'withRefresh'],
+    Config: ['map', 'withDefault'],
+    Effect: [
+      'andThen',
+      'as',
+      'cachedInvalidateWithTTL',
+      'cachedWithTTL',
+      'catch',
+      'catchCause',
+      'catchDefect',
+      'delay',
+      'ensuring',
+      'flatMap',
+      'map',
+      'mapBoth',
+      'mapError',
+      'match',
+      'onError',
+      'onInterrupt',
+      'provideContext',
+      'repeat',
+      'retry',
+      'tap',
+      'tapCause',
+      'tapError',
+      'timeout',
+      'timeoutOrElse',
+    ],
+    Exit: ['map', 'mapError', 'match'],
+    HttpClient: ['mapRequest', 'mapRequestEffect', 'mapRequestInput'],
+    HttpClientRequest: ['bearerToken', 'prependUrl', 'setBody', 'setHeaders'],
+    Layer: ['catchCause', 'flatMap', 'merge', 'provide', 'provideMerge', 'tap', 'tapError'],
+    Metric: ['withAttributes'],
+    Option: [
+      'andThen',
+      'contains',
+      'exists',
+      'filter',
+      'flatMap',
+      'getOrElse',
+      'getOrThrowWith',
+      'map',
+      'match',
+      'orElse',
+      'tap',
+    ],
+    RequestResolver: ['asCache', 'batchN', 'setDelay'],
+    Result: [
+      'andThen',
+      'flatMap',
+      'fromOption',
+      'getOrElse',
+      'map',
+      'mapError',
+      'match',
+      'orElse',
+      'tap',
+    ],
+    Schedule: ['modifyDelay', 'upTo'],
+    Stream: [
+      'catchCause',
+      'concat',
+      'ensuring',
+      'filter',
+      'map',
+      'mapError',
+      'prepend',
+      'provideContext',
+      'take',
+      'tapCause',
+      'tapError',
+    ],
+  },
+  {
+    Effect: ['catchCauseIf', 'filterOrElse', 'provideService'],
+    HttpClientRequest: ['basicAuth', 'setHeader'],
+    Result: ['filterOrFail'],
+    Stream: ['limitBytes', 'runFold'],
+  },
+];
 
-const oneArgument = 1;
-
-const dataLastArity = new Map<string, ReadonlyMap<string, number>>([
-  [
-    'Effect',
-    new Map([
-      ...[
-        'map',
-        'flatMap',
-        'andThen',
-        'tap',
-        'match',
-        'mapError',
-        'catchCause',
-        'tapError',
-        'as',
-      ].map((name) => [name, oneArgument] as const),
-      ...['asVoid', 'flip', 'orDie', 'exit'].map((name) => [name, noArguments] as const),
-    ]),
-  ],
-  [
-    'Option',
-    new Map([
-      ...['map', 'flatMap', 'andThen', 'tap', 'match', 'filter', 'getOrElse', 'orElse'].map(
-        (name) => [name, oneArgument] as const,
-      ),
-      ...['getOrNull', 'getOrUndefined', 'toArray'].map((name) => [name, noArguments] as const),
-    ]),
-  ],
-  [
-    'Result',
-    new Map(
-      ['map', 'flatMap', 'andThen', 'tap', 'match', 'getOrElse', 'orElse', 'mapError'].map(
-        (name) => [name, oneArgument] as const,
-      ),
+const argumentCounts = new Map<string, number>(
+  operatorsByArgumentCount.flatMap((operators, count) =>
+    Object.entries(operators).flatMap(([module, names]) =>
+      names.map((name) => [`${module}.${name}`, count] as const),
     ),
-  ],
-  ['Exit', new Map(['map', 'match', 'mapError'].map((name) => [name, oneArgument] as const))],
-  [
-    'Stream',
-    new Map(
-      ['map', 'filter', 'mapError', 'catchCause', 'tapError'].map(
-        (name) => [name, oneArgument] as const,
-      ),
-    ),
-  ],
-  [
-    'Layer',
-    new Map([
-      ...['flatMap', 'tap', 'catchCause', 'tapError', 'merge', 'provide', 'provideMerge'].map(
-        (name) => [name, oneArgument] as const,
-      ),
-      ...['launch', 'unwrap', 'orDie'].map((name) => [name, noArguments] as const),
-    ]),
-  ],
-  [
-    'AsyncResult',
-    new Map(['map', 'match', 'getOrElse'].map((name) => [name, oneArgument] as const)),
-  ],
-]);
+  ),
+);
 
 export const noDataFirstCalls = defineRule({
   meta: {
@@ -77,8 +143,8 @@ export const noDataFirstCalls = defineRule({
     CallExpression: (node) => {
       const module = objectName(node.callee) ?? '';
       const name = memberName(node.callee) ?? '';
-      const arity = dataLastArity.get(module)?.get(name);
-      if (arity === undefined || node.arguments.length <= arity) {
+      const count = argumentCounts.get(`${module}.${name}`);
+      if (count === undefined || node.arguments.length <= count) {
         return;
       }
 

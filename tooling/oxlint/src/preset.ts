@@ -94,10 +94,18 @@ export const recommended: OxlintConfig = {
     'unicorn/no-abusive-eslint-disable': 'error',
     'typescript/dot-notation': 'error',
     'typescript/array-type': ['error', { default: 'generic' }],
+    'typescript/no-explicit-any': 'error',
     'typescript/no-import-type-side-effects': 'error',
     'unicorn/filename-case': [
       'error',
       { case: 'pascalCase', ignore: [String.raw`^(?:vite\.config|alchemy\.run)\.ts$`] },
+    ],
+    'vitest/expect-expect': [
+      'error',
+      {
+        additionalTestBlockFunctions: ['it.effect', 'it.live'],
+        assertFunctionNames: ['assert*', '**.expect*', '**.emitted'],
+      },
     ],
     'vite-plus/prefer-vite-plus-imports': 'error',
     ...off(reasonsForOff),

@@ -220,7 +220,7 @@ const mergeRelease = Effect.fn('mergeRelease')(function* ({
   ]);
   const maybeRecordedSplit = yield* subtreeSplit(prefix);
 
-  return yield* Option.contains(maybeRecordedSplit, commit)
+  return yield* maybeRecordedSplit.pipe(Option.contains(commit))
     ? Effect.void
     : fail(`Expected ${prefix} to record subtree split ${commit}.`);
 });
@@ -230,7 +230,7 @@ const syncVendor = Effect.fn('syncVendor')(function* (name: VendorName) {
   const ref = yield* releaseRef(name);
   const { exists, maybePreviousSplit } = yield* vendoredState(prefix);
   const commit = yield* remoteReleaseCommit(repository, ref);
-  if (exists && Option.contains(maybePreviousSplit, commit)) {
+  if (exists && maybePreviousSplit.pipe(Option.contains(commit))) {
     return yield* Console.log(`${prefix} is already at ${ref} (${commit}).`);
   }
 

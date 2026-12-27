@@ -21,7 +21,6 @@ import { preferEmptinessGuards } from './rules/prefer-emptiness-guards.ts';
 import { preferGenForSequences } from './rules/prefer-gen-for-sequences.ts';
 import { preferNamedCombinators } from './rules/prefer-named-combinators.ts';
 import { preferNullModel } from './rules/prefer-null-model.ts';
-import { preferUnionGuards } from './rules/prefer-union-guards.ts';
 import { separateUpdateHandlers } from './rules/separate-update-handlers.ts';
 import { separateYieldsFromTheReturn } from './rules/separate-yields-from-the-return.ts';
 
@@ -49,7 +48,6 @@ export default definePlugin({
     'prefer-gen-for-sequences': preferGenForSequences,
     'prefer-named-combinators': preferNamedCombinators,
     'prefer-null-model': preferNullModel,
-    'prefer-union-guards': preferUnionGuards,
     'separate-update-handlers': separateUpdateHandlers,
     'separate-yields-from-the-return': separateYieldsFromTheReturn,
   },

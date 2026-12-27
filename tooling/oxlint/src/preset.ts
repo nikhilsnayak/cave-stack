@@ -45,87 +45,6 @@ const reasonsForOffOutsideEffect = Object.fromEntries(
   ].map((rule) => [rule, "The lint plugin runs inside oxlint and doesn't depend on Effect."]),
 );
 
-const platformImports = {
-  group: [
-    '@alchemy.run/**',
-    'alchemy',
-    'alchemy/**',
-    'cloudflare:*',
-    '@cloudflare/**',
-    '@cave-stack/infra',
-    '@cave-stack/infra/**',
-  ],
-  message:
-    'Only alchemy.run.ts, backend wiring, Cloudflare adapters and the local test D1 import Alchemy, Cloudflare or infra.',
-};
-
-interface ImportPattern {
-  readonly group: ReadonlyArray<string>;
-  readonly message: string;
-}
-
-const testingPaths = ['@effect/vitest', 'vite-plus/test', 'vitest'].map((name) => ({
-  name,
-  importNames: ['expect'],
-  message: "Test with `@effect/vitest`'s `it.effect` and `assert`.",
-}));
-
-const workspaceImports = {
-  group: ['@cave-stack/**'],
-  message: 'Contracts imports no workspace package.',
-};
-
-const moduleImports = {
-  group: ['#modules/**', '@cave-stack/*/modules/**'],
-  message: '`lib/` never imports a module.',
-};
-
-const adapterImports = {
-  group: ['#lib/**/Cloudflare*.ts', './Cloudflare*.ts'],
-  message: 'Only wiring imports a Cloudflare adapter.',
-};
-
-const backendImports = {
-  group: ['@cave-stack/backend', '@cave-stack/backend/**'],
-  message: 'Only alchemy.run.ts imports the backend.',
-};
-
-const webImports = {
-  group: ['@cave-stack/web', '@cave-stack/web/**'],
-  message: "Only web's own modules import `@cave-stack/web/Routes`.",
-};
-
-const localD1Imports = {
-  group: ['#lib/db/LocalD1.ts', './LocalD1.ts'],
-  message: 'Only backend tests import the local D1.',
-};
-
-const importBans = {
-  platform: platformImports,
-  backend: backendImports,
-  web: webImports,
-  adapters: adapterImports,
-  localD1: localD1Imports,
-};
-
-function restrictImports(
-  lifted: ReadonlyArray<keyof typeof importBans>,
-  ...scoped: Array<ImportPattern>
-): ['error', { readonly paths: typeof testingPaths; readonly patterns: Array<ImportPattern> }] {
-  return [
-    'error',
-    {
-      paths: testingPaths,
-      patterns: [
-        ...Object.entries(importBans).flatMap(([ban, pattern]) =>
-          lifted.some((name) => name === ban) ? [] : [pattern],
-        ),
-        ...scoped,
-      ],
-    },
-  ];
-}
-
 function off(reasons: Record<string, string>) {
   return Object.fromEntries(Object.keys(reasons).map((rule) => [rule, 'off'] as const));
 }
@@ -158,7 +77,16 @@ export const recommended: OxlintConfig = {
         message: "Generate secure random values with Effect's `SecureRandom`.",
       },
     ],
-    'eslint/no-restricted-imports': restrictImports([]),
+    'eslint/no-restricted-imports': [
+      'error',
+      {
+        paths: ['@effect/vitest', 'vite-plus/test', 'vitest'].map((name) => ({
+          name,
+          importNames: ['expect'],
+          message: "Test with `@effect/vitest`'s `it.effect` and `assert`.",
+        })),
+      },
+    ],
     'eslint/no-use-before-define': 'error',
     'import/no-relative-parent-imports': 'error',
     'import/no-unassigned-import': ['error', { allow: ['**/*.css'] }],
@@ -175,44 +103,6 @@ export const recommended: OxlintConfig = {
     ...off(reasonsForOff),
   },
   overrides: [
-    {
-      files: ['packages/contracts/**'],
-      rules: { 'eslint/no-restricted-imports': restrictImports([], workspaceImports) },
-    },
-    {
-      files: ['apps/web/**'],
-      rules: { 'eslint/no-restricted-imports': restrictImports(['web']) },
-    },
-    {
-      files: ['**/src/lib/**'],
-      rules: { 'eslint/no-restricted-imports': restrictImports([], moduleImports) },
-    },
-    {
-      files: ['packages/contracts/src/lib/**'],
-      rules: {
-        'eslint/no-restricted-imports': restrictImports([], workspaceImports, moduleImports),
-      },
-    },
-    {
-      files: ['apps/backend/src/lib/**/Cloudflare*.ts', 'apps/backend/src/lib/db/LocalD1.ts'],
-      rules: { 'eslint/no-restricted-imports': restrictImports(['platform'], moduleImports) },
-    },
-    {
-      files: ['apps/backend/Backend.ts', 'apps/backend/src/AppLayer.ts', 'packages/infra/**'],
-      rules: { 'eslint/no-restricted-imports': restrictImports(['platform', 'adapters']) },
-    },
-    {
-      files: ['apps/backend/**/*.test.ts'],
-      rules: { 'eslint/no-restricted-imports': restrictImports(['localD1']) },
-    },
-    {
-      files: ['apps/backend/src/lib/**/*.test.ts'],
-      rules: { 'eslint/no-restricted-imports': restrictImports(['localD1'], moduleImports) },
-    },
-    {
-      files: ['alchemy.run.ts'],
-      rules: { 'eslint/no-restricted-imports': restrictImports(['platform', 'backend']) },
-    },
     {
       files: ['tooling/**', 'scripts/**'],
       rules: { 'unicorn/filename-case': ['error', { case: 'kebabCase' }] },

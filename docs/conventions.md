@@ -27,8 +27,7 @@ Web, backend, client-runtime and contracts share this layout. Infra keeps a flat
 - The wiring files are `Main.ts`, `App.ts` and `Routes.ts` in web, `AppLayer.ts` (and
   `Backend.ts` beside `src/`) in backend, `AppRpcClient.ts` and `AppRpcTestClient.ts` in
   client-runtime, and `AppRpcs.ts` in contracts. Only wiring files combine several modules.
-- A module imports another module only when its domain depends on it. The only wiring a module
-  imports is `AppRpcClient.ts`, `AppRpcTestClient.ts` and `Routes.ts`, each by its package name.
+- A module imports another module only when its domain depends on it.
 - A domain uses the same `<Domain>` name in every package.
 - A rule that the backend enforces and the client repeats lives in contracts, in the domain's
   `Schemas.ts`, so both sides use one definition.

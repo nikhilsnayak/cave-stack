@@ -4,7 +4,6 @@ import { Effect, Schema } from 'effect';
 import { Query } from 'effect/ui';
 
 import { RequestError } from '#lib/rpc/RequestError.ts';
-import { withRequestPolicy } from '#lib/rpc/RequestPolicy.ts';
 
 export class Todos extends Query.Service<Todos>()('Todo/Todos', {
   args: {},
@@ -16,7 +15,7 @@ export class Todos extends Query.Service<Todos>()('Todo/Todos', {
     Effect.gen(function* () {
       const client = yield* AppRpcClient;
 
-      return () => client['Todo.List']().pipe(withRequestPolicy);
+      return () => client['Todo.List']();
     }),
   );
 }

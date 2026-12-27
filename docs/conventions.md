@@ -70,8 +70,10 @@ Web, backend, client-runtime and contracts share this layout. Infra keeps a flat
   page's tests and cases import it as well, or it moves back into the first download.
 - A Command is defined in the logic file of the component that runs it. Two components that need
   the same RPC each define their own Command.
-- A request that isn't safe to repeat (a create) uses `withRequestTimeout`. Every other request
-  uses `withRequestPolicy`, which also retries.
+- `AppRpcClient.ts` times out every request. An RPC that needs longer than the default is annotated
+  `RequestTimeout` in its contract, with a limit longer than the server's own limits behind it.
+- An RPC that is safe to repeat (not a create) is annotated `Idempotent` in its contract, and
+  `AppRpcClient.ts` retries it.
 - A page holds `Router.blocked` while it or a child saves, because leaving would cancel the save. It
   follows the blocked navigation when the last save succeeds, and stays when one fails. Only the page
   blocks: the Router reports a navigation to the newest block alone.

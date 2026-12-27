@@ -10,7 +10,6 @@ import { Array, Effect, Layer, Option, Schema } from 'effect';
 import { Command, Component, Head, Router, UiSchema, UiStruct } from 'effect/ui';
 
 import { RequestError } from '#lib/rpc/RequestError.ts';
-import { withRequestPolicy } from '#lib/rpc/RequestPolicy.ts';
 
 import { Todos } from './Queries.ts';
 
@@ -39,7 +38,6 @@ export class SetTodoStatus extends Command.Service<SetTodoStatus>()('Todo/SetTod
         client['Todo.SetStatus'](input).pipe(
           Effect.asVoid,
           Effect.catchTag('TodoNotFound', () => Effect.void),
-          withRequestPolicy,
         );
     }),
   );
@@ -62,10 +60,7 @@ export class DeleteTodo extends Command.Service<DeleteTodo>()('Todo/DeleteTodo',
       const client = yield* AppRpcClient;
 
       return (input) =>
-        client['Todo.Delete'](input).pipe(
-          Effect.catchTag('TodoNotFound', () => Effect.void),
-          withRequestPolicy,
-        );
+        client['Todo.Delete'](input).pipe(Effect.catchTag('TodoNotFound', () => Effect.void));
     }),
   );
 }
@@ -108,11 +103,13 @@ export const TodoPageModel = UiSchema.TaggedEnum({
 });
 export type TodoPageModel = typeof TodoPageModel.Type;
 
-export const remainingTodos = (todos: ReadonlyArray<Todo>) =>
-  `${Array.filter(todos, (todo) => todo.status === 'Open').length} left`;
+export function remainingTodos(todos: ReadonlyArray<Todo>) {
+  return `${Array.filter(todos, (todo) => todo.status === 'Open').length} left`;
+}
 
-export const matchesFilter = (filter: TodoFilter) => (todo: Todo) =>
-  filter === 'All' || todo.status === filter;
+export function matchesFilter(filter: TodoFilter) {
+  return (todo: Todo) => filter === 'All' || todo.status === filter;
+}
 
 export const emptyListMessages: Record<TodoFilter, string> = {
   All: 'Nothing to do. Add a todo above.',
@@ -162,8 +159,8 @@ const succeedSave = TodoPageDef.update(($) => {
       );
 });
 
-const failSave = (maybeFailure: Option.Option<TodoPageFailure>) =>
-  TodoPageDef.update(({ model }) =>
+function failSave(maybeFailure: Option.Option<TodoPageFailure>) {
+  return TodoPageDef.update(({ model }) =>
     TodoPageModel.guards.Saving(model) && model.running > 1
       ? TodoPageModel.Saving({
           maybeFailure,
@@ -172,6 +169,7 @@ const failSave = (maybeFailure: Option.Option<TodoPageFailure>) =>
         })
       : TodoPageModel.Idle({ maybeFailure }),
   );
+}
 
 export const TodoPageLogic = TodoPageDef.logic({
   init: () => TodoPageModel.Idle({ maybeFailure: Option.none() }),

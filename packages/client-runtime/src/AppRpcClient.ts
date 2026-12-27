@@ -1,10 +1,32 @@
 import { AppRpcs, AppRpcSerializationLayer, rpcPath } from '@cave-stack/contracts/AppRpcs';
-import { Context, Layer } from 'effect';
+import { Context, Effect, Layer, Record } from 'effect';
 import { RpcClient } from 'effect/rpc';
+
+import { withRequestPolicy } from '#lib/rpc/RequestPolicy.ts';
 
 export class AppRpcClient extends Context.Service<AppRpcClient>()(
   '@cave-stack/client-runtime/AppRpcClient',
-  { make: RpcClient.make(AppRpcs) },
+  {
+    make: Effect.gen(function* () {
+      const client = yield* RpcClient.make(AppRpcs);
+
+      const calls = Record.map(
+        client,
+        (
+          call: (input: never, options: never) => Effect.Effect<unknown, { readonly _tag: string }>,
+          tag,
+        ) => {
+          const policy = withRequestPolicy(
+            AppRpcs.requests.get(tag)?.annotations ?? Context.empty(),
+          );
+          return (input: never, options: never) => policy(call(input, options));
+        },
+      );
+
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- TypeScript can't check a wrapper around generic functions
+      return calls as typeof client;
+    }),
+  },
 ) {
   static readonly layer = Layer.effect(this, this.make);
 

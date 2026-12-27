@@ -9,7 +9,6 @@ import { Effect, Option, Schema, String } from 'effect';
 import { Command, Component, UiSchema, Validation } from 'effect/ui';
 
 import { RequestError } from '#lib/rpc/RequestError.ts';
-import { withRequestTimeout } from '#lib/rpc/RequestPolicy.ts';
 
 import { Todos } from './Queries.ts';
 
@@ -23,7 +22,7 @@ export class CreateTodo extends Command.Service<CreateTodo>()('Todo/CreateTodo',
     Effect.gen(function* () {
       const client = yield* AppRpcClient;
 
-      return (input) => client['Todo.Create'](input).pipe(withRequestTimeout);
+      return (input) => client['Todo.Create'](input);
     }),
   );
 }
@@ -68,15 +67,18 @@ export const TodoFormModel = UiSchema.TaggedEnum({
 });
 export type TodoFormModel = typeof TodoFormModel.Type;
 
-const emptyForm = () => TodoFormModel.Idle({ form: TodoFormValidation.init({ title: '' }) });
+function emptyForm() {
+  return TodoFormModel.Idle({ form: TodoFormValidation.init({ title: '' }) });
+}
 
-const createTodo = (title: string) =>
-  CreateTodo.make({ title }).pipe(
+function createTodo(title: string) {
+  return CreateTodo.make({ title }).pipe(
     Command.match({
       onSuccess: () => TodoFormMessage.SucceededCreateTodo(),
       onFailure: (error) => TodoFormMessage.FailedCreateTodo({ error }),
     }),
   );
+}
 
 export const TodoFormLogic = Component.define({
   name: 'TodoForm',

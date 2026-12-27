@@ -105,6 +105,8 @@ Web, backend, client-runtime and contracts share this layout. Infra keeps a flat
 - A Scene renders child components as leaves, so a parent's test checks only its own markup.
 - Client test data lives in client-runtime's `modules/<Domain>/Fixtures.ts`, shared by logic and
   view tests.
+- Backend test files share one database program, with a database in it for each worker. Building
+  `LocalD1Layer` empties every table. A test that adds a trigger or changes a table undoes it.
 
 ## Naming
 

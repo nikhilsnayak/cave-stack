@@ -47,6 +47,10 @@ tester.run('import-boundaries', importBoundaries, {
     allowed('apps/backend/src/AppLayer.ts', '#lib/db/CloudflareD1.ts'),
     allowed('apps/backend/src/lib/db/CloudflareD1.ts', '@alchemy.run/cloudflare'),
     allowed('apps/backend/src/lib/db/LocalD1.ts', '@cloudflare/workers-types'),
+    allowed(
+      'apps/backend/src/lib/db/LocalD1Setup.ts',
+      '@alchemy.run/cloudflare-runtime/core/platform-proxy',
+    ),
     allowed('apps/backend/src/modules/Todo/TodoService.test.ts', '#lib/db/LocalD1.ts'),
     allowed('packages/infra/src/RpcForwarder.ts', 'cloudflare:workers'),
     allowed('packages/contracts/src/modules/Todo/Rpcs.ts', '#lib/RequestPolicy.ts'),

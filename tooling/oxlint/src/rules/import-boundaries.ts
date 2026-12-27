@@ -20,7 +20,7 @@ const boundaries: ReadonlyArray<Boundary> = [
   {
     target: /^(?:@alchemy\.run\/|alchemy(?:\/|$)|cloudflare:|@cloudflare\/|packages\/infra\/)/u,
     onlyFrom:
-      /^(?:alchemy\.run\.ts$|packages\/infra\/|apps\/backend\/(?:Backend\.ts$|src\/AppLayer\.ts$|src\/lib\/(?:.+\/)?Cloudflare[^/]*\.ts$|src\/lib\/db\/LocalD1\.ts$))/u,
+      /^(?:alchemy\.run\.ts$|packages\/infra\/|apps\/backend\/(?:Backend\.ts$|src\/AppLayer\.ts$|src\/lib\/(?:.+\/)?Cloudflare[^/]*\.ts$|src\/lib\/db\/LocalD1(?:Setup)?\.ts$))/u,
     message:
       'Only alchemy.run.ts, backend wiring, Cloudflare adapters and the local test D1 import Alchemy, Cloudflare or infra.',
   },

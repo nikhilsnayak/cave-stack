@@ -6,7 +6,7 @@ tester.run('name-keys-after-the-class', nameKeysAfterTheClass, {
   valid: [
     "class CreateTodo extends Command.Service()('Todo/CreateTodo', {}) {}",
     "class Todos extends Query.Service()('Todo/Todos', {}) {}",
-    "class Gate extends Context.Service()('@cave-stack/web/App.test/Gate') {}",
+    "class Gate extends Context.Service()('@cave-stack/web/app.test/Gate') {}",
     "const RefetchTodos = Command.make('Todo/RefetchTodos', { args: {} }, f);",
   ],
   invalid: [

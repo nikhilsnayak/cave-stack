@@ -8,7 +8,7 @@
     "#modules/*": "./src/modules/*"
   },
   "exports": {
-    "./Backend": "./Backend.ts"
+    "./backend": "./backend.ts"
   },
   "scripts": {
     "test": "vp test"

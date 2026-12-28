@@ -10,7 +10,7 @@ export default defineConfig({
       overlay: { position: 'BottomRight', webMcp: { dispatch: true } },
       workbench: {
         cases: '/src/**/*.cases.ts',
-        setup: ['/src/Global.css', '/src/lib/theme/Page.ts'],
+        setup: ['/src/global.css', '/src/lib/theme/page.ts'],
       },
     }),
   ],

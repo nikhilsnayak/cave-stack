@@ -4,8 +4,8 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./Compatibility": "./src/Compatibility.ts",
-    "./RpcForwarder": "./src/RpcForwarder.ts"
+    "./compatibility": "./src/compatibility.ts",
+    "./rpc-forwarder": "./src/rpc-forwarder.ts"
   },
   "dependencies": {
     "@cave-stack/contracts": "workspace:*"

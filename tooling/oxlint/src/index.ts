@@ -1,6 +1,7 @@
 import { definePlugin } from 'vite-plus/lint/plugins';
 
 import { importBoundaries } from './rules/import-boundaries.ts';
+import { nameFoldersInKebabCase } from './rules/name-folders-in-kebab-case.ts';
 import { nameKeysAfterTheClass } from './rules/name-keys-after-the-class.ts';
 import { nameLayersWithLayerSuffix } from './rules/name-layers-with-layer-suffix.ts';
 import { nameSchemaLiteralsInPascalCase } from './rules/name-schema-literals-in-pascal-case.ts';
@@ -28,6 +29,7 @@ export default definePlugin({
   meta: { name: 'cave-stack' },
   rules: {
     'import-boundaries': importBoundaries,
+    'name-folders-in-kebab-case': nameFoldersInKebabCase,
     'name-keys-after-the-class': nameKeysAfterTheClass,
     'name-layers-with-layer-suffix': nameLayersWithLayerSuffix,
     'name-schema-literals-in-pascal-case': nameSchemaLiteralsInPascalCase,

@@ -20,17 +20,17 @@ Web, backend, client-runtime and contracts share this layout. Infra keeps a flat
 
 | Path                    | Holds                                                      |
 | ----------------------- | ---------------------------------------------------------- |
-| `src/modules/<Domain>/` | All of the package's code for one domain, pages included   |
+| `src/modules/<domain>/` | All of the package's code for one domain, pages included   |
 | `src/lib/`              | Code that would fit unchanged in an app with other domains |
 | `src/` (directly)       | Wiring: entry points and the files that connect modules    |
 
-- The wiring files are `Main.ts`, `App.ts` and `Routes.ts` in web, `AppLayer.ts` (and
-  `Backend.ts` beside `src/`) in backend, `AppRpcClient.ts` and `AppRpcTestClient.ts` in
-  client-runtime, and `AppRpcs.ts` in contracts. Only wiring files combine several modules.
+- The wiring files are `main.ts`, `app.ts` and `routes.ts` in web, `app-layer.ts` (and
+  `backend.ts` beside `src/`) in backend, `app-rpc-client.ts` and `app-rpc-test-client.ts` in
+  client-runtime, and `app-rpcs.ts` in contracts. Only wiring files combine several modules.
 - A module imports another module only when its domain depends on it.
-- A domain uses the same `<Domain>` name in every package.
+- A domain uses the same name in every package: `todo` for its folder, `Todo` in code.
 - A rule that the backend enforces and the client repeats lives in contracts, in the domain's
-  `Schemas.ts`, so both sides use one definition.
+  `schemas.ts`, so both sides use one definition.
 
 ## Dependencies
 
@@ -38,11 +38,11 @@ Web, backend, client-runtime and contracts share this layout. Infra keeps a flat
 
 ## Cloudflare
 
-- An adapter that wraps a Cloudflare binding is `src/lib/<area>/Cloudflare<Thing>.ts`.
+- An adapter that wraps a Cloudflare binding is `src/lib/<area>/cloudflare-<thing>.ts`.
 - Migrations live in `apps/backend/src/lib/db/migrations/`. Edit a migration in place while the
   project is unreleased; add a new one after the first deploy.
 - `patches/@alchemy.run__cloudflare-runtime@2.0.0-beta.88.patch` lets tests call D1's `batch()`
-  through `LocalD1.ts`. It backports the fix for
+  through `local-d1.ts`. It backports the fix for
   [#4181](https://github.com/alchemy-run/alchemy/issues/4181) and edits only `dist/`, the code that
   runs. Remove it when upgrading to a release with the fix.
 
@@ -58,21 +58,21 @@ Web, backend, client-runtime and contracts share this layout. Infra keeps a flat
 
 ## Components and Commands
 
-- A component's logic is `<Component>Logic.ts` in client-runtime and its view is `<Component>.ts`
+- A component's logic is `<component>-logic.ts` in client-runtime and its view is `<component>.ts`
   in web. A component exports only its provided form.
 - A view's sub-part used by one component stays in that view. Markup used by two components is a
   component.
-- The visible states of a component in `modules/` are the `Case`s in `<Component>.cases.ts` beside its
+- The visible states of a component in `modules/` are the `Case`s in `<component>.cases.ts` beside its
   view. A child's states belong to the child's cases. A component that makes requests gets a fake `AppRpcClient`.
   `pnpm dev` shows each case at `/__workbench/<Component>/<key>`.
-- `App.ts` loads every page except the landing and not-found pages with `Component.lazy`. Only a lazy
+- `app.ts` loads every page except the landing and not-found pages with `Component.lazy`. Only a lazy
   page's tests and cases import it as well, or it moves back into the first download.
 - A Command is defined in the logic file of the component that runs it. Two components that need
   the same RPC each define their own Command.
-- `AppRpcClient.ts` times out every request. An RPC that needs longer than the default is annotated
+- `app-rpc-client.ts` times out every request. An RPC that needs longer than the default is annotated
   `RequestTimeout` in its contract, with a limit longer than the server's own limits behind it.
 - An RPC that is safe to repeat (not a create) is annotated `Idempotent` in its contract, and
-  `AppRpcClient.ts` retries it.
+  `app-rpc-client.ts` retries it.
 - A page holds `Router.blocked` while it or a child saves, because leaving would cancel the save. It
   follows the blocked navigation when the last save succeeds, and stays when one fails. Only the page
   blocks: the Router reports a navigation to the newest block alone.
@@ -83,7 +83,7 @@ Web, backend, client-runtime and contracts share this layout. Infra keeps a flat
 - A view keeps a Query's last value on screen while it reloads or fails.
 - A host Command (clipboard, storage) is declared in the logic file of the component that runs it
   and implemented in a web file named after it, which that component provides.
-- A service that holds app-wide state is provided by `App.ts`.
+- A service that holds app-wide state is provided by `app.ts`.
 
 ## Effect code
 
@@ -101,9 +101,9 @@ Web, backend, client-runtime and contracts share this layout. Infra keeps a flat
 ## Tests
 
 - Test each behaviour once, at the cheapest level that shows it: logic in a Story, markup in a
-  Scene, a flow across components in `App.test.ts`.
+  Scene, a flow across components in `app.test.ts`.
 - A Scene renders child components as leaves, so a parent's test checks only its own markup.
-- Client test data lives in client-runtime's `modules/<Domain>/Fixtures.ts`, shared by logic and
+- Client test data lives in client-runtime's `modules/<domain>/fixtures.ts`, shared by logic and
   view tests.
 - Backend test files share one database program, with a database in it for each worker. Building
   `LocalD1Layer` empties every table. A test that adds a trigger or changes a table undoes it.

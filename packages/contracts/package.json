@@ -9,7 +9,7 @@
     "#modules/*": "./src/modules/*"
   },
   "exports": {
-    "./AppRpcs": "./src/AppRpcs.ts",
+    "./app-rpcs": "./src/app-rpcs.ts",
     "./lib/*": "./src/lib/*.ts",
     "./modules/*": "./src/modules/*.ts"
   },

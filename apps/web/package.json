@@ -8,7 +8,7 @@
     "#lib/*": "./src/lib/*"
   },
   "exports": {
-    "./Routes": "./src/Routes.ts"
+    "./routes": "./src/routes.ts"
   },
   "scripts": {
     "test": "vp test"

@@ -8,8 +8,8 @@
     "#lib/*": "./src/lib/*"
   },
   "exports": {
-    "./AppRpcClient": "./src/AppRpcClient.ts",
-    "./AppRpcTestClient": "./src/AppRpcTestClient.ts",
+    "./app-rpc-client": "./src/app-rpc-client.ts",
+    "./app-rpc-test-client": "./src/app-rpc-test-client.ts",
     "./lib/*": "./src/lib/*.ts",
     "./modules/*": "./src/modules/*.ts"
   },

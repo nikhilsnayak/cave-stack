@@ -7,12 +7,12 @@ tester.run('no-re-exports', noReExports, {
     'export const a = 1;',
     'const a = 1;\nexport { a };',
     'export default {};',
-    "import { b } from './B.ts';\nexport const a = b;",
+    "import { b } from './b.ts';\nexport const a = b;",
   ],
   invalid: [
-    "export * from './Fixtures.ts';",
-    "export { Todos } from './Queries.ts';",
-    "import { Todo } from './Schemas.ts';\nexport { Todo };",
+    "export * from './fixtures.ts';",
+    "export { Todos } from './queries.ts';",
+    "import { Todo } from './schemas.ts';\nexport { Todo };",
     "import plugin from './index.ts';\nexport default plugin;",
   ].map((code) => ({ code, errors: [{ messageId: 'importDirectly' }] })),
 });

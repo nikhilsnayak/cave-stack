@@ -18,7 +18,7 @@ const reasonsForOff = {
   'import/max-dependencies':
     'Views and tests import every piece they draw or exercise; the count says nothing about design.',
   'eslint/max-classes-per-file':
-    "A domain's `Errors.ts` holds all of its tagged error classes, and services are classes too.",
+    "A domain's `errors.ts` holds all of its tagged error classes, and services are classes too.",
   'unicorn/no-useless-undefined': 'Effect APIs take `undefined` as the value of a void result.',
   'effecttsgo/yield-in-call-argument':
     'Covered by `cave-stack/no-inline-yield`, which checks every position.',
@@ -96,10 +96,7 @@ export const recommended: OxlintConfig = {
     'typescript/array-type': ['error', { default: 'generic' }],
     'typescript/no-explicit-any': 'error',
     'typescript/no-import-type-side-effects': 'error',
-    'unicorn/filename-case': [
-      'error',
-      { case: 'pascalCase', ignore: [String.raw`^(?:vite\.config|alchemy\.run)\.ts$`] },
-    ],
+    'unicorn/filename-case': ['error', { case: 'kebabCase' }],
     'vitest/expect-expect': [
       'error',
       {
@@ -111,10 +108,6 @@ export const recommended: OxlintConfig = {
     ...off(reasonsForOff),
   },
   overrides: [
-    {
-      files: ['tooling/**', 'scripts/**'],
-      rules: { 'unicorn/filename-case': ['error', { case: 'kebabCase' }] },
-    },
     {
       files: ['tooling/**'],
       rules: { ...off(reasonsForOffOutsideEffect), 'unicorn/explicit-length-check': 'error' },

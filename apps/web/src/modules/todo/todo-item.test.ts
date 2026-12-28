@@ -1,0 +1,37 @@
+import { doneTodo, openTodo } from '@cave-stack/client-runtime/modules/todo/fixtures';
+import { TodoItemEvents } from '@cave-stack/client-runtime/modules/todo/todo-item-logic';
+import { describe, it } from '@effect/vitest';
+import { Effect } from 'effect';
+import { HtmlLocator, HtmlScene } from 'effect/ui/html/testing';
+import { Checkbox, CheckboxEvents } from 'effect/ui/kit';
+
+import { TodoItem } from './todo-item.ts';
+
+describe('TodoItem', () => {
+  it.effect('shows whether the todo is done', () =>
+    Effect.gen(function* () {
+      const openScene = yield* HtmlScene.make(TodoItem, { todo: openTodo });
+      openScene.expect(HtmlLocator.role('checkbox', { name: openTodo.title })).toBeChecked(false);
+      const doneScene = yield* HtmlScene.make(TodoItem, { todo: doneTodo });
+      doneScene.expect(HtmlLocator.role('checkbox', { name: doneTodo.title })).toBeChecked();
+    }),
+  );
+
+  it.effect('asks its list to mark the todo done', () =>
+    Effect.gen(function* () {
+      const scene = yield* HtmlScene.make(TodoItem, { todo: openTodo });
+      scene
+        .childEmit(Checkbox, CheckboxEvents.Toggled({ checked: true }))
+        .emitted(TodoItemEvents.RequestedStatusChange({ status: 'Done' }));
+    }),
+  );
+
+  it.effect('asks its list to delete the todo', () =>
+    Effect.gen(function* () {
+      const scene = yield* HtmlScene.make(TodoItem, { todo: openTodo });
+      scene
+        .click(HtmlLocator.role('button', { name: `Delete ${openTodo.title}` }))
+        .emitted(TodoItemEvents.RequestedDelete());
+    }),
+  );
+});

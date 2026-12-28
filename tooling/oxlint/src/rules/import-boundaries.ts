@@ -1,10 +1,9 @@
-import { posix, relative, resolve } from 'node:path';
+import { posix, relative } from 'node:path';
 
 import { defineRule } from 'vite-plus/lint/plugins';
 
 import type { Node } from '#lib/ast.ts';
-
-export const workspaceRoot = resolve(import.meta.dirname, '../../../..');
+import { workspaceRoot } from '#lib/workspace-root.ts';
 
 type Boundary = { readonly target: RegExp; readonly message: string } & (
   | { readonly onlyFrom: RegExp }
@@ -20,7 +19,7 @@ const boundaries: ReadonlyArray<Boundary> = [
   {
     target: /^(?:@alchemy\.run\/|alchemy(?:\/|$)|cloudflare:|@cloudflare\/|packages\/infra\/)/u,
     onlyFrom:
-      /^(?:alchemy\.run\.ts$|packages\/infra\/|apps\/backend\/(?:Backend\.ts$|src\/AppLayer\.ts$|src\/lib\/(?:.+\/)?Cloudflare[^/]*\.ts$|src\/lib\/db\/LocalD1(?:Setup)?\.ts$))/u,
+      /^(?:alchemy\.run\.ts$|packages\/infra\/|apps\/backend\/(?:backend\.ts$|src\/app-layer\.ts$|src\/lib\/(?:.+\/)?cloudflare-[^/]*\.ts$|src\/lib\/db\/local-d1(?:-setup)?\.ts$))/u,
     message:
       'Only alchemy.run.ts, backend wiring, Cloudflare adapters and the local test D1 import Alchemy, Cloudflare or infra.',
   },
@@ -32,15 +31,15 @@ const boundaries: ReadonlyArray<Boundary> = [
   {
     target: /^apps\/web\//u,
     onlyFrom: /^apps\/web\//u,
-    message: "Only web's own modules import `@cave-stack/web/Routes`.",
+    message: "Only web's own modules import `@cave-stack/web/routes`.",
   },
   {
-    target: /^apps\/backend\/src\/lib\/(?:.+\/)?Cloudflare[^/]*$/u,
-    onlyFrom: /^apps\/backend\/(?:Backend|src\/AppLayer)\.ts$/u,
+    target: /^apps\/backend\/src\/lib\/(?:.+\/)?cloudflare-[^/]*$/u,
+    onlyFrom: /^apps\/backend\/(?:backend|src\/app-layer)\.ts$/u,
     message: 'Only wiring imports a Cloudflare adapter.',
   },
   {
-    target: /^apps\/backend\/src\/lib\/db\/LocalD1$/u,
+    target: /^apps\/backend\/src\/lib\/db\/local-d1$/u,
     onlyFrom: /^apps\/backend\/.+\.test\.ts$/u,
     message: 'Only backend tests import the local D1.',
   },
@@ -60,10 +59,11 @@ const boundaries: ReadonlyArray<Boundary> = [
     message: '`lib/` never imports a wiring file.',
   },
   {
-    target: /^(?:apps|packages)\/[^/]+\/src\/(?!(?:AppRpcClient|AppRpcTestClient|Routes)$)[^/]+$/u,
+    target:
+      /^(?:apps|packages)\/[^/]+\/src\/(?!(?:app-rpc-client|app-rpc-test-client|routes)$)[^/]+$/u,
     neverFrom: /^(?:apps|packages)\/[^/]+\/src\/modules\//u,
     message:
-      'The only wiring a module imports is `AppRpcClient.ts`, `AppRpcTestClient.ts` and `Routes.ts`.',
+      'The only wiring a module imports is `app-rpc-client.ts`, `app-rpc-test-client.ts` and `routes.ts`.',
   },
 ];
 

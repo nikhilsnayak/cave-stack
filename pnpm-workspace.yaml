@@ -10,10 +10,10 @@ catalog:
   '@alchemy.run/cloudflare-runtime': 2.0.0-beta.88
   '@alchemy.run/sql': 2.0.0-beta.88
   '@alchemy.run/frontend-frameworks': 2.0.0-beta.88
-  '@cloudflare/workers-types': 5.20261223.1
+  '@cloudflare/workers-types': 5.20261225.1
   '@effect/platform-node': 4.2.2
   '@effect/sql-d1': 4.2.2
-  '@effect/tsgo': 0.80.0
+  '@effect/tsgo': 0.81.0
   '@effect/ui-devtools': 4.2.2
   '@effect/vitest': 4.2.2
   '@stylexjs/stylex': 0.19.2
@@ -40,3 +40,12 @@ minimumReleaseAgeExclude:
   - '@effect/ui-devtools@4.2.2'
   - '@effect/vitest@4.2.2'
   - effect@4.2.2
+  - '@cloudflare/workers-types@5.20261225.1'
+  - '@effect/tsgo-darwin-arm64@0.81.0'
+  - '@effect/tsgo-darwin-x64@0.81.0'
+  - '@effect/tsgo-linux-arm64@0.81.0'
+  - '@effect/tsgo-linux-arm@0.81.0'
+  - '@effect/tsgo-linux-x64@0.81.0'
+  - '@effect/tsgo-win32-arm64@0.81.0'
+  - '@effect/tsgo-win32-x64@0.81.0'
+  - '@effect/tsgo@0.81.0'

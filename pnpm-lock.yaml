@@ -196,8 +196,8 @@ catalogs:
       specifier: 2.0.0-beta.88
       version: 2.0.0-beta.88
     '@cloudflare/workers-types':
-      specifier: 5.20261223.1
-      version: 5.20261223.1
+      specifier: 5.20261225.1
+      version: 5.20261225.1
     '@effect/platform-node':
       specifier: 4.2.2
       version: 4.2.2
@@ -205,8 +205,8 @@ catalogs:
       specifier: 4.2.2
       version: 4.2.2
     '@effect/tsgo':
-      specifier: 0.80.0
-      version: 0.80.0
+      specifier: 0.81.0
+      version: 0.81.0
     '@effect/ui-devtools':
       specifier: 4.2.2
       version: 4.2.2
@@ -251,7 +251,7 @@ importers:
     devDependencies:
       '@alchemy.run/cloudflare':
         specifier: 'catalog:'
-        version: 2.0.0-beta.88(@alchemy.run/frontend-frameworks@2.0.0-beta.88(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(typescript@7.1.2)(yaml@2.9.1))(effect@4.2.2)(typescript@7.1.2))(@cloudflare/workers-types@5.20261223.1)(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(typescript@7.1.2)(yaml@2.9.1))(alchemy@2.0.0-beta.88(@alchemy.run/frontend-frameworks@2.0.0-beta.88(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(typescript@7.1.2)(yaml@2.9.1))(effect@4.2.2)(typescript@7.1.2))(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(typescript@7.1.2)(yaml@2.9.1))(effect@4.2.2)(ws@8.23.4))(effect@4.2.2)(typescript@7.1.2)
+        version: 2.0.0-beta.88(@alchemy.run/frontend-frameworks@2.0.0-beta.88(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(typescript@7.1.2)(yaml@2.9.1))(effect@4.2.2)(typescript@7.1.2))(@cloudflare/workers-types@5.20261225.1)(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(typescript@7.1.2)(yaml@2.9.1))(alchemy@2.0.0-beta.88(@alchemy.run/frontend-frameworks@2.0.0-beta.88(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(typescript@7.1.2)(yaml@2.9.1))(effect@4.2.2)(typescript@7.1.2))(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(typescript@7.1.2)(yaml@2.9.1))(effect@4.2.2)(ws@8.23.4))(effect@4.2.2)(typescript@7.1.2)
       '@alchemy.run/frontend-frameworks':
         specifier: 'catalog:'
         version: 2.0.0-beta.88(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(typescript@7.1.2)(yaml@2.9.1))(effect@4.2.2)(typescript@7.1.2)
@@ -272,7 +272,7 @@ importers:
         version: 4.2.2(effect@4.2.2)(redis@6.4.0)
       '@effect/tsgo':
         specifier: 'catalog:'
-        version: 0.80.0
+        version: 0.81.0
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -293,7 +293,7 @@ importers:
     dependencies:
       '@alchemy.run/cloudflare':
         specifier: 'catalog:'
-        version: 2.0.0-beta.88(@alchemy.run/frontend-frameworks@2.0.0-beta.88(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(typescript@7.1.2)(yaml@2.9.1))(effect@4.2.2)(typescript@7.1.2))(@cloudflare/workers-types@5.20261223.1)(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(typescript@7.1.2)(yaml@2.9.1))(alchemy@2.0.0-beta.88(@alchemy.run/frontend-frameworks@2.0.0-beta.88(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(typescript@7.1.2)(yaml@2.9.1))(effect@4.2.2)(typescript@7.1.2))(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(typescript@7.1.2)(yaml@2.9.1))(effect@4.2.2)(ws@8.23.4))(effect@4.2.2)(typescript@7.1.2)
+        version: 2.0.0-beta.88(@alchemy.run/frontend-frameworks@2.0.0-beta.88(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(typescript@7.1.2)(yaml@2.9.1))(effect@4.2.2)(typescript@7.1.2))(@cloudflare/workers-types@5.20261225.1)(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(typescript@7.1.2)(yaml@2.9.1))(alchemy@2.0.0-beta.88(@alchemy.run/frontend-frameworks@2.0.0-beta.88(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(typescript@7.1.2)(yaml@2.9.1))(effect@4.2.2)(typescript@7.1.2))(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(typescript@7.1.2)(yaml@2.9.1))(effect@4.2.2)(ws@8.23.4))(effect@4.2.2)(typescript@7.1.2)
       '@cave-stack/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
@@ -315,7 +315,7 @@ importers:
         version: 2.0.0-beta.88(alchemy@2.0.0-beta.88(@alchemy.run/frontend-frameworks@2.0.0-beta.88(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(typescript@7.1.2)(yaml@2.9.1))(effect@4.2.2)(typescript@7.1.2))(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(typescript@7.1.2)(yaml@2.9.1))(effect@4.2.2)(ws@8.23.4))(effect@4.2.2)
       '@cloudflare/workers-types':
         specifier: 'catalog:'
-        version: 5.20261223.1
+        version: 5.20261225.1
       '@effect/platform-node':
         specifier: 'catalog:'
         version: 4.2.2(effect@4.2.2)(redis@6.4.0)
@@ -403,7 +403,7 @@ importers:
     devDependencies:
       '@cloudflare/workers-types':
         specifier: 'catalog:'
-        version: 5.20261223.1
+        version: 5.20261225.1
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -415,7 +415,7 @@ importers:
     devDependencies:
       '@effect/tsgo':
         specifier: 'catalog:'
-        version: 0.80.0
+        version: 0.81.0
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -710,6 +710,9 @@ packages:
   '@cloudflare/workers-types@5.20261223.1':
     resolution: {integrity: sha512-PEjuRkN/BvRDV2Wi56s2LQLjmQplNfApEa9eA27NLV+Nk5NGjSpoharpasnc16Dxs7TesTsu+fsN3FOqXdGiHA==}
 
+  '@cloudflare/workers-types@5.20261225.1':
+    resolution: {integrity: sha512-3c/yTUEo8Th4aKwTkBikA+Q00JJKyvAT94K6Akj3dsopC+x0buwN1znORnK9MxG7DCCTHDugozhUjRa/ej1SJg==}
+
   '@distilled.cloud/acme@1.0.0-rc.23':
     resolution: {integrity: sha512-RF3fiPyhl+jZIV3R6AEP94chdd5G0JHJap8E4ammY3/GXzQaH8Jmvl5RU8qMSKjOeU8yYjx/pVr+xwSS8ZRGvw==}
     peerDependencies:
@@ -766,43 +769,43 @@ packages:
     peerDependencies:
       effect: ^4.2.2
 
-  '@effect/tsgo-darwin-arm64@0.80.0':
-    resolution: {integrity: sha512-lMd3ZhtsMOOQ01pn9Nn1Sjzf0muKYaMK49oS3AivjMuuGII3KcMjH6TGDTKw7989ebbTXhZQXhKHBoRmpucajQ==}
+  '@effect/tsgo-darwin-arm64@0.81.0':
+    resolution: {integrity: sha512-3uFt3hyBneXlDnKf6wEGmyFDR1tubC8zV5HmawOpjJaAGYAgrcFx4rYWwF9apBW5GwvJttdK965En3R2KF29Pw==}
     cpu: [arm64]
     os: [darwin]
 
-  '@effect/tsgo-darwin-x64@0.80.0':
-    resolution: {integrity: sha512-aJktY9RCx6kwK5AbGillpS2ytMcAvRgszqhKqQAnfFuIZ9MfwkWwJ5ywDhVmpbeM5nRXd2DYNuUJXM2F/lINZA==}
+  '@effect/tsgo-darwin-x64@0.81.0':
+    resolution: {integrity: sha512-Ij3JwW37q+IikRoruUxQqCQU3B+InrddC+j/uhhlJ+MCL7GHxgZpl1dm1/4Jm+RdCH1Ux3U16xM9y2k+Cha8Jg==}
     cpu: [x64]
     os: [darwin]
 
-  '@effect/tsgo-linux-arm64@0.80.0':
-    resolution: {integrity: sha512-ii3pDdGxDJT9e06sD/VJ90Kzlr9yZD71LGX7x9AlxpUQSfrpfHNtKUw0TRqlx1wI7dwyUJH0MhqzeAbRF8jGRw==}
+  '@effect/tsgo-linux-arm64@0.81.0':
+    resolution: {integrity: sha512-8fvGC6cHjnVRc79F6i/qnn3VCL3KQAdQ3kGMKSuO6YeydlYuq0cQpEIk79+g06apgw7e8Y5+w5b1XpGqPDvXzQ==}
     cpu: [arm64]
     os: [linux]
 
-  '@effect/tsgo-linux-arm@0.80.0':
-    resolution: {integrity: sha512-zVjA+Vj5W9hmPlEXGYNpeAAdQFnVQWGAVRZvFmrtL26I9Dhht/KRBMGDWalw/fk+IjPVgDYr8JnSQu9jMezFsQ==}
+  '@effect/tsgo-linux-arm@0.81.0':
+    resolution: {integrity: sha512-YJqEEU1HP/niM1xyHYxcVf1GTwAiJn2CieHsYsY776eueNhkhuL75vTjWGcNuONNK59dkngt2z5SQx+IECN6Zw==}
     cpu: [arm]
     os: [linux]
 
-  '@effect/tsgo-linux-x64@0.80.0':
-    resolution: {integrity: sha512-lTh06tQHK9COeS8RmDa+Jn5aOdVJQqDDo/GrLkpfcFgcyU2U2D407vepJyLOGXtwFw70LDAK8mdJ36bLHLpKBg==}
+  '@effect/tsgo-linux-x64@0.81.0':
+    resolution: {integrity: sha512-SV/Fi79FjSfxRg4G9krcfNK7NNgriPQ0EdqLE2F8c0a9XBza64s1pD4zf9HcbUNY5ncL5Xw/weoirs8O+piljw==}
     cpu: [x64]
     os: [linux]
 
-  '@effect/tsgo-win32-arm64@0.80.0':
-    resolution: {integrity: sha512-0c1uqwx9vz8xzYF7y91Mi+i8vhooEYRMPKQZJU1Ho1jl2HJmZYfFglQgfssqPCAGjeYGwyDV+/0xX8bsAvPkGQ==}
+  '@effect/tsgo-win32-arm64@0.81.0':
+    resolution: {integrity: sha512-s9w0g5M9F1+BICAuBICKXkzTJO0hmI3ODo0Yd8ZlwNR1cKo0+ZUpHQ31Is+BW0q3uLCy0zQhZVVaXhQr9pd2Vw==}
     cpu: [arm64]
     os: [win32]
 
-  '@effect/tsgo-win32-x64@0.80.0':
-    resolution: {integrity: sha512-e6Q3Z9QMoSAUvmrElbyd8hDG234G8KflPZup+p/rm/aJt3PvLWCioWVEr1yTHfZRD1IDgF5JYWRtDB6exNlszw==}
+  '@effect/tsgo-win32-x64@0.81.0':
+    resolution: {integrity: sha512-vRa31Hdx9zQYx785LtaR2RVDekVKSZD9VgbQgfV5wQO3PrHPwfM1/khZ1LThSXpw+jWNJKo24qn11/AIVhe4xA==}
     cpu: [x64]
     os: [win32]
 
-  '@effect/tsgo@0.80.0':
-    resolution: {integrity: sha512-Daom5OUeRo1ShSkudDJF3kGiJnVqNcr1e13KpvIHkRcobXfLcSUVWpq/zdv/gUbXvG/U06H/Wk7fZaLUz8PtkQ==}
+  '@effect/tsgo@0.81.0':
+    resolution: {integrity: sha512-/nj3okUUb7Q62Rn0KIfDtfdfYWqzx32RggKPlBPwW4jHf+HmHhP9L4fVxxXMWXLHfvKlhQAwPo6dpTx4x74QDA==}
     hasBin: true
 
   '@effect/ui-devtools@4.2.2':
@@ -2609,13 +2612,13 @@ snapshots:
       - proxy-agent
       - typescript
 
-  ? '@alchemy.run/cloudflare@2.0.0-beta.88(@alchemy.run/frontend-frameworks@2.0.0-beta.88(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(typescript@7.1.2)(yaml@2.9.1))(effect@4.2.2)(typescript@7.1.2))(@cloudflare/workers-types@5.20261223.1)(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(typescript@7.1.2)(yaml@2.9.1))(alchemy@2.0.0-beta.88(@alchemy.run/frontend-frameworks@2.0.0-beta.88(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(typescript@7.1.2)(yaml@2.9.1))(effect@4.2.2)(typescript@7.1.2))(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(typescript@7.1.2)(yaml@2.9.1))(effect@4.2.2)(ws@8.23.4))(effect@4.2.2)(typescript@7.1.2)'
+  ? '@alchemy.run/cloudflare@2.0.0-beta.88(@alchemy.run/frontend-frameworks@2.0.0-beta.88(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(typescript@7.1.2)(yaml@2.9.1))(effect@4.2.2)(typescript@7.1.2))(@cloudflare/workers-types@5.20261225.1)(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(typescript@7.1.2)(yaml@2.9.1))(alchemy@2.0.0-beta.88(@alchemy.run/frontend-frameworks@2.0.0-beta.88(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(typescript@7.1.2)(yaml@2.9.1))(effect@4.2.2)(typescript@7.1.2))(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(typescript@7.1.2)(yaml@2.9.1))(effect@4.2.2)(ws@8.23.4))(effect@4.2.2)(typescript@7.1.2)'
   : dependencies:
       '@alchemy.run/acme': 2.0.0-beta.88(alchemy@2.0.0-beta.88(@alchemy.run/frontend-frameworks@2.0.0-beta.88(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(typescript@7.1.2)(yaml@2.9.1))(effect@4.2.2)(typescript@7.1.2))(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(typescript@7.1.2)(yaml@2.9.1))(effect@4.2.2)(ws@8.23.4))(effect@4.2.2)
       '@alchemy.run/cloudflare-runtime': 2.0.0-beta.88(patch_hash=1c7e39c73299f32fc3e86dde145d28773a0ad0f774b9ffe97f9f17bf6c85e9b6)(@distilled.cloud/cloudflare@1.0.0-rc.23(effect@4.2.2))(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(typescript@7.1.2)(yaml@2.9.1))(effect@4.2.2)(rolldown@1.5.1)(typescript@7.1.2)
       '@alchemy.run/docker': 2.0.0-beta.88(alchemy@2.0.0-beta.88(@alchemy.run/frontend-frameworks@2.0.0-beta.88(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(typescript@7.1.2)(yaml@2.9.1))(effect@4.2.2)(typescript@7.1.2))(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(typescript@7.1.2)(yaml@2.9.1))(effect@4.2.2)(ws@8.23.4))(effect@4.2.2)
       '@alchemy.run/sql': 2.0.0-beta.88(alchemy@2.0.0-beta.88(@alchemy.run/frontend-frameworks@2.0.0-beta.88(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(typescript@7.1.2)(yaml@2.9.1))(effect@4.2.2)(typescript@7.1.2))(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(typescript@7.1.2)(yaml@2.9.1))(effect@4.2.2)(ws@8.23.4))(effect@4.2.2)
-      '@cloudflare/workers-types': 5.20261223.1
+      '@cloudflare/workers-types': 5.20261225.1
       '@distilled.cloud/aws': 1.0.0-rc.23(effect@4.2.2)
       '@distilled.cloud/aws4signer': 1.0.0-rc.23(effect@4.2.2)
       '@distilled.cloud/cloudflare': 1.0.0-rc.23(effect@4.2.2)
@@ -2830,6 +2833,8 @@ snapshots:
 
   '@cloudflare/workers-types@5.20261223.1': {}
 
+  '@cloudflare/workers-types@5.20261225.1': {}
+
   '@distilled.cloud/acme@1.0.0-rc.23(effect@4.2.2)':
     dependencies:
       '@distilled.cloud/core': 1.0.0-rc.23(effect@4.2.2)
@@ -2893,36 +2898,36 @@ snapshots:
       '@cloudflare/workers-types': 5.20261223.1
       effect: 4.2.2
 
-  '@effect/tsgo-darwin-arm64@0.80.0':
+  '@effect/tsgo-darwin-arm64@0.81.0':
     optional: true
 
-  '@effect/tsgo-darwin-x64@0.80.0':
+  '@effect/tsgo-darwin-x64@0.81.0':
     optional: true
 
-  '@effect/tsgo-linux-arm64@0.80.0':
+  '@effect/tsgo-linux-arm64@0.81.0':
     optional: true
 
-  '@effect/tsgo-linux-arm@0.80.0':
+  '@effect/tsgo-linux-arm@0.81.0':
     optional: true
 
-  '@effect/tsgo-linux-x64@0.80.0':
+  '@effect/tsgo-linux-x64@0.81.0':
     optional: true
 
-  '@effect/tsgo-win32-arm64@0.80.0':
+  '@effect/tsgo-win32-arm64@0.81.0':
     optional: true
 
-  '@effect/tsgo-win32-x64@0.80.0':
+  '@effect/tsgo-win32-x64@0.81.0':
     optional: true
 
-  '@effect/tsgo@0.80.0':
+  '@effect/tsgo@0.81.0':
     optionalDependencies:
-      '@effect/tsgo-darwin-arm64': 0.80.0
-      '@effect/tsgo-darwin-x64': 0.80.0
-      '@effect/tsgo-linux-arm': 0.80.0
-      '@effect/tsgo-linux-arm64': 0.80.0
-      '@effect/tsgo-linux-x64': 0.80.0
-      '@effect/tsgo-win32-arm64': 0.80.0
-      '@effect/tsgo-win32-x64': 0.80.0
+      '@effect/tsgo-darwin-arm64': 0.81.0
+      '@effect/tsgo-darwin-x64': 0.81.0
+      '@effect/tsgo-linux-arm': 0.81.0
+      '@effect/tsgo-linux-arm64': 0.81.0
+      '@effect/tsgo-linux-x64': 0.81.0
+      '@effect/tsgo-win32-arm64': 0.81.0
+      '@effect/tsgo-win32-x64': 0.81.0
 
   '@effect/ui-devtools@4.2.2(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(effect@4.2.2)':
     dependencies:

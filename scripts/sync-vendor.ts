@@ -52,11 +52,15 @@ function commandFailed(command: string, args: ReadonlyArray<string>) {
 
 const succeeded = ChildProcessSpawner.ExitCode(0);
 
-const capture = Effect.fn('capture')(function* (
-  command: string,
-  args: ReadonlyArray<string>,
-  cwd: string | undefined,
-) {
+const capture = Effect.fn('capture')(function* ({
+  command,
+  args,
+  cwd,
+}: {
+  readonly command: string;
+  readonly args: ReadonlyArray<string>;
+  readonly cwd: string | undefined;
+}) {
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
   const handle = yield* spawner.spawn(ChildProcess.make(command, args, { cwd, stderr: 'inherit' }));
   const [output, exitCode] = yield* Effect.all(
@@ -75,21 +79,25 @@ class RepoRoot extends Context.Service<RepoRoot, string>()(
 ) {
   static readonly layer = Layer.effect(
     this,
-    capture('git', ['rev-parse', '--show-toplevel'], undefined),
+    capture({ command: 'git', args: ['rev-parse', '--show-toplevel'], cwd: undefined }),
   );
 }
 
 const output = Effect.fn('output')(function* (command: string, args: ReadonlyArray<string>) {
   const cwd = yield* RepoRoot;
 
-  return yield* capture(command, args, cwd);
+  return yield* capture({ command, args, cwd });
 });
 
-const exitCodeOf = Effect.fn('exitCodeOf')(function* (
-  command: string,
-  args: ReadonlyArray<string>,
-  stdio: 'inherit' | 'pipe',
-) {
+const exitCodeOf = Effect.fn('exitCodeOf')(function* ({
+  command,
+  args,
+  stdio,
+}: {
+  readonly command: string;
+  readonly args: ReadonlyArray<string>;
+  readonly stdio: 'inherit' | 'pipe';
+}) {
   const cwd = yield* RepoRoot;
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
 
@@ -99,13 +107,13 @@ const exitCodeOf = Effect.fn('exitCodeOf')(function* (
 });
 
 const succeeds = Effect.fn('succeeds')(function* (command: string, args: ReadonlyArray<string>) {
-  const exitCode = yield* exitCodeOf(command, args, 'pipe');
+  const exitCode = yield* exitCodeOf({ command, args, stdio: 'pipe' });
 
   return exitCode === succeeded;
 });
 
 function runShown(command: string, args: ReadonlyArray<string>) {
-  return exitCodeOf(command, args, 'inherit').pipe(
+  return exitCodeOf({ command, args, stdio: 'inherit' }).pipe(
     Effect.filterOrFail(
       (exitCode) => exitCode === succeeded,
       () => commandFailed(command, args),

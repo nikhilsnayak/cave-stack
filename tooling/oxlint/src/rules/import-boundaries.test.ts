@@ -13,7 +13,15 @@ function allowed(file: string, specifier: string) {
   };
 }
 
-function forbidden(file: string, specifier: string, message: string) {
+function forbidden({
+  file,
+  specifier,
+  message,
+}: {
+  readonly file: string;
+  readonly specifier: string;
+  readonly message: string;
+}) {
   return {
     ...allowed(file, specifier),
     errors: [{ message }],
@@ -63,27 +71,55 @@ tester.run('import-boundaries', importBoundaries, {
     allowed('apps/web/src/app.ts', '#modules/todo/todo-page.ts'),
   ],
   invalid: [
-    forbidden(todoService, '@alchemy.run/cloudflare', platformMessage),
-    forbidden(todoService, 'alchemy', platformMessage),
-    forbidden(todoPage, 'cloudflare:workers', platformMessage),
-    forbidden(
-      'packages/client-runtime/src/app-rpc-client.ts',
-      '@cave-stack/backend/backend',
-      backendMessage,
-    ),
-    forbidden(todoPageLogic, '@cave-stack/web/routes', webMessage),
-    forbidden(todoService, '#lib/db/cloudflare-d1.ts', adapterMessage),
-    forbidden('apps/backend/src/lib/db/backup.ts', './cloudflare-d1.ts', adapterMessage),
-    forbidden(todoService, '#lib/db/local-d1.ts', localD1Message),
-    forbidden(
-      'packages/contracts/src/app-rpcs.ts',
-      '@cave-stack/client-runtime/lib/rpc/request-error',
-      contractsMessage,
-    ),
-    forbidden(requestPolicy, '@cave-stack/contracts/modules/todo/schemas', libModuleMessage),
-    forbidden(requestPolicy, '@cave-stack/contracts/app-rpcs', libWiringMessage),
-    forbidden(todoPageLogic, '@cave-stack/contracts/app-rpcs', moduleWiringMessage),
-    forbidden('scripts/sync-vendor.ts', '../vendor/effect/index.ts', vendorMessage),
+    forbidden({
+      file: todoService,
+      specifier: '@alchemy.run/cloudflare',
+      message: platformMessage,
+    }),
+    forbidden({ file: todoService, specifier: 'alchemy', message: platformMessage }),
+    forbidden({ file: todoPage, specifier: 'cloudflare:workers', message: platformMessage }),
+    forbidden({
+      file: 'packages/client-runtime/src/app-rpc-client.ts',
+      specifier: '@cave-stack/backend/backend',
+      message: backendMessage,
+    }),
+    forbidden({ file: todoPageLogic, specifier: '@cave-stack/web/routes', message: webMessage }),
+    forbidden({
+      file: todoService,
+      specifier: '#lib/db/cloudflare-d1.ts',
+      message: adapterMessage,
+    }),
+    forbidden({
+      file: 'apps/backend/src/lib/db/backup.ts',
+      specifier: './cloudflare-d1.ts',
+      message: adapterMessage,
+    }),
+    forbidden({ file: todoService, specifier: '#lib/db/local-d1.ts', message: localD1Message }),
+    forbidden({
+      file: 'packages/contracts/src/app-rpcs.ts',
+      specifier: '@cave-stack/client-runtime/lib/rpc/request-error',
+      message: contractsMessage,
+    }),
+    forbidden({
+      file: requestPolicy,
+      specifier: '@cave-stack/contracts/modules/todo/schemas',
+      message: libModuleMessage,
+    }),
+    forbidden({
+      file: requestPolicy,
+      specifier: '@cave-stack/contracts/app-rpcs',
+      message: libWiringMessage,
+    }),
+    forbidden({
+      file: todoPageLogic,
+      specifier: '@cave-stack/contracts/app-rpcs',
+      message: moduleWiringMessage,
+    }),
+    forbidden({
+      file: 'scripts/sync-vendor.ts',
+      specifier: '../vendor/effect/index.ts',
+      message: vendorMessage,
+    }),
     {
       filename: join(workspaceRoot, todoPageLogic),
       code: "import('@cave-stack/web/routes');",

@@ -35,7 +35,7 @@ export const separateYieldsFromTheReturn = defineRule({
         return;
       }
       const { text } = context.sourceCode;
-      if (hasBlankLineBetween(text, previous.range[1], node.range[0])) {
+      if (hasBlankLineBetween({ text, from: previous.range[1], to: node.range[0] })) {
         return;
       }
       const newline = text.indexOf('\n', previous.range[1]);

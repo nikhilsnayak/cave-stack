@@ -28,7 +28,7 @@ export const separateUpdateHandlers = defineRule({
         const previous = node.properties[index - 1];
         if (
           previous === undefined ||
-          hasBlankLineBetween(text, previous.range[1], property.range[0])
+          hasBlankLineBetween({ text, from: previous.range[1], to: property.range[0] })
         ) {
           continue;
         }

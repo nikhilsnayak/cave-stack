@@ -64,6 +64,14 @@ export function enclosingFunction(node: Node): Node | undefined {
   return undefined;
 }
 
-export function hasBlankLineBetween(text: string, from: number, to: number): boolean {
+export function hasBlankLineBetween({
+  text,
+  from,
+  to,
+}: {
+  readonly text: string;
+  readonly from: number;
+  readonly to: number;
+}): boolean {
   return /\n[ \t]*\r?\n/u.test(text.slice(from, to));
 }

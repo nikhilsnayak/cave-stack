@@ -4,14 +4,14 @@ import {
   matchesFilter,
   remainingTodos,
   TodoFilter,
-  type TodoPageFailure,
+  TodoPageFailure,
   TodoPageLayer,
   TodoPageLogic,
   TodoPageMessage,
   TodoPageModel,
 } from '@cave-stack/client-runtime/modules/todo/todo-page-logic';
 import * as stylex from '@stylexjs/stylex';
-import { Array, Option } from 'effect';
+import { Array, Option, Predicate } from 'effect';
 import { AsyncResult } from 'effect/reactivity';
 import { Component } from 'effect/ui';
 import { Html } from 'effect/ui/html';
@@ -68,10 +68,15 @@ const styles = stylex.create({
   },
 });
 
-const failureLabels: Record<TodoPageFailure['_tag'], string> = {
-  StatusChange: "Couldn't update",
-  Delete: "Couldn't delete",
-};
+function failureMessage(failure: TodoPageFailure) {
+  return TodoPageFailure.match(failure, {
+    StatusChange: ({ title, error }) =>
+      Predicate.isTagged(error, 'TodoNotFound')
+        ? `"${title}" was already deleted.`
+        : `Couldn't update "${title}". ${requestErrorMessage(error)}`,
+    Delete: ({ title, error }) => `Couldn't delete "${title}". ${requestErrorMessage(error)}`,
+  });
+}
 
 export const TodoPage = Html.component(TodoPageLogic)
   .make({
@@ -87,11 +92,11 @@ export const TodoPage = Html.component(TodoPageLogic)
           fallback: () => h.p.attr('role', 'alert').children("The form couldn't load."),
         }),
         model.maybeFailure.pipe(
-          Option.map(({ _tag, title, error }) =>
+          Option.map((failure) =>
             h.p
               .attr('role', 'alert')
               .attrs(stylex.attrs(styles.failure))
-              .children(`${failureLabels[_tag]} "${title}". ${requestErrorMessage(error)}`),
+              .children(failureMessage(failure)),
           ),
           Option.getOrNull,
         ),

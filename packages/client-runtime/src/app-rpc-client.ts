@@ -35,3 +35,5 @@ export class AppRpcClient extends Context.Service<AppRpcClient>()(
     Layer.provide(AppRpcSerializationLayer),
   );
 }
+
+export const appRpcTarget = { group: AppRpcs, client: AppRpcClient } as const;

@@ -1,9 +1,5 @@
-import { AppRpcClient } from '@cave-stack/client-runtime/app-rpc-client';
-import { appRpcTestClient } from '@cave-stack/client-runtime/app-rpc-test-client';
-import { TodoNotFound } from '@cave-stack/contracts/modules/todo/errors';
-import { TodoId } from '@cave-stack/contracts/modules/todo/schemas';
-import { assert, layer } from '@effect/vitest';
-import { Array, Effect, Layer, Option } from 'effect';
+import { assert, describe, it } from '@effect/vitest';
+import { Array, Effect, Option } from 'effect';
 import { Query, Router } from 'effect/ui';
 import { Story } from 'effect/ui/testing';
 
@@ -20,22 +16,7 @@ import {
   TodoPageModel,
 } from './todo-page-logic.ts';
 
-const missing = TodoId.make('00000000-0000-4000-8000-000000000000');
-
-const MissingTodoBackendLayer = Layer.effect(
-  AppRpcClient,
-  appRpcTestClient({
-    'Todo.SetStatus': ({ todoId }) => Effect.fail(TodoNotFound.make({ todoId })),
-    'Todo.Delete': ({ todoId }) => Effect.fail(TodoNotFound.make({ todoId })),
-  }),
-);
-
-layer(
-  Layer.mergeAll(SetTodoStatus.layer, DeleteTodo.layer).pipe(
-    Layer.provide(MissingTodoBackendLayer),
-    Layer.provideMerge(Query.layer()),
-  ),
-)('TodoPageLogic', (it) => {
+describe('TodoPageLogic', () => {
   it.effect('changes a status and remembers which todo failed until the next try', () =>
     Effect.gen(function* () {
       const story = yield* Story.make(TodoPageLogic, { filter: 'All' });
@@ -57,7 +38,7 @@ layer(
           ),
         }),
       );
-      story.send(markDone).expectExact(SetTodoStatus).resolve(SetTodoStatus, undefined);
+      story.send(markDone).expectExact(SetTodoStatus).resolve(SetTodoStatus, doneTodo);
       assert.deepStrictEqual(story.model, TodoPageModel.Idle({ maybeFailure: Option.none() }));
     }),
   );
@@ -100,7 +81,7 @@ layer(
         .keepPending(SetTodoStatus)
         .keepPending(DeleteTodo)
         .send(TodoPageMessage.BlockedNavigation({ attempt }))
-        .resolve(SetTodoStatus, undefined)
+        .resolve(SetTodoStatus, doneTodo)
         .expectExact(DeleteTodo)
         .resolve(DeleteTodo, undefined)
         .expectExact(Router.Retry);
@@ -151,18 +132,4 @@ layer(
     assert.deepStrictEqual(Array.filter(todos, matchesFilter('Open')), [openTodo]);
     assert.deepStrictEqual(Array.filter(todos, matchesFilter('Done')), [doneTodo]);
   });
-
-  it.effect('treats a status change on a deleted todo as done', () =>
-    Effect.gen(function* () {
-      const result = yield* SetTodoStatus.make({ todoId: missing, status: 'Done' }).effect;
-      assert.isUndefined(result);
-    }),
-  );
-
-  it.effect('treats deleting a deleted todo as done', () =>
-    Effect.gen(function* () {
-      const result = yield* DeleteTodo.make({ todoId: missing }).effect;
-      assert.isUndefined(result);
-    }),
-  );
 });

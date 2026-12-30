@@ -1,6 +1,7 @@
 import { doneTodo, openTodo, serverError } from '@cave-stack/client-runtime/modules/todo/fixtures';
 import { TodoItemEvents } from '@cave-stack/client-runtime/modules/todo/todo-item-logic';
 import { DeleteTodo, SetTodoStatus } from '@cave-stack/client-runtime/modules/todo/todo-page-logic';
+import { TodoNotFound } from '@cave-stack/contracts/modules/todo/errors';
 import { assert, describe, it } from '@effect/vitest';
 import { Effect } from 'effect';
 import { HtmlLocator, HtmlScene } from 'effect/ui/html/testing';
@@ -69,6 +70,18 @@ describe('TodoPage', () => {
         .toHaveText(
           `Couldn't update "${openTodo.title}". Something went wrong on our side. Reference ${serverError.errorId}.`,
         );
+    }),
+  );
+
+  it.effect('says when the todo to change was already deleted', () =>
+    Effect.gen(function* () {
+      const scene = yield* HtmlScene.make(TodoPage, { filter: 'All' });
+      scene
+        .loaded('todos', [openTodo, doneTodo])
+        .childEmit(TodoItem, openTodo.id, TodoItemEvents.RequestedStatusChange({ status: 'Done' }))
+        .fail(SetTodoStatus, TodoNotFound.make({ todoId: openTodo.id }))
+        .expect(HtmlLocator.role('alert'))
+        .toHaveText(`"${openTodo.title}" was already deleted.`);
     }),
   );
 

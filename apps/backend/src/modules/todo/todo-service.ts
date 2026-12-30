@@ -30,10 +30,9 @@ export class TodoService extends Context.Service<TodoService>()(
         `,
       });
 
-      const deleteTodo = SqlSchema.findOne({
+      const deleteTodo = SqlSchema.void({
         Request: TodoId,
-        Result: Schema.Struct({ id: TodoId }),
-        execute: (todoId) => sql`DELETE FROM todos WHERE id = ${todoId} RETURNING id`,
+        execute: (todoId) => sql`DELETE FROM todos WHERE id = ${todoId}`,
       });
 
       const insertTodo = SqlSchema.void({
@@ -63,15 +62,7 @@ export class TodoService extends Context.Service<TodoService>()(
         );
 
       const remove = (todoId: TodoId) =>
-        deleteTodo(todoId).pipe(
-          Effect.asVoid,
-          Effect.catchTags({
-            NoSuchElementError: () => TodoNotFound.make({ todoId }),
-            SchemaError: Effect.die,
-            SqlError: Effect.die,
-          }),
-          Effect.withSpan('TodoService.remove'),
-        );
+        deleteTodo(todoId).pipe(Effect.orDie, Effect.withSpan('TodoService.remove'));
 
       return { list, create, setStatus, remove };
     }),

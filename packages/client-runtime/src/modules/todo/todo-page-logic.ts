@@ -1,13 +1,8 @@
-import { AppRpcClient } from '@cave-stack/client-runtime/app-rpc-client';
-import {
-  Todo,
-  TodoKey,
-  TodoStatus,
-  TodoStatusInput,
-  TodoTitle,
-} from '@cave-stack/contracts/modules/todo/schemas';
-import { Array, Effect, Layer, Option, Schema } from 'effect';
-import { Command, Component, Head, Router, UiSchema, UiStruct } from 'effect/ui';
+import { appRpcTarget } from '@cave-stack/client-runtime/app-rpc-client';
+import { TodoNotFound } from '@cave-stack/contracts/modules/todo/errors';
+import { Todo, TodoStatus, TodoTitle } from '@cave-stack/contracts/modules/todo/schemas';
+import { Array, Layer, Option, Schema } from 'effect';
+import { Command, Component, Head, Router, UiRpc, UiSchema, UiStruct } from 'effect/ui';
 
 import { RequestError } from '#lib/rpc/request-error.ts';
 
@@ -16,12 +11,11 @@ import { Todos } from './queries.ts';
 export const TodoFilter = Schema.Literals(['All', ...TodoStatus.literals]);
 export type TodoFilter = typeof TodoFilter.Type;
 
-export class SetTodoStatus extends Command.Service<SetTodoStatus>()('Todo/SetTodoStatus', {
-  args: TodoStatusInput.fields,
-  success: Schema.Void,
-  error: RequestError,
+export class SetTodoStatus extends UiRpc.CommandService<SetTodoStatus>()('Todo/SetTodoStatus', {
+  ...appRpcTarget,
+  tag: 'Todo.SetStatus',
   mode: 'queue',
-  group: ['todoId'],
+  runGroup: ['todoId'],
   optimistic: ({ todoId, status }) => [
     Todos.patch(
       {},
@@ -29,24 +23,11 @@ export class SetTodoStatus extends Command.Service<SetTodoStatus>()('Todo/SetTod
     ),
   ],
   invalidates: () => [Todos],
-}) {
-  static readonly layer = this.toLayer(
-    Effect.gen(function* () {
-      const client = yield* AppRpcClient;
+}) {}
 
-      return (input) =>
-        client['Todo.SetStatus'](input).pipe(
-          Effect.asVoid,
-          Effect.catchTag('TodoNotFound', () => Effect.void),
-        );
-    }),
-  );
-}
-
-export class DeleteTodo extends Command.Service<DeleteTodo>()('Todo/DeleteTodo', {
-  args: TodoKey.fields,
-  success: Schema.Void,
-  error: RequestError,
+export class DeleteTodo extends UiRpc.CommandService<DeleteTodo>()('Todo/DeleteTodo', {
+  ...appRpcTarget,
+  tag: 'Todo.Delete',
   optimistic: ({ todoId }) => [
     Todos.patch(
       {},
@@ -54,24 +35,17 @@ export class DeleteTodo extends Command.Service<DeleteTodo>()('Todo/DeleteTodo',
     ),
   ],
   invalidates: () => [Todos],
-}) {
-  static readonly layer = this.toLayer(
-    Effect.gen(function* () {
-      const client = yield* AppRpcClient;
-
-      return (input) =>
-        client['Todo.Delete'](input).pipe(Effect.catchTag('TodoNotFound', () => Effect.void));
-    }),
-  );
-}
+}) {}
 
 export const TodoPageLayer = Layer.mergeAll(Todos.layer, SetTodoStatus.layer, DeleteTodo.layer);
+
+const SetTodoStatusError = Schema.Union([RequestError, TodoNotFound]);
 
 export const TodoPageMessage = UiSchema.TaggedEnum({
   ClickedFilter: { filter: TodoFilter },
   RequestedStatusChangeTodoItem: { todo: Todo, status: TodoStatus },
   SucceededSetTodoStatus: {},
-  FailedSetTodoStatus: { title: TodoTitle, error: RequestError },
+  FailedSetTodoStatus: { title: TodoTitle, error: SetTodoStatusError },
   RequestedDeleteTodoItem: { todo: Todo },
   SucceededDeleteTodo: {},
   FailedDeleteTodo: { title: TodoTitle, error: RequestError },
@@ -88,7 +62,7 @@ export const TodoPageEvents = UiSchema.TaggedEnum({
 export type TodoPageEvents = typeof TodoPageEvents.Type;
 
 export const TodoPageFailure = UiSchema.TaggedEnum({
-  StatusChange: { title: TodoTitle, error: RequestError },
+  StatusChange: { title: TodoTitle, error: SetTodoStatusError },
   Delete: { title: TodoTitle, error: RequestError },
 });
 export type TodoPageFailure = typeof TodoPageFailure.Type;

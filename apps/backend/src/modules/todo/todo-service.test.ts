@@ -41,15 +41,14 @@ layer(TestLayer)('TodoService', (it) => {
     }),
   );
 
-  it.effect('deletes a todo, and reports one that is already gone', () =>
+  it.effect('deletes a todo, however often it is sent', () =>
     Effect.gen(function* () {
       const todos = yield* TodoService;
       const todo = yield* todos.create('Delete me');
       yield* todos.remove(todo.id);
+      yield* todos.remove(todo.id);
       const listed = yield* todos.list;
       assert.isFalse(Array.some(listed, ({ id }) => id === todo.id));
-      const again = yield* todos.remove(todo.id).pipe(Effect.flip);
-      assert.strictEqual(again._tag, 'TodoNotFound');
     }),
   );
 

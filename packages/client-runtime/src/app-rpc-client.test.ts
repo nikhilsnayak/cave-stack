@@ -28,7 +28,7 @@ layer(RequestsLayer.pipe(Layer.provide(SilentServerLayer)), { buildPerTest: true
         const request = yield* todos({}).pipe(Effect.flip, Effect.forkChild);
         yield* TestClock.adjust('10 seconds');
         const error = yield* Fiber.join(request);
-        assert.strictEqual(error._tag, 'RpcClientError');
+        assert.strictEqual(error._tag, 'UiRpcError');
       }),
     );
 
@@ -38,7 +38,7 @@ layer(RequestsLayer.pipe(Layer.provide(SilentServerLayer)), { buildPerTest: true
         const request = yield* create.pipe(Effect.flip, Effect.forkChild);
         yield* TestClock.adjust('10 seconds');
         const error = yield* Fiber.join(request);
-        assert.strictEqual(error._tag, 'RpcClientError');
+        assert.strictEqual(error._tag, 'UiRpcError');
       }),
     );
   },

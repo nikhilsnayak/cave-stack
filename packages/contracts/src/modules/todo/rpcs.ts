@@ -17,5 +17,5 @@ export const TodoRpcs = RpcGroup.make(
     success: Todo,
     error: TodoNotFound,
   }).annotate(Idempotent, true),
-  Rpc.make('Delete', { payload: TodoKey, error: TodoNotFound }).annotate(Idempotent, true),
+  Rpc.make('Delete', { payload: TodoKey }).annotate(Idempotent, true),
 ).prefix('Todo.');

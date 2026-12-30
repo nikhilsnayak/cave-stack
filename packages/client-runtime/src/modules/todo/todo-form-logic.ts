@@ -1,31 +1,17 @@
-import { AppRpcClient } from '@cave-stack/client-runtime/app-rpc-client';
-import {
-  Todo,
-  TodoCreateInput,
-  TodoTitle,
-  todoTitleMaxLength,
-} from '@cave-stack/contracts/modules/todo/schemas';
-import { Effect, Option, Schema, String } from 'effect';
-import { Command, Component, UiSchema, Validation } from 'effect/ui';
+import { appRpcTarget } from '@cave-stack/client-runtime/app-rpc-client';
+import { TodoTitle, todoTitleMaxLength } from '@cave-stack/contracts/modules/todo/schemas';
+import { Option, Schema, String } from 'effect';
+import { Command, Component, UiRpc, UiSchema, Validation } from 'effect/ui';
 
 import { RequestError } from '#lib/rpc/request-error.ts';
 
 import { Todos } from './queries.ts';
 
-export class CreateTodo extends Command.Service<CreateTodo>()('Todo/CreateTodo', {
-  args: TodoCreateInput.fields,
-  success: Todo,
-  error: RequestError,
+export class CreateTodo extends UiRpc.CommandService<CreateTodo>()('Todo/CreateTodo', {
+  ...appRpcTarget,
+  tag: 'Todo.Create',
   invalidates: () => [Todos],
-}) {
-  static readonly layer = this.toLayer(
-    Effect.gen(function* () {
-      const client = yield* AppRpcClient;
-
-      return (input) => client['Todo.Create'](input);
-    }),
-  );
-}
+}) {}
 
 export const TodoFormLayer = CreateTodo.layer;
 

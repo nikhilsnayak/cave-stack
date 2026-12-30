@@ -1,21 +1,17 @@
 import { InternalServerError } from '@cave-stack/contracts/lib/errors';
-import { Predicate, Schema } from 'effect';
-import { RpcClientError } from 'effect/rpc';
+import { Schema } from 'effect';
+import { UiRpc } from 'effect/ui';
 
-export const RequestError = Schema.Union([InternalServerError, RpcClientError.RpcClientError]).pipe(
+export const RequestError = Schema.Union([InternalServerError, UiRpc.UiRpcError]).pipe(
   Schema.toTaggedUnion('_tag'),
 );
 export type RequestError = typeof RequestError.Type;
 
-export function isUnreachable(error: RpcClientError.RpcClientError) {
-  return Predicate.isTagged(error.reason, 'HttpError') && error.reason.kind === 'TransportError';
-}
-
 export function requestErrorMessage(error: RequestError) {
   return RequestError.match(error, {
     InternalServerError: ({ errorId }) => `Something went wrong on our side. Reference ${errorId}.`,
-    RpcClientError: (clientError) =>
-      isUnreachable(clientError)
+    UiRpcError: ({ kind }) =>
+      kind === 'TransportError'
         ? "Couldn't reach the server. Check your connection and try again."
         : 'Something went wrong. Try again.',
   });

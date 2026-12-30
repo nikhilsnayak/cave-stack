@@ -67,12 +67,14 @@ Web, backend, client-runtime and contracts share this layout. Infra keeps a flat
   `pnpm dev` shows each case at `/__workbench/<Component>/<key>`.
 - `app.ts` loads every page except the landing and not-found pages with `Component.lazy`. Only a lazy
   page's tests and cases import it as well, or it moves back into the first download.
-- A Command is defined in the logic file of the component that runs it. Two components that need
-  the same RPC each define their own Command.
+- A Command is defined in the logic file of the component that runs it, or in `<subject>-commands.ts`
+  when several components run it.
+- A Query lives in the domain's `queries.ts`, because several components read it.
+- A Query or Command that calls an RPC is a `UiRpc` service.
 - `app-rpc-client.ts` times out every request. An RPC that needs longer than the default is annotated
   `RequestTimeout` in its contract, with a limit longer than the server's own limits behind it.
 - An RPC that is safe to repeat (not a create) is annotated `Idempotent` in its contract, and
-  `app-rpc-client.ts` retries it.
+  `app-rpc-client.ts` retries it. A repeated delete succeeds.
 - A page holds `Router.blocked` while it or a child saves, because leaving would cancel the save. It
   follows the blocked navigation when the last save succeeds, and stays when one fails. Only the page
   blocks: the Router reports a navigation to the newest block alone.

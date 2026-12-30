@@ -1,8 +1,6 @@
 import { Idempotent, RequestTimeout } from '@cave-stack/contracts/lib/request-policy';
-import { Context, Effect, Schedule, Schema } from 'effect';
+import { Context, Effect, Predicate, Schedule, Schema } from 'effect';
 import { RpcClientError } from 'effect/rpc';
-
-import { isUnreachable } from './request-error.ts';
 
 function clientFailure(message: string, cause: unknown) {
   return RpcClientError.RpcClientError.make({
@@ -23,7 +21,11 @@ function catchResponseDefects<A, E, R>(effect: Effect.Effect<A, E, R>) {
 const isRpcClientError = Schema.is(RpcClientError.RpcClientError);
 
 function isRetryable(error: unknown) {
-  return isRpcClientError(error) && isUnreachable(error);
+  return (
+    isRpcClientError(error) &&
+    Predicate.isTagged(error.reason, 'HttpError') &&
+    error.reason.kind === 'TransportError'
+  );
 }
 
 const retrySchedule = Schedule.exponential('200 millis').pipe(Schedule.jittered);

@@ -8,12 +8,16 @@ import { nameSchemaLiteralsInPascalCase } from './rules/name-schema-literals-in-
 import { nameTestHarnessesByKind } from './rules/name-test-harnesses-by-kind.ts';
 import { noDataFirstCalls } from './rules/no-data-first-calls.ts';
 import { noEffectWrapper } from './rules/no-effect-wrapper.ts';
+import { noFunctionsInsideComponents } from './rules/no-functions-inside-components.ts';
 import { noInlineYield } from './rules/no-inline-yield.ts';
 import { noInstanceof } from './rules/no-instanceof.ts';
 import { noLiteralTagObjects } from './rules/no-literal-tag-objects.ts';
+import { noModelSpread } from './rules/no-model-spread.ts';
 import { noNamesInSql } from './rules/no-names-in-sql.ts';
 import { noNestedFunctionDeclaration } from './rules/no-nested-function-declaration.ts';
 import { noPipeImport } from './rules/no-pipe-import.ts';
+import { noRawColor } from './rules/no-raw-color.ts';
+import { noRawSpacing } from './rules/no-raw-spacing.ts';
 import { noReExports } from './rules/no-re-exports.ts';
 import { noRenamedEffectImports } from './rules/no-renamed-effect-imports.ts';
 import { noSelectStar } from './rules/no-select-star.ts';
@@ -21,6 +25,7 @@ import { noServiceParameters } from './rules/no-service-parameters.ts';
 import { noSkippedBatchResults } from './rules/no-skipped-batch-results.ts';
 import { noSwitch } from './rules/no-switch.ts';
 import { noTopLevelArrowFunction } from './rules/no-top-level-arrow-function.ts';
+import { noTypedPath } from './rules/no-typed-path.ts';
 import { noUnexplainedDisables } from './rules/no-unexplained-disables.ts';
 import { preferAndForOptionalChildren } from './rules/prefer-and-for-optional-children.ts';
 import { preferEmptinessGuards } from './rules/prefer-emptiness-guards.ts';
@@ -41,12 +46,16 @@ export default definePlugin({
     'name-test-harnesses-by-kind': nameTestHarnessesByKind,
     'no-data-first-calls': noDataFirstCalls,
     'no-effect-wrapper': noEffectWrapper,
+    'no-functions-inside-components': noFunctionsInsideComponents,
     'no-inline-yield': noInlineYield,
     'no-instanceof': noInstanceof,
     'no-literal-tag-objects': noLiteralTagObjects,
+    'no-model-spread': noModelSpread,
     'no-names-in-sql': noNamesInSql,
     'no-nested-function-declaration': noNestedFunctionDeclaration,
     'no-pipe-import': noPipeImport,
+    'no-raw-color': noRawColor,
+    'no-raw-spacing': noRawSpacing,
     'no-re-exports': noReExports,
     'no-renamed-effect-imports': noRenamedEffectImports,
     'no-select-star': noSelectStar,
@@ -54,6 +63,7 @@ export default definePlugin({
     'no-skipped-batch-results': noSkippedBatchResults,
     'no-switch': noSwitch,
     'no-top-level-arrow-function': noTopLevelArrowFunction,
+    'no-typed-path': noTypedPath,
     'no-unexplained-disables': noUnexplainedDisables,
     'prefer-and-for-optional-children': preferAndForOptionalChildren,
     'prefer-emptiness-guards': preferEmptinessGuards,

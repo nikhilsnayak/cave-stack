@@ -28,7 +28,7 @@ const styles = stylex.create({
     gap: space.xxs,
   },
   submit: {
-    marginTop: '1.4rem',
+    marginTop: space.lg,
   },
   failure: {
     gridColumn: '1 / -1',

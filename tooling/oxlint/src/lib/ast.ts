@@ -55,6 +55,30 @@ export function propertyKey(node: Node): string | undefined {
     : undefined;
 }
 
+export function rawValues(
+  node: Node,
+  isRaw: (value: string | number) => boolean,
+): ReadonlyArray<Node> {
+  if (node.type === 'ObjectExpression') {
+    return node.properties.flatMap((property) =>
+      property.type === 'Property' ? rawValues(property.value, isRaw) : [],
+    );
+  }
+  if (node.type === 'ConditionalExpression') {
+    return [node.consequent, node.alternate].flatMap((value) => rawValues(value, isRaw));
+  }
+  if (node.type === 'UnaryExpression') {
+    return rawValues(node.argument, isRaw);
+  }
+  if (node.type === 'TemplateLiteral') {
+    return node.quasis.some((quasi) => isRaw(quasi.value.raw)) ? [node] : [];
+  }
+  return node.type === 'Literal' &&
+    isRaw(typeof node.value === 'number' ? node.value : String(node.value))
+    ? [node]
+    : [];
+}
+
 const effectFunctions = new Set(['fn', 'fnUntraced']);
 
 export function isEffectFunction({ callee }: ESTree.CallExpression): boolean {

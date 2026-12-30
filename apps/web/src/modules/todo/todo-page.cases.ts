@@ -40,7 +40,7 @@ export const TodoPageCases = Case.make(
       model: TodoPageModel.Saving({
         maybeFailure: Option.none(),
         running: 1,
-        maybeNext: Option.some(Load.make({ href: '/' })),
+        maybeNext: Option.some(Load.make({ href: AppRoute.Todo.href() })),
       }),
       layer: ListsTodosLayer,
     },

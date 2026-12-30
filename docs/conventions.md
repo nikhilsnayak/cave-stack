@@ -64,8 +64,9 @@ Web, backend, client-runtime and contracts share this layout. Infra keeps a flat
 
 - A component's logic is `<component>-logic.ts` in client-runtime and its view is `<component>.ts`
   in web. A component exports only its provided form.
-- A view's sub-part used by one component stays in that view. Markup used by two components is a
-  component.
+- Markup is written inline or is a component, never a function inside a view. Markup used by two
+  components is a component.
+- Update steps that several messages share use `Def.update` and `$.combine`.
 - The visible states of a component in `modules/` are the `Case`s in `<component>.cases.ts` beside its
   view. A child's states belong to the child's cases. A component that makes requests gets a fake `AppRpcClient`.
   `pnpm dev` shows each case at `/__workbench/<Component>/<key>`.

@@ -14,7 +14,7 @@ const reasonsForOff = {
   'typescript/prefer-readonly-parameter-types':
     "Effect's own types aren't deeply readonly, so every parameter that takes one fails.",
   'eslint/max-lines-per-function':
-    'Views, tests and service layers are long by nature, and a sub-part used by one component stays in its view.',
+    'Views, tests and service layers are long by nature, and markup used by one component is written inline.',
   'import/max-dependencies':
     'Views and tests import every piece they draw or exercise; the count says nothing about design.',
   'eslint/max-classes-per-file':
@@ -47,6 +47,7 @@ const reasonsForOffOutsideEffect = Object.fromEntries(
 
 const reasonsForOffInTests = {
   'cave-stack/no-names-in-sql': 'A test states the stored row it expects.',
+  'cave-stack/no-typed-path': 'A test states the address it expects.',
 };
 
 function off(reasons: Record<string, string>) {

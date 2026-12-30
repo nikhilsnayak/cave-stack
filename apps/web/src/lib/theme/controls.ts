@@ -115,7 +115,7 @@ export const checkbox = stylex.create({
   tick: {
     width: '0.375rem',
     height: '0.6875rem',
-    marginTop: '-0.125rem',
+    marginTop: `calc(-0.5 * ${space.xxs})`,
     borderStyle: 'solid',
     borderColor: colors.page,
     borderWidth: 0,

@@ -21,7 +21,7 @@ catalog:
   '@types/node': 26.6.12
   alchemy: 2.0.0-beta.88
   effect: 4.2.2
-  rolldown: 1.5.1
+  rolldown: 1.6.0
   typescript: ^7.1.2
   vite: npm:@voidzero-dev/vite-plus-core@8.4.5000
   vite-plus: 1.12.0

@@ -1,7 +1,7 @@
 import { doneTodo, openTodo, serverError } from '@cave-stack/client-runtime/modules/todo/fixtures';
 import { TodoItemEvents } from '@cave-stack/client-runtime/modules/todo/todo-item-logic';
 import { DeleteTodo, SetTodoStatus } from '@cave-stack/client-runtime/modules/todo/todo-page-logic';
-import { TodoNotFound } from '@cave-stack/contracts/modules/todo/errors';
+import { OpenTodosLimitReached, TodoNotFound } from '@cave-stack/contracts/modules/todo/errors';
 import { assert, describe, it } from '@effect/vitest';
 import { Effect } from 'effect';
 import { HtmlLocator, HtmlScene } from 'effect/ui/html/testing';
@@ -82,6 +82,20 @@ describe('TodoPage', () => {
         .fail(SetTodoStatus, TodoNotFound.make({ todoId: openTodo.id }))
         .expect(HtmlLocator.role('alert'))
         .toHaveText(`"${openTodo.title}" was already deleted.`);
+    }),
+  );
+
+  it.effect('says why a todo stays done when there are too many open todos', () =>
+    Effect.gen(function* () {
+      const scene = yield* HtmlScene.make(TodoPage, { filter: 'All' });
+      scene
+        .loaded('todos', [openTodo, doneTodo])
+        .childEmit(TodoItem, doneTodo.id, TodoItemEvents.RequestedStatusChange({ status: 'Open' }))
+        .fail(SetTodoStatus, OpenTodosLimitReached.make({}))
+        .expect(HtmlLocator.role('alert'))
+        .toHaveText(
+          `Couldn't update "${doneTodo.title}". You already have 100 open todos. Finish or delete one first.`,
+        );
     }),
   );
 

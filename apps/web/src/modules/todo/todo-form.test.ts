@@ -3,6 +3,7 @@ import {
   CreateTodo,
   TodoFormEvents,
 } from '@cave-stack/client-runtime/modules/todo/todo-form-logic';
+import { OpenTodosLimitReached } from '@cave-stack/contracts/modules/todo/errors';
 import { describe, it } from '@effect/vitest';
 import { Effect } from 'effect';
 import { HtmlLocator, HtmlScene } from 'effect/ui/html/testing';
@@ -43,6 +44,20 @@ describe('TodoForm', () => {
         .emitted(TodoFormEvents.SucceededSave())
         .expect(title)
         .toHaveValue('');
+    }),
+  );
+
+  it.effect('says what to do when there are too many open todos', () =>
+    Effect.gen(function* () {
+      const scene = yield* HtmlScene.make(TodoForm, {});
+      scene
+        .type(title, openTodo.title)
+        .childEmit(Form, submit)
+        .emitted(TodoFormEvents.StartedSave())
+        .fail(CreateTodo, OpenTodosLimitReached.make({}))
+        .emitted(TodoFormEvents.FailedSave())
+        .expect(HtmlLocator.role('alert'))
+        .toHaveText('You already have 100 open todos. Finish or delete one first.');
     }),
   );
 

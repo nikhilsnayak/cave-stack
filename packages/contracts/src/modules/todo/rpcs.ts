@@ -3,7 +3,7 @@ import { Rpc, RpcGroup } from 'effect/rpc';
 
 import { Idempotent } from '#lib/request-policy.ts';
 
-import { TodoNotFound } from './errors.ts';
+import { OpenTodosLimitReached, TodoNotFound } from './errors.ts';
 import { Todo, TodoCreateInput, TodoKey, TodoStatusInput } from './schemas.ts';
 
 export const TodoRpcs = RpcGroup.make(
@@ -11,11 +11,15 @@ export const TodoRpcs = RpcGroup.make(
     Idempotent,
     true,
   ),
-  Rpc.make('Create', { payload: TodoCreateInput, success: Todo }),
+  Rpc.make('Create', {
+    payload: TodoCreateInput,
+    success: Todo,
+    error: OpenTodosLimitReached,
+  }),
   Rpc.make('SetStatus', {
     payload: TodoStatusInput,
     success: Todo,
-    error: TodoNotFound,
+    error: Schema.Union([TodoNotFound, OpenTodosLimitReached]),
   }).annotate(Idempotent, true),
   Rpc.make('Delete', { payload: TodoKey }).annotate(Idempotent, true),
 ).prefix('Todo.');

@@ -1,4 +1,5 @@
 import { appRpcTarget } from '@cave-stack/client-runtime/app-rpc-client';
+import { OpenTodosLimitReached } from '@cave-stack/contracts/modules/todo/errors';
 import { TodoTitle, todoTitleMaxLength } from '@cave-stack/contracts/modules/todo/schemas';
 import { Option, Schema, String } from 'effect';
 import { Command, Component, UiRpc, UiSchema, Validation } from 'effect/ui';
@@ -31,11 +32,13 @@ export const TodoFormValidation = Validation.make({
   },
 });
 
+const CreateTodoError = Schema.Union([RequestError, OpenTodosLimitReached]);
+
 export const TodoFormMessage = UiSchema.TaggedEnum({
   UpdatedTitle: { title: Schema.String },
   SubmittedForm: {},
   SucceededCreateTodo: {},
-  FailedCreateTodo: { error: RequestError },
+  FailedCreateTodo: { error: CreateTodoError },
 });
 export type TodoFormMessage = typeof TodoFormMessage.Type;
 
@@ -49,7 +52,7 @@ export type TodoFormEvents = typeof TodoFormEvents.Type;
 export const TodoFormModel = UiSchema.TaggedEnum({
   Idle: { form: TodoFormValidation.State },
   Submitting: { form: TodoFormValidation.State },
-  Failed: { form: TodoFormValidation.State, error: RequestError },
+  Failed: { form: TodoFormValidation.State, error: CreateTodoError },
 });
 export type TodoFormModel = typeof TodoFormModel.Type;
 

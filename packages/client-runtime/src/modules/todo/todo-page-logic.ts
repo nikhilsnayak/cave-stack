@@ -1,5 +1,5 @@
 import { appRpcTarget } from '@cave-stack/client-runtime/app-rpc-client';
-import { TodoNotFound } from '@cave-stack/contracts/modules/todo/errors';
+import { OpenTodosLimitReached, TodoNotFound } from '@cave-stack/contracts/modules/todo/errors';
 import { Todo, TodoStatus, TodoTitle } from '@cave-stack/contracts/modules/todo/schemas';
 import { Array, Layer, Option, Schema } from 'effect';
 import { Command, Component, Head, Router, UiRpc, UiSchema, UiStruct } from 'effect/ui';
@@ -39,7 +39,7 @@ export class DeleteTodo extends UiRpc.CommandService<DeleteTodo>()('Todo/DeleteT
 
 export const TodoPageLayer = Layer.mergeAll(Todos.layer, SetTodoStatus.layer, DeleteTodo.layer);
 
-const SetTodoStatusError = Schema.Union([RequestError, TodoNotFound]);
+const SetTodoStatusError = Schema.Union([RequestError, TodoNotFound, OpenTodosLimitReached]);
 
 export const TodoPageMessage = UiSchema.TaggedEnum({
   ClickedFilter: { filter: TodoFilter },

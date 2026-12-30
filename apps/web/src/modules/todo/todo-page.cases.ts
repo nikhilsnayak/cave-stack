@@ -5,7 +5,7 @@ import {
   TodoPageFailure,
   TodoPageModel,
 } from '@cave-stack/client-runtime/modules/todo/todo-page-logic';
-import { TodoNotFound } from '@cave-stack/contracts/modules/todo/errors';
+import { OpenTodosLimitReached, TodoNotFound } from '@cave-stack/contracts/modules/todo/errors';
 import { AppRoute } from '@cave-stack/web/routes';
 import { Effect, Layer, Option } from 'effect';
 import { Component, Router } from 'effect/ui';
@@ -64,6 +64,18 @@ export const TodoPageCases = Case.make(
         ),
       }),
       layer: ListsNothingLayer,
+    },
+    reopenedOverTheLimit: {
+      props: { filter: 'All' },
+      model: TodoPageModel.Idle({
+        maybeFailure: Option.some(
+          TodoPageFailure.StatusChange({
+            title: doneTodo.title,
+            error: OpenTodosLimitReached.make({}),
+          }),
+        ),
+      }),
+      layer: ListsTodosLayer,
     },
     deleteFailed: {
       props: { filter: 'All' },

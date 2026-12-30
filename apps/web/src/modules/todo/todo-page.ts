@@ -1,4 +1,5 @@
 import { requestErrorMessage } from '@cave-stack/client-runtime/lib/rpc/request-error';
+import { openTodosLimitText } from '@cave-stack/client-runtime/modules/todo/open-todos-limit-text';
 import {
   emptyListMessages,
   matchesFilter,
@@ -70,10 +71,15 @@ const styles = stylex.create({
 
 function failureMessage(failure: TodoPageFailure) {
   return TodoPageFailure.match(failure, {
-    StatusChange: ({ title, error }) =>
-      Predicate.isTagged(error, 'TodoNotFound')
-        ? `"${title}" was already deleted.`
-        : `Couldn't update "${title}". ${requestErrorMessage(error)}`,
+    StatusChange: ({ title, error }) => {
+      if (Predicate.isTagged(error, 'TodoNotFound')) {
+        return `"${title}" was already deleted.`;
+      }
+      const reason = Predicate.isTagged(error, 'OpenTodosLimitReached')
+        ? openTodosLimitText
+        : requestErrorMessage(error);
+      return `Couldn't update "${title}". ${reason}`;
+    },
     Delete: ({ title, error }) => `Couldn't delete "${title}". ${requestErrorMessage(error)}`,
   });
 }

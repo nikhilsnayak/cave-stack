@@ -8,6 +8,8 @@ export type TodoStatus = typeof TodoStatus.Type;
 
 export const todoTitleMaxLength = 200;
 
+export const openTodosLimit = 100;
+
 export const TodoTitle = Schema.Trimmed.check(
   Schema.isNonEmpty(),
   Schema.isMaxLength(todoTitleMaxLength),

@@ -1,4 +1,5 @@
 import { requestErrorMessage } from '@cave-stack/client-runtime/lib/rpc/request-error';
+import { openTodosLimitText } from '@cave-stack/client-runtime/modules/todo/open-todos-limit-text';
 import {
   TodoFormLayer,
   TodoFormLogic,
@@ -95,7 +96,11 @@ export const TodoForm = Html.component(TodoFormLogic)
                 h.p
                   .attr('role', 'alert')
                   .attrs(stylex.attrs(field.error, styles.failure))
-                  .children(requestErrorMessage(model.error)),
+                  .children(
+                    Predicate.isTagged(model.error, 'OpenTodosLimitReached')
+                      ? openTodosLimitText
+                      : requestErrorMessage(model.error),
+                  ),
             ),
       });
     },

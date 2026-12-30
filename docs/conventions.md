@@ -54,6 +54,23 @@ Web, backend, client-runtime and contracts share this layout. Infra keeps a flat
   [#4181](https://github.com/alchemy-run/alchemy/issues/4181) and edits only `dist/`, the code that
   runs. Remove it when upgrading to a release with the fix.
 
+## Stored data
+
+`todo-service.ts` is the example for this section.
+
+- An operation reads its facts, decides, then writes. The decision is a plain function in
+  `<domain>-decision.ts` that takes the facts, the request and the current time, and returns a
+  `Result`. It reads no clock and no database.
+- `SqlBatch.read` reads several things at once. It keeps each name, row schema and query together.
+- The facts can change before the write. A constraint or a trigger refuses the write then, and
+  `retryOnConflict` makes the operation read and decide again, so the answer names the real reason.
+- A rule is written once, in TypeScript. SQL repeats it only as the constraint that guards it.
+- D1 has no interactive transactions, so `withTransaction` fails. Writes that belong together go in
+  one `batch()`, with plain values that were already decided. No statement depends on what an earlier
+  one in the batch left behind.
+- The operation that owns a rule owns its whole write and every table in it. Anything else asks that
+  module's service. SQL is never shared as fragments for other queries to embed.
+
 ## Layers
 
 - A unit provides its own domain layers where it is defined. A unit is a component with Commands or
@@ -98,7 +115,8 @@ Web, backend, client-runtime and contracts share this layout. Infra keeps a flat
 
 ## Effect code
 
-- Each way a request can fail is its own tagged error.
+- Each way a request can fail is its own tagged error. An operation never answers with one as its
+  leftover case.
 - A value that may be missing is an `Option` named `maybe<Thing>`. A view turns it into `null` as
   its last step.
 - A list of names is declared once (`Schema.Literals`, a union's variants). Every other copy is

@@ -5,4 +5,17 @@ CREATE TABLE todos (
   created_at INTEGER NOT NULL
 );
 
+CREATE TRIGGER todos_open_limit_on_insert BEFORE INSERT ON todos
+WHEN new.status = 'Open' AND (SELECT count(*) FROM todos WHERE status = 'Open') >= 100
+BEGIN
+  SELECT RAISE(ABORT, 'todos_open_limit');
+END;
+
+CREATE TRIGGER todos_open_limit_on_update BEFORE UPDATE OF status ON todos
+WHEN new.status = 'Open' AND old.status <> 'Open'
+  AND (SELECT count(*) FROM todos WHERE status = 'Open') >= 100
+BEGIN
+  SELECT RAISE(ABORT, 'todos_open_limit');
+END;
+
 CREATE INDEX todos_created_at ON todos (created_at DESC);

@@ -17,6 +17,14 @@ the same change.
 - `no-service-parameters` knows a service by its name or by `['Service']`, and a named type only when
   it's declared in the same file. Passing one in another way is just as wrong.
 
+## Where patterns come from
+
+- Start from Effect's docs and source, then this repository's Todo example. Other code in this
+  repository is not proof that a pattern is right.
+- The owner approves the first example of a new pattern before anything repeats it.
+- A review asks about design apart from behaviour: where do the dependencies come from, which rule is
+  written twice, why does this file exist, and what does this test hide?
+
 ## Where code goes
 
 Web, backend, client-runtime and contracts share this layout. Infra keeps a flat `src/`, and
@@ -78,6 +86,9 @@ Web, backend, client-runtime and contracts share this layout. Infra keeps a flat
 - Wiring provides only layers that know no domain, such as the host, router, HTTP client, RPC
   transport, serialization, database, randomness, logging and telemetry.
 - A service class exposes its layers as statics.
+- A domain's reads and operations live in its own service. Split a part into a second service only
+  when another service or a scheduled task uses that part without the rest. Holding the first
+  service's queries, or being a single operation, is not a reason by itself.
 - A test provides layers with `@effect/vitest`'s `layer(...)`. A test that needs a fresh layer per
   test passes `{ buildPerTest: true }`.
 
@@ -88,6 +99,8 @@ Web, backend, client-runtime and contracts share this layout. Infra keeps a flat
 - Markup is written inline or is a component, never a function inside a view. Markup used by two
   components is a component.
 - Update steps that several messages share use `Def.update` and `$.combine`.
+- Logic never compares text that people read. It compares the fact, such as a status, and the text is
+  derived from that fact.
 - The visible states of a component in `modules/` are the `Case`s in `<component>.cases.ts` beside its
   view. A child's states belong to the child's cases. A component that makes requests gets a fake `AppRpcClient`.
   `pnpm dev` shows each case at `/__workbench/<Component>/<key>`.

@@ -96,8 +96,10 @@ Web, backend, client-runtime and contracts share this layout. Infra keeps a flat
 
 - A component's logic is `<component>-logic.ts` in client-runtime and its view is `<component>.ts`
   in web. A component exports only its provided form.
-- Markup is written inline or is a component, never a function inside a view. Markup used by two
-  components is a component.
+- Markup is written inline or is a component. Markup used by two components is a component. A
+  component defined whole in web with `Html.component({ … })` may use a module-level `Def.fragment`
+  for a part of its view. No other function takes `h`, except the `view` and `slots` callbacks that
+  Effect calls.
 - Update steps that several messages share use `Def.update` and `$.combine`.
 - Logic never compares text that people read. It compares the fact, such as a status, and the text is
   derived from that fact.

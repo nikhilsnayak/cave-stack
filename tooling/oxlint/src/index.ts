@@ -12,6 +12,7 @@ import { noFunctionsInsideComponents } from './rules/no-functions-inside-compone
 import { noInlineYield } from './rules/no-inline-yield.ts';
 import { noInstanceof } from './rules/no-instanceof.ts';
 import { noLiteralTagObjects } from './rules/no-literal-tag-objects.ts';
+import { noMarkupFunctions } from './rules/no-markup-functions.ts';
 import { noModelSpread } from './rules/no-model-spread.ts';
 import { noNamesInSql } from './rules/no-names-in-sql.ts';
 import { noNestedFunctionDeclaration } from './rules/no-nested-function-declaration.ts';
@@ -50,6 +51,7 @@ export default definePlugin({
     'no-inline-yield': noInlineYield,
     'no-instanceof': noInstanceof,
     'no-literal-tag-objects': noLiteralTagObjects,
+    'no-markup-functions': noMarkupFunctions,
     'no-model-spread': noModelSpread,
     'no-names-in-sql': noNamesInSql,
     'no-nested-function-declaration': noNestedFunctionDeclaration,

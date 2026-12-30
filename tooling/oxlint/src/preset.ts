@@ -70,6 +70,7 @@ export const recommended: OxlintConfig = {
   rules: {
     ...Object.fromEntries(Object.keys(plugin.rules).map((name) => [`cave-stack/${name}`, 'error'])),
     'eslint/curly': 'error',
+    'eslint/max-lines': ['error', { max: 500 }],
     'eslint/max-params': ['error', { max: 2 }],
     'eslint/no-duplicate-imports': 'error',
     'eslint/no-magic-numbers': ['error', { ignore: [-1, 0, 1], ignoreArrayIndexes: true }],

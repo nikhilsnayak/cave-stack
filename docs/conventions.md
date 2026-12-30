@@ -35,6 +35,10 @@ Web, backend, client-runtime and contracts share this layout. Infra keeps a flat
 - A domain uses the same name in every package: `todo` for its folder, `Todo` in code.
 - A rule that the backend enforces and the client repeats lives in contracts, in the domain's
   `schemas.ts`, so both sides use one definition.
+- Split a file when it has two jobs, never to make it shorter. A file with one job that passes the
+  line limit turns `eslint/max-lines` off, with the reason.
+- Name a file after its job or its main export. `todo-rows.ts` and `todo-utils.ts` say neither what
+  the code does nor what it exports.
 
 ## Dependencies
 

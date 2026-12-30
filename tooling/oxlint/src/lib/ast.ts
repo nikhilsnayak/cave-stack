@@ -55,6 +55,37 @@ export function propertyKey(node: Node): string | undefined {
     : undefined;
 }
 
+const effectFunctions = new Set(['fn', 'fnUntraced']);
+
+export function isEffectFunction({ callee }: ESTree.CallExpression): boolean {
+  return callee.type === 'CallExpression'
+    ? isEffectFunction(callee)
+    : objectName(callee) === 'Effect' && effectFunctions.has(memberName(callee) ?? '');
+}
+
+interface TextPart {
+  readonly node: Node;
+  readonly text: string;
+}
+
+export function textParts(node: Node | undefined): ReadonlyArray<TextPart> {
+  if (node?.type === 'TemplateLiteral') {
+    return node.quasis.map((quasi) => ({ node: quasi, text: quasi.value.raw }));
+  }
+  return node?.type === 'Literal' && typeof node.value === 'string'
+    ? [{ node, text: node.value }]
+    : [];
+}
+
+export function sqlParts(
+  node: ESTree.TaggedTemplateExpression | ESTree.CallExpression,
+): ReadonlyArray<TextPart> {
+  if (node.type === 'TaggedTemplateExpression') {
+    return node.tag.type === 'Identifier' && node.tag.name === 'sql' ? textParts(node.quasi) : [];
+  }
+  return isCallOf(node, { object: 'sql', property: 'unsafe' }) ? textParts(node.arguments[0]) : [];
+}
+
 export function enclosingFunction(node: Node): Node | undefined {
   for (let current = node.parent; current !== null; current = current.parent) {
     if (isFunction(current)) {

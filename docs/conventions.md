@@ -12,6 +12,10 @@ the same change.
   whole project.
 - A convention that can be checked from syntax becomes a rule in `tooling/oxlint`, with a test,
   instead of a line here.
+- Fix what a rule found, not its message. A rule that wants fewer parameters is asking why the
+  function needs them.
+- `no-service-parameters` knows a service by its name or by `['Service']`, and a named type only when
+  it's declared in the same file. Passing one in another way is just as wrong.
 
 ## Where code goes
 

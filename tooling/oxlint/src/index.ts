@@ -7,13 +7,18 @@ import { nameLayersWithLayerSuffix } from './rules/name-layers-with-layer-suffix
 import { nameSchemaLiteralsInPascalCase } from './rules/name-schema-literals-in-pascal-case.ts';
 import { nameTestHarnessesByKind } from './rules/name-test-harnesses-by-kind.ts';
 import { noDataFirstCalls } from './rules/no-data-first-calls.ts';
+import { noEffectWrapper } from './rules/no-effect-wrapper.ts';
 import { noInlineYield } from './rules/no-inline-yield.ts';
 import { noInstanceof } from './rules/no-instanceof.ts';
 import { noLiteralTagObjects } from './rules/no-literal-tag-objects.ts';
+import { noNamesInSql } from './rules/no-names-in-sql.ts';
 import { noNestedFunctionDeclaration } from './rules/no-nested-function-declaration.ts';
 import { noPipeImport } from './rules/no-pipe-import.ts';
 import { noReExports } from './rules/no-re-exports.ts';
 import { noRenamedEffectImports } from './rules/no-renamed-effect-imports.ts';
+import { noSelectStar } from './rules/no-select-star.ts';
+import { noServiceParameters } from './rules/no-service-parameters.ts';
+import { noSkippedBatchResults } from './rules/no-skipped-batch-results.ts';
 import { noSwitch } from './rules/no-switch.ts';
 import { noTopLevelArrowFunction } from './rules/no-top-level-arrow-function.ts';
 import { noUnexplainedDisables } from './rules/no-unexplained-disables.ts';
@@ -35,13 +40,18 @@ export default definePlugin({
     'name-schema-literals-in-pascal-case': nameSchemaLiteralsInPascalCase,
     'name-test-harnesses-by-kind': nameTestHarnessesByKind,
     'no-data-first-calls': noDataFirstCalls,
+    'no-effect-wrapper': noEffectWrapper,
     'no-inline-yield': noInlineYield,
     'no-instanceof': noInstanceof,
     'no-literal-tag-objects': noLiteralTagObjects,
+    'no-names-in-sql': noNamesInSql,
     'no-nested-function-declaration': noNestedFunctionDeclaration,
     'no-pipe-import': noPipeImport,
     'no-re-exports': noReExports,
     'no-renamed-effect-imports': noRenamedEffectImports,
+    'no-select-star': noSelectStar,
+    'no-service-parameters': noServiceParameters,
+    'no-skipped-batch-results': noSkippedBatchResults,
     'no-switch': noSwitch,
     'no-top-level-arrow-function': noTopLevelArrowFunction,
     'no-unexplained-disables': noUnexplainedDisables,

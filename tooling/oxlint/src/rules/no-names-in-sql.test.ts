@@ -1,0 +1,27 @@
+import { tester } from '#lib/tester.ts';
+
+import { noNamesInSql } from './no-names-in-sql.ts';
+
+const errors = [{ messageId: 'passName' }];
+
+tester.run('no-names-in-sql', noNamesInSql, {
+  valid: [
+    "sql`SELECT id FROM orders WHERE zone = 'UTC'`",
+    "sql`SELECT id FROM orders WHERE state ->> '_tag' = ${OrderState.cases.Held._tag}`",
+    'sql`SELECT id FROM orders WHERE ${sql.in("state ->> \'_tag\'", closedStates)}`',
+    "sql`SELECT json_object('productId', product_id) FROM stock`",
+    'sql.unsafe(statement)',
+    "html`<p title='Held'></p>`",
+  ],
+  invalid: [
+    { code: "sql`SELECT id FROM orders WHERE plan = 'PlanB'`", errors },
+    { code: "sql`SELECT id FROM orders WHERE failure = 'HTTPError'`", errors },
+    { code: "sql`SELECT id FROM orders WHERE state ->> '_tag' = 'Held'`", errors },
+    {
+      code: "sql`UPDATE orders SET state = json_object('_tag', 'ToPack', 'readyAt', ${now})`",
+      errors,
+    },
+    { code: "sql`WHERE state ->> '_tag' NOT IN ('Cancelled', 'Expired') AND id = ${id}`", errors },
+    { code: `sql.unsafe("SELECT id FROM orders WHERE state = 'Held'")`, errors },
+  ],
+});

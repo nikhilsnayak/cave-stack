@@ -45,6 +45,10 @@ const reasonsForOffOutsideEffect = Object.fromEntries(
   ].map((rule) => [rule, "The lint plugin runs inside oxlint and doesn't depend on Effect."]),
 );
 
+const reasonsForOffInTests = {
+  'cave-stack/no-names-in-sql': 'A test states the stored row it expects.',
+};
+
 function off(reasons: Record<string, string>) {
   return Object.fromEntries(Object.keys(reasons).map((rule) => [rule, 'off'] as const));
 }
@@ -108,6 +112,7 @@ export const recommended: OxlintConfig = {
     ...off(reasonsForOff),
   },
   overrides: [
+    { files: ['**/*.test.ts'], rules: off(reasonsForOffInTests) },
     {
       files: ['tooling/**'],
       rules: { ...off(reasonsForOffOutsideEffect), 'unicorn/explicit-length-check': 'error' },

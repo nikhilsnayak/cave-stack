@@ -3,9 +3,9 @@ import * as SQL from '@alchemy.run/cloudflare/D1/SQL';
 import { listSqlFiles, splitSqliteStatements } from '@alchemy.run/sql/SqlFile';
 import type { D1Database } from '@cloudflare/workers-types';
 import { NodeServices } from '@effect/platform-node';
+import { inject } from '@effect/vitest';
 import { Config, Effect, Layer, Schema } from 'effect';
 import { SqlClient, SqlSchema } from 'effect/sql';
-import { inject } from 'vite-plus/test';
 
 import { snakeCaseColumns } from './column-names.ts';
 

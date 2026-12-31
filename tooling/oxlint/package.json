@@ -15,7 +15,9 @@
   },
   "devDependencies": {
     "@effect/tsgo": "catalog:",
+    "@effect/vitest": "catalog:",
     "@types/node": "catalog:",
+    "effect": "catalog:",
     "vite-plus": "catalog:"
   }
 }

@@ -82,15 +82,29 @@ export const recommended: OxlintConfig = {
         property: 'getRandomValues',
         message: "Generate secure random values with Effect's `SecureRandom`.",
       },
+      ...['vi', 'vitest'].flatMap((object) =>
+        ['mock', 'unmock', 'hoisted'].map((property) => ({
+          object,
+          property,
+          message:
+            'It works only when imported from `vitest`. Replace a module with `vi.doMock`, then load what uses it with `await import(...)`.',
+        })),
+      ),
     ],
     'eslint/no-restricted-imports': [
       'error',
       {
-        paths: ['@effect/vitest', 'vite-plus/test', 'vitest'].map((name) => ({
-          name,
-          importNames: ['expect'],
-          message: "Test with `@effect/vitest`'s `it.effect` and `assert`.",
-        })),
+        patterns: [
+          {
+            regex: '^@effect/vitest$',
+            importNames: ['expect'],
+            message: "Test with `@effect/vitest`'s `it.effect` and `assert`.",
+          },
+          {
+            regex: '^(?:vitest|vite-plus/test)(?:/|$)',
+            message: 'Import from `@effect/vitest`, which also exports `vi` and `inject`.',
+          },
+        ],
       },
     ],
     'eslint/no-use-before-define': 'error',

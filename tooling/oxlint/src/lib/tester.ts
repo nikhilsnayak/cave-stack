@@ -1,5 +1,5 @@
+import { describe, it } from '@effect/vitest';
 import { RuleTester } from 'vite-plus/lint/plugins-dev';
-import { describe, it } from 'vite-plus/test';
 
 // oxlint-disable-next-line typescript/strict-void-return -- RuleTester ignores what describe returns
 RuleTester.describe = describe;

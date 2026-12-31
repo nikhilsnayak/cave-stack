@@ -416,9 +416,15 @@ importers:
       '@effect/tsgo':
         specifier: 'catalog:'
         version: 0.81.0
+      '@effect/vitest':
+        specifier: 'catalog:'
+        version: 4.2.2(effect@4.2.2)(vitest@5.1.2)
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
+      effect:
+        specifier: 'catalog:'
+        version: 4.2.2
       vite-plus:
         specifier: 'catalog:'
         version: 1.12.0(@types/node@26.6.12)(@vitest/ui@5.1.2)(esbuild@0.28.2)(typescript@7.1.2)(yaml@2.9.1)

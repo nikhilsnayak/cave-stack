@@ -4,15 +4,17 @@ import {
   getPlatformProxy,
 } from '@alchemy.run/cloudflare-runtime/core/platform-proxy';
 import { Array, Effect } from 'effect';
-import type { TestProject } from 'vite-plus/test/node';
 
-declare module 'vite-plus/test' {
+declare module '@effect/vitest' {
   interface ProvidedContext {
     readonly localD1: ConnectInfo;
   }
 }
 
-export default function startLocalD1(project: TestProject) {
+export default function startLocalD1(project: {
+  readonly config: { readonly maxWorkers: number };
+  readonly provide: (name: 'localD1', value: ConnectInfo) => void;
+}) {
   return Effect.gen(function* () {
     const proxy = yield* Effect.promise(() =>
       getPlatformProxy({

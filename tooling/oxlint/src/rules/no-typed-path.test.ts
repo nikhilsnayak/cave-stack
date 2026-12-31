@@ -18,6 +18,7 @@ tester.run('no-typed-path', noTypedPath, {
     "h.a.attr('href', `${origin}/help`);",
   ],
   invalid: [
+    { code: "h.a.attr('href', path ?? '/');", errors },
     { code: "h.a.attr('href', '/help#v1.2');", errors },
     { code: "h.a.attrs({ href: '/help' });", errors },
     { code: "h.a.attr('href', '/help');", errors },

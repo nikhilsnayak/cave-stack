@@ -2,7 +2,8 @@ import { defineRule, type ESTree } from 'vite-plus/lint/plugins';
 
 import { isFunction, memberName, type Node } from '#lib/ast.ts';
 
-const serviceName = /(?:Service|^(?:SqlClient|HttpClient|RpcClient|KeyValueStore|SecureRandom))$/u;
+const serviceName =
+  /(?:Service|^(?:Clock|Digest|FileSystem|HttpClient|Kdf|KeyValueStore|Mac|Router|RpcClient|SecureRandom|SqlClient))$/u;
 
 function typeName(node: Node): string | undefined {
   if (node.type === 'Identifier') {
@@ -11,7 +12,7 @@ function typeName(node: Node): string | undefined {
   return node.type === 'TSQualifiedName' ? node.right.name : memberName(node);
 }
 
-const wrappers = new Set(['Readonly', 'Partial', 'Required']);
+const wrappers = new Set(['Array', 'Option', 'Partial', 'Readonly', 'ReadonlyArray', 'Required']);
 
 function isServiceIndex(node: Node) {
   return (

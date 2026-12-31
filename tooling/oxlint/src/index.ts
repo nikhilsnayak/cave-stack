@@ -16,7 +16,6 @@ import { noMarkupFunctions } from './rules/no-markup-functions.ts';
 import { noModelSpread } from './rules/no-model-spread.ts';
 import { noNamesInSql } from './rules/no-names-in-sql.ts';
 import { noNestedFunctionDeclaration } from './rules/no-nested-function-declaration.ts';
-import { noPipeImport } from './rules/no-pipe-import.ts';
 import { noRawColor } from './rules/no-raw-color.ts';
 import { noRawSpacing } from './rules/no-raw-spacing.ts';
 import { noReExports } from './rules/no-re-exports.ts';
@@ -55,7 +54,6 @@ export default definePlugin({
     'no-model-spread': noModelSpread,
     'no-names-in-sql': noNamesInSql,
     'no-nested-function-declaration': noNestedFunctionDeclaration,
-    'no-pipe-import': noPipeImport,
     'no-raw-color': noRawColor,
     'no-raw-spacing': noRawSpacing,
     'no-re-exports': noReExports,

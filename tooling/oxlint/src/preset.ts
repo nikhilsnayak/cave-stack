@@ -33,21 +33,27 @@ const reasonsForOff = {
   'effecttsgo/unstable-api-usage':
     'Effect UI, Effect CLI and Effect RPC are unstable modules that this template is built on.',
   'effecttsgo/experimental-api-usage': 'Same as above, for the experimental modules among them.',
+  'effecttsgo/missing-pipeable-signature':
+    'App functions take a value and its context and are called directly, so a pipeable overload of each is an API nobody uses.',
   'effecttsgo/no-static-layer-on-service':
     'A service exposes its layers as statics (`TodoService.layer`), as the Effect UI guides do.',
 };
 
 const reasonsForOffOutsideEffect = Object.fromEntries(
-  [
-    ...Object.keys(effectNative.rules ?? {}),
-    'cave-stack/prefer-emptiness-guards',
-    'effecttsgo/missing-pipeable-signature',
-  ].map((rule) => [rule, "The lint plugin runs inside oxlint and doesn't depend on Effect."]),
+  [...Object.keys(effectNative.rules ?? {}), 'cave-stack/prefer-emptiness-guards'].map((rule) => [
+    rule,
+    "The lint plugin runs inside oxlint and doesn't depend on Effect.",
+  ]),
 );
 
 const reasonsForOffInTests = {
   'cave-stack/no-names-in-sql': 'A test states the stored row it expects.',
   'cave-stack/no-typed-path': 'A test states the address it expects.',
+};
+
+const reasonsForOffInBackend = {
+  'cave-stack/no-raw-color': "The backend draws only emails, which can't read the site's theme.",
+  'cave-stack/no-raw-spacing': "The backend draws only emails, which can't read the site's theme.",
 };
 
 function off(reasons: Record<string, string>) {
@@ -82,6 +88,17 @@ export const recommended: OxlintConfig = {
         property: 'getRandomValues',
         message: "Generate secure random values with Effect's `SecureRandom`.",
       },
+      {
+        property: 'use',
+        allowObjects: ['HttpRouter'],
+        message: 'Get the service with `yield*`.',
+      },
+      { property: 'useSync', message: 'Get the service with `yield*`.' },
+      {
+        object: 'Function',
+        property: 'pipe',
+        message: 'Call `.pipe(...)` on the value instead of `Function.pipe`.',
+      },
       ...['vi', 'vitest'].flatMap((object) =>
         ['mock', 'unmock', 'hoisted'].map((property) => ({
           object,
@@ -103,6 +120,11 @@ export const recommended: OxlintConfig = {
           {
             regex: '^(?:vitest|vite-plus/test)(?:/|$)',
             message: 'Import from `@effect/vitest`, which also exports `vi` and `inject`.',
+          },
+          {
+            regex: '^effect(?:/Function)?$',
+            importNames: ['pipe'],
+            message: 'Call `.pipe(...)` on the value instead of importing `pipe`.',
           },
         ],
       },
@@ -128,7 +150,8 @@ export const recommended: OxlintConfig = {
     ...off(reasonsForOff),
   },
   overrides: [
-    { files: ['**/*.test.ts'], rules: off(reasonsForOffInTests) },
+    { files: ['apps/backend/**'], rules: off(reasonsForOffInBackend) },
+    { files: ['**/*.test.ts', '**/*fixtures.ts'], rules: off(reasonsForOffInTests) },
     {
       files: ['tooling/**'],
       rules: { ...off(reasonsForOffOutsideEffect), 'unicorn/explicit-length-check': 'error' },

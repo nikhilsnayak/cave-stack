@@ -27,10 +27,32 @@ tester.run('no-service-parameters', noServiceParameters, {
     },
   ],
   invalid: [
-    ...['SqlClient', 'HttpClient', 'RpcClient', 'KeyValueStore', 'SecureRandom', 'TodoService'].map(
-      (service) => ({ code: `function read(service: ${service}) {}`, languageOptions, errors }),
-    ),
-    ...['Readonly<Needs>', 'Partial<Needs>', 'Required<Needs>'].map((type) => ({
+    ...[
+      'Clock',
+      'Digest',
+      'FileSystem',
+      'HttpClient',
+      'Kdf',
+      'KeyValueStore',
+      'Mac',
+      'Router',
+      'RpcClient',
+      'SecureRandom',
+      'SqlClient',
+      'TodoService',
+    ].map((service) => ({
+      code: `function read(service: ${service}) {}`,
+      languageOptions,
+      errors,
+    })),
+    ...[
+      'Readonly<Needs>',
+      'Partial<Needs>',
+      'Required<Needs>',
+      'Array<Needs>',
+      'ReadonlyArray<Needs>',
+      'Option.Option<Needs>',
+    ].map((type) => ({
       code: `interface Needs { readonly sql: SqlClient.SqlClient } function total(needs: ${type}) {}`,
       languageOptions,
       errors,

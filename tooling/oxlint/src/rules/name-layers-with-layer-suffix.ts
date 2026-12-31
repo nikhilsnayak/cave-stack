@@ -18,13 +18,9 @@ const nonLayerFunctions = new Set([
   'forkMemoMapUnsafe',
 ]);
 
-function isPascalCase(name: string | undefined) {
-  return name !== undefined && /^[A-Z]/u.test(name);
-}
-
 function isLayerOwner(node: Node) {
   return (
-    isPascalCase(objectName(node)) ||
+    /^[A-Z]/u.test(objectName(node) ?? '') ||
     (node.type === 'MemberExpression' && node.object.type === 'ThisExpression')
   );
 }
@@ -40,20 +36,17 @@ function isLayerStep(node: Node | undefined) {
   );
 }
 
-function isLayerSource(node: Node) {
-  if (node.type === 'MemberExpression') {
-    return (
-      isLayerFunction(node) || (isLayerOwner(node) && layerProperty.test(memberName(node) ?? ''))
-    );
-  }
-  if (node.type !== 'CallExpression') {
-    return false;
-  }
+function isLayerMember(node: Node) {
   return (
-    isLayerFunction(node.callee) ||
-    (node.callee.type === 'CallExpression' && isLayerFunction(node.callee.callee)) ||
-    (isLayerOwner(node.callee) && layerProperty.test(memberName(node.callee) ?? ''))
+    isLayerFunction(node) || (isLayerOwner(node) && layerProperty.test(memberName(node) ?? ''))
   );
+}
+
+function isLayerSource(node: Node) {
+  return node.type === 'CallExpression'
+    ? isLayerMember(node.callee) ||
+        (node.callee.type === 'CallExpression' && isLayerFunction(node.callee.callee))
+    : node.type === 'MemberExpression' && isLayerMember(node);
 }
 
 function isLayerExpression(node: Node) {
@@ -62,14 +55,14 @@ function isLayerExpression(node: Node) {
     : isLayerSource(node);
 }
 
-function returnedExpression(node: Node) {
-  if (node.type !== 'ArrowFunctionExpression' && node.type !== 'FunctionDeclaration') {
-    return node;
+function returnedExpression(init: Node) {
+  if (init.type !== 'ArrowFunctionExpression' && init.type !== 'FunctionDeclaration') {
+    return init;
   }
-  if (node.body?.type !== 'BlockStatement') {
-    return node.body ?? undefined;
+  if (init.body?.type !== 'BlockStatement') {
+    return init.body ?? undefined;
   }
-  const last = node.body.body.at(-1);
+  const last = init.body.body.at(-1);
   return last?.type === 'ReturnStatement' ? (last.argument ?? undefined) : undefined;
 }
 

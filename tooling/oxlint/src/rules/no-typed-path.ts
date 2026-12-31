@@ -8,6 +8,9 @@ function typedPaths(node: Node | undefined): ReadonlyArray<Node> {
   if (node?.type === 'ConditionalExpression') {
     return [...typedPaths(node.consequent), ...typedPaths(node.alternate)];
   }
+  if (node?.type === 'LogicalExpression') {
+    return [...typedPaths(node.left), ...typedPaths(node.right)];
+  }
   const address = textParts(node)
     .map(({ text }) => text)
     .join('0');

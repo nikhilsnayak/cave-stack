@@ -1,4 +1,4 @@
-import type { ESTree } from 'vite-plus/lint/plugins';
+import type { Context, ESTree } from 'vite-plus/lint/plugins';
 
 export type Node = ESTree.Node;
 
@@ -55,23 +55,36 @@ export function propertyKey(node: Node): string | undefined {
     : undefined;
 }
 
+const styleCondition = /^(?:default$|[:@])/u;
+
+function isStyleCondition(node: Node) {
+  return (
+    node.type === 'Property' && (node.computed || styleCondition.test(propertyKey(node) ?? ''))
+  );
+}
+
 export function rawValues(
   node: Node,
   isRaw: (value: string | number) => boolean,
 ): ReadonlyArray<Node> {
   if (node.type === 'ObjectExpression') {
     return node.properties.flatMap((property) =>
-      property.type === 'Property' ? rawValues(property.value, isRaw) : [],
+      property.type === 'Property' && isStyleCondition(property)
+        ? rawValues(property.value, isRaw)
+        : [],
     );
   }
   if (node.type === 'ConditionalExpression') {
     return [node.consequent, node.alternate].flatMap((value) => rawValues(value, isRaw));
   }
+  if (node.type === 'LogicalExpression') {
+    return [node.left, node.right].flatMap((value) => rawValues(value, isRaw));
+  }
   if (node.type === 'UnaryExpression') {
     return rawValues(node.argument, isRaw);
   }
   if (node.type === 'TemplateLiteral') {
-    return node.quasis.some((quasi) => isRaw(quasi.value.raw)) ? [node] : [];
+    return isRaw(node.quasis.map(({ value }) => value.raw).join('step')) ? [node] : [];
   }
   return node.type === 'Literal' &&
     isRaw(typeof node.value === 'number' ? node.value : String(node.value))
@@ -119,14 +132,29 @@ export function enclosingFunction(node: Node): Node | undefined {
   return undefined;
 }
 
-export function hasBlankLineBetween({
-  text,
-  from,
-  to,
+export function requireBlankLineBetween({
+  context,
+  previous,
+  node,
 }: {
-  readonly text: string;
-  readonly from: number;
-  readonly to: number;
-}): boolean {
-  return /\n[ \t]*\r?\n/u.test(text.slice(from, to));
+  readonly context: Context;
+  readonly previous: Node;
+  readonly node: Node;
+}) {
+  const { text } = context.sourceCode;
+  const [, from] = previous.range;
+  const [to] = node.range;
+  if (/\n[ \t]*\r?\n/u.test(text.slice(from, to))) {
+    return;
+  }
+
+  const newline = text.indexOf('\n', from);
+  context.report({
+    node,
+    messageId: 'separate',
+    ...(newline !== -1 &&
+      newline < to && {
+        fix: (fixer) => fixer.insertTextAfterRange([newline, newline + 1], '\n'),
+      }),
+  });
 }

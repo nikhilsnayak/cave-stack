@@ -8,7 +8,7 @@ export const noModelSpread = defineRule({
     schema: [],
     messages: {
       evolve:
-        'Change fields of the Model with `$.evolve`, not with a spread. A union Model has none: match it and pass `$.set` the case changed with `UiStruct.evolve`.',
+        'Change fields of the Model with `$.evolve`, not with a spread. A union Model has none: match it, change the case with `UiStruct.evolve`, and return it or pass it to `$.set`.',
     },
   },
   create: (context) => ({

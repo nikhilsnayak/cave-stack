@@ -6,13 +6,28 @@ const errors = [{ messageId: 'useToken' }];
 
 tester.run('no-raw-color', noRawColor, {
   valid: [
+    'stylex.createTheme(colors, { shadow: "0 1px 2px #0003" });',
+    'stylex.defineConsts({ shadow: "0 1px 2px #0003" });',
     'stylex.create({ root: { color: colors.ink, backgroundColor: "transparent" } });',
     'stylex.create({ root: { backgroundColor: `color-mix(in oklab, ${colors.ink} 8%, transparent)` } });',
     'stylex.create({ root: { backgroundImage: "url(/black-tee.png)", borderColor: "currentColor" } });',
     'stylex.create({ root: { fill: "url(#fade)", borderRadius: 4 } });',
-    'stylex.defineVars({ ink: "oklch(20% 0 0)" });',
+    'stylex.defineVars({ ink: "oklch(20% 0 0)", shadow: "0 1px 2px #0003" });',
+    'const product = { colorName: "Black" };',
   ],
   invalid: [
+    { code: 'const ring = { outlineColor: "#fff" };', errors },
+    { code: 'h.path.attrs({ fill: "#fff" });', errors },
+    { code: 'h.path.attrs({ stroke: isOn ? "white" : "none" });', errors },
+    { code: 'stylex.keyframes({ from: { color: "black" } });', errors },
+    { code: 'stylex.create({ root: { listStyleImage: "linear-gradient(#fff, #000)" } });', errors },
+    { code: 'h.path.attr("fill", "white");', errors },
+    { code: 'stylex.create({ root: { color: chosen ?? "#fff" } });', errors },
+    {
+      code: 'stylex.create({ root: { maskImage: "linear-gradient(black, transparent)" } });',
+      errors,
+    },
+    { code: 'stylex.create({ root: { mask: "linear-gradient(black, transparent)" } });', errors },
     { code: 'stylex.create({ background: { color: "#fff" } });', errors },
     ...[
       '#fff',

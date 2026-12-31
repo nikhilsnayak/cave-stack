@@ -1,6 +1,6 @@
 import { defineRule } from 'vite-plus/lint/plugins';
 
-import { hasBlankLineBetween, type Node } from '#lib/ast.ts';
+import { requireBlankLineBetween, type Node } from '#lib/ast.ts';
 
 function statementExpression(statement: Node) {
   if (statement.type === 'ExpressionStatement') {
@@ -31,22 +31,9 @@ export const separateYieldsFromTheReturn = defineRule({
         return;
       }
       const previous = block.body[block.body.indexOf(node) - 1];
-      if (previous === undefined || !isYieldStatement(previous)) {
-        return;
+      if (previous !== undefined && isYieldStatement(previous)) {
+        requireBlankLineBetween({ context, previous, node });
       }
-      const { text } = context.sourceCode;
-      if (hasBlankLineBetween({ text, from: previous.range[1], to: node.range[0] })) {
-        return;
-      }
-      const newline = text.indexOf('\n', previous.range[1]);
-      context.report({
-        node,
-        messageId: 'separate',
-        ...(newline !== -1 &&
-          newline < node.range[0] && {
-            fix: (fixer) => fixer.insertTextAfterRange([newline, newline + 1], '\n'),
-          }),
-      });
     },
   }),
 });

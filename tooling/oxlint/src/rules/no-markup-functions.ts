@@ -5,24 +5,38 @@ import { isFunction, memberName, type Node, propertyKey } from '#lib/ast.ts';
 const viewMethods = new Set(['fragment', 'view']);
 const viewOptions = new Set(['slots', 'view']);
 
-function takesMarkupBuilder(node: Node) {
-  const [first] = isFunction(node) ? node.params : [];
-  if (first?.type !== 'Identifier') {
+const primitiveTypes = new Set(['TSBooleanKeyword', 'TSNumberKeyword', 'TSStringKeyword']);
+
+function isMarkupBuilder(parameter: Node): boolean {
+  if (parameter.type === 'AssignmentPattern') {
+    return isMarkupBuilder(parameter.left);
+  }
+  if (parameter.type === 'ObjectPattern') {
+    return parameter.properties.some((property) => propertyKey(property) === 'h');
+  }
+  if (parameter.type !== 'Identifier') {
     return false;
   }
-  const type = first.typeAnnotation?.typeAnnotation;
-  return (
-    first.name === 'h' ||
-    (type?.type === 'TSTypeReference' &&
-      type.typeName.type === 'TSQualifiedName' &&
-      type.typeName.right.name === 'H')
-  );
+  const type = parameter.typeAnnotation?.typeAnnotation;
+  if (type?.type === 'TSTypeReference') {
+    const { typeName } = type;
+    const name = typeName.type === 'TSQualifiedName' ? typeName.right : typeName;
+    if (name.type === 'Identifier' && name.name === 'H') {
+      return true;
+    }
+  }
+  return parameter.name === 'h' && !primitiveTypes.has(type?.type ?? '');
 }
 
 function isPassedToEffectUi({ parent }: Node) {
-  return parent?.type === 'CallExpression'
-    ? viewMethods.has(memberName(parent.callee) ?? '')
-    : parent?.type === 'Property' && viewOptions.has(propertyKey(parent) ?? '');
+  if (parent?.type === 'CallExpression') {
+    return viewMethods.has(memberName(parent.callee) ?? '');
+  }
+  return (
+    parent?.type === 'Property' &&
+    viewOptions.has(propertyKey(parent) ?? '') &&
+    parent.parent.parent?.type === 'CallExpression'
+  );
 }
 
 export const noMarkupFunctions = defineRule({
@@ -36,7 +50,7 @@ export const noMarkupFunctions = defineRule({
   },
   create: (context) => {
     const check = (node: Node) => {
-      if (takesMarkupBuilder(node) && !isPassedToEffectUi(node)) {
+      if (isFunction(node) && node.params.some(isMarkupBuilder) && !isPassedToEffectUi(node)) {
         context.report({ node, messageId: 'useFragment' });
       }
     };

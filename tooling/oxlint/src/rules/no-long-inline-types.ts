@@ -13,6 +13,7 @@ function isNamedByItsParent(node: ESTree.TSTypeLiteral) {
 
   return (
     parent.type === 'TSTypeParameterInstantiation' &&
+    parent.params[1] === node &&
     call?.type === 'CallExpression' &&
     objectName(call.callee) === 'Context' &&
     memberName(call.callee) === 'Service'
@@ -24,7 +25,7 @@ export const noLongInlineTypes = defineRule({
     type: 'suggestion',
     schema: [],
     messages: {
-      name: 'Declare an `interface` for an object type with more than two properties.',
+      name: 'Name an object type with more than two properties. Use or extend an existing type, or declare an `interface`.',
     },
   },
   create: (context) => ({

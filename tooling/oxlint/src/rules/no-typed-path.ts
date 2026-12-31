@@ -1,20 +1,14 @@
 import { defineRule } from 'vite-plus/lint/plugins';
 
-import { memberName, type Node, propertyKey, textParts } from '#lib/ast.ts';
+import { memberName, type Node, possibleValues, propertyKey, textParts } from '#lib/ast.ts';
 
 const pagePath = /^\/(?!\/)(?![^?#]*\.\w+(?:[?#]|$))/u;
 
-function typedPaths(node: Node | undefined): ReadonlyArray<Node> {
-  if (node?.type === 'ConditionalExpression') {
-    return [...typedPaths(node.consequent), ...typedPaths(node.alternate)];
-  }
-  if (node?.type === 'LogicalExpression') {
-    return [...typedPaths(node.left), ...typedPaths(node.right)];
-  }
+function isPagePath(node: Node) {
   const address = textParts(node)
     .map(({ text }) => text)
     .join('0');
-  return node !== undefined && pagePath.test(address) ? [node] : [];
+  return pagePath.test(address);
 }
 
 export const noTypedPath = defineRule({
@@ -25,7 +19,7 @@ export const noTypedPath = defineRule({
   },
   create: (context) => {
     const reportPaths = (address: Node | undefined) => {
-      for (const node of typedPaths(address)) {
+      for (const node of possibleValues(address).filter((value) => isPagePath(value))) {
         context.report({ node, messageId: 'useRoute' });
       }
     };

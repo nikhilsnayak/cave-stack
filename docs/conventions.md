@@ -14,6 +14,7 @@ the same change.
   instead of a line here.
 - Fix what a rule found, not its message. A rule that wants fewer parameters is asking why the
   function needs them.
+- A new rule is adopted in one sweep only when the fix changes nothing that runs.
 - `no-service-parameters` knows a service by its name or by `['Service']`, and a named type only when
   it's declared in the same file. Passing one in another way is just as wrong.
 

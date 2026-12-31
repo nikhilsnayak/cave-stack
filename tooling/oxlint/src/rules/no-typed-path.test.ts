@@ -3,6 +3,7 @@ import { tester } from '#lib/tester.ts';
 import { noTypedPath } from './no-typed-path.ts';
 
 const errors = [{ messageId: 'useRoute' }];
+const languageOptions = { parserOptions: { lang: 'ts' } } as const;
 
 tester.run('no-typed-path', noTypedPath, {
   valid: [
@@ -24,6 +25,7 @@ tester.run('no-typed-path', noTypedPath, {
     { code: "h.a.attr('href', '/help');", errors },
     { code: "h.a.attrs({ href: isListed ? '/' : '/launch' });", errors: [...errors, ...errors] },
     { code: "router.navigate('/help');", errors },
+    { code: "router.navigate('/help' as const);", languageOptions, errors },
     { code: "h.a.attr('href', `/orders/${id}`);", errors },
   ],
 });

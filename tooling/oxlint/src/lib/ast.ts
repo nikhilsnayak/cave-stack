@@ -55,6 +55,19 @@ export function propertyKey(node: Node): string | undefined {
     : undefined;
 }
 
+export function possibleValues(node: Node | null | undefined): ReadonlyArray<Node> {
+  if (node?.type === 'ConditionalExpression') {
+    return [node.consequent, node.alternate].flatMap((value) => possibleValues(value));
+  }
+  if (node?.type === 'LogicalExpression') {
+    return [node.left, node.right].flatMap((value) => possibleValues(value));
+  }
+  if (node?.type === 'TSAsExpression' || node?.type === 'TSSatisfiesExpression') {
+    return possibleValues(node.expression);
+  }
+  return node === null || node === undefined ? [] : [node];
+}
+
 const styleCondition = /^(?:default$|[:@])/u;
 
 function isStyleCondition(node: Node) {
@@ -67,29 +80,25 @@ export function rawValues(
   node: Node,
   isRaw: (value: string | number) => boolean,
 ): ReadonlyArray<Node> {
-  if (node.type === 'ObjectExpression') {
-    return node.properties.flatMap((property) =>
-      property.type === 'Property' && isStyleCondition(property)
-        ? rawValues(property.value, isRaw)
-        : [],
-    );
-  }
-  if (node.type === 'ConditionalExpression') {
-    return [node.consequent, node.alternate].flatMap((value) => rawValues(value, isRaw));
-  }
-  if (node.type === 'LogicalExpression') {
-    return [node.left, node.right].flatMap((value) => rawValues(value, isRaw));
-  }
-  if (node.type === 'UnaryExpression') {
-    return rawValues(node.argument, isRaw);
-  }
-  if (node.type === 'TemplateLiteral') {
-    return isRaw(node.quasis.map(({ value }) => value.raw).join('step')) ? [node] : [];
-  }
-  return node.type === 'Literal' &&
-    isRaw(typeof node.value === 'number' ? node.value : String(node.value))
-    ? [node]
-    : [];
+  return possibleValues(node).flatMap((value) => {
+    if (value.type === 'ObjectExpression') {
+      return value.properties.flatMap((property) =>
+        property.type === 'Property' && isStyleCondition(property)
+          ? rawValues(property.value, isRaw)
+          : [],
+      );
+    }
+    if (value.type === 'UnaryExpression') {
+      return rawValues(value.argument, isRaw);
+    }
+    if (value.type === 'TemplateLiteral') {
+      return isRaw(value.quasis.map((quasi) => quasi.value.raw).join('step')) ? [value] : [];
+    }
+    return value.type === 'Literal' &&
+      isRaw(typeof value.value === 'number' ? value.value : String(value.value))
+      ? [value]
+      : [];
+  });
 }
 
 const effectFunctions = new Set(['fn', 'fnUntraced']);

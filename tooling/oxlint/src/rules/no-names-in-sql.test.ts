@@ -3,6 +3,7 @@ import { tester } from '#lib/tester.ts';
 import { noNamesInSql } from './no-names-in-sql.ts';
 
 const errors = [{ messageId: 'passName' }];
+const languageOptions = { parserOptions: { lang: 'ts' } } as const;
 
 tester.run('no-names-in-sql', noNamesInSql, {
   valid: [
@@ -30,6 +31,9 @@ tester.run('no-names-in-sql', noNamesInSql, {
     { code: "sql.insert({ id, state: 'Held' })", errors },
     { code: "sql.update({ state: isPaid ? 'Paid' : 'Held' })", errors: [...errors, ...errors] },
     { code: "sql.update({ state: state ?? 'Held' })", errors },
+    { code: "sql`WHERE state = ${'Held'}`", errors },
+    { code: "sql`WHERE state = ${isPaid ? 'Paid' : 'Held'}`", errors: [...errors, ...errors] },
+    { code: "sql.update({ state: 'Held' as const })", languageOptions, errors },
     { code: "sql.in('state', ['Held', 'Expired'])", errors: [...errors, ...errors] },
     { code: `sql.unsafe("SELECT id FROM orders WHERE state = 'Held'")`, errors },
   ],

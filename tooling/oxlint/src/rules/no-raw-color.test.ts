@@ -3,6 +3,7 @@ import { tester } from '#lib/tester.ts';
 import { noRawColor } from './no-raw-color.ts';
 
 const errors = [{ messageId: 'useToken' }];
+const languageOptions = { parserOptions: { lang: 'ts' } } as const;
 
 tester.run('no-raw-color', noRawColor, {
   valid: [
@@ -22,6 +23,16 @@ tester.run('no-raw-color', noRawColor, {
     { code: 'stylex.keyframes({ from: { color: "black" } });', errors },
     { code: 'stylex.create({ root: { listStyleImage: "linear-gradient(#fff, #000)" } });', errors },
     { code: 'h.path.attr("fill", "white");', errors },
+    {
+      code: 'stylex.create({ root: { color: "#fff" as const } });',
+      languageOptions,
+      errors,
+    },
+    {
+      code: 'stylex.create({ root: { color: "#fff" satisfies string } });',
+      languageOptions,
+      errors,
+    },
     { code: 'stylex.create({ root: { color: chosen ?? "#fff" } });', errors },
     {
       code: 'stylex.create({ root: { maskImage: "linear-gradient(black, transparent)" } });',

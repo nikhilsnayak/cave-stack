@@ -5,7 +5,7 @@ import { propertyKey, rawValues } from '#lib/ast.ts';
 const spacing =
   /^(?:gap|rowGap|columnGap|(?:margin|padding)(?:Top|Right|Bottom|Left|(?:Block|Inline)(?:Start|End)?)?)$/u;
 const innermostCall = /[\w-]*\([^()]*\)/gu;
-const oneValue = /^\s*[^\s*/]+\s*$/u;
+const lengthInSum = /(?<![\w.])(?!0(?![\d.]))\d*\.?\d+(?:%|[a-z]+)/giu;
 const picksOneLength = /^(?:min|max|clamp)$/u;
 const length = /(?:^|\s)-?(?!0(?![\d.])|1px(?:\s|$))\d*\.?\d+(?:%|[a-z]+)(?=\s|$)/iu;
 const fixedLength = /(?:^|\s)-?(?!0(?![\d.])|1px(?:\s|$))\d*\.?\d+(?:px|r?em)(?=\s|$)/iu;
@@ -22,7 +22,11 @@ function partsOf(call: string) {
 
 function withoutSums(call: string) {
   const { name, content } = partsOf(call);
-  return name === 'calc' && oneValue.test(content) ? content : '';
+  if (name === '') {
+    return ` ${content} `;
+  }
+  const [first = '', ...others] = content.match(lengthInSum) ?? [];
+  return name === 'calc' && !content.includes('step') && others.length === 0 ? first : '';
 }
 
 function lengthsToPickFrom(call: string) {

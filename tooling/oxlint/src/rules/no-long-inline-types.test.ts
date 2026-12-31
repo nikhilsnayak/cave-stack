@@ -19,5 +19,8 @@ tester.run('no-long-inline-types', noLongInlineTypes, {
     'type Size = "Original" | { fit: string; width: number; height: number };',
     'function cancel(c: Facts & { a: string; b: string; c: string }) {}',
     'class S extends Context.Service<S, { a: A; b: B; c: (d: { e: E; f: F; g: G }) => H }>()("S") {}',
+    'class S extends Other.Service<S, { a: A; b: B; c: C }>()("S") {}',
+    'class S extends Context.Other<S, { a: A; b: B; c: C }>()("S") {}',
+    'Context.Service<{ a: A; b: B; c: C }, Shape>()("S")',
   ].map((code) => ({ code, languageOptions, errors })),
 });

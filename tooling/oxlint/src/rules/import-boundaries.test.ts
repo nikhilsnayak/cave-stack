@@ -13,15 +13,13 @@ function allowed(file: string, specifier: string) {
   };
 }
 
-function forbidden({
-  file,
-  specifier,
-  message,
-}: {
+interface ForbiddenImport {
   readonly file: string;
   readonly specifier: string;
   readonly message: string;
-}) {
+}
+
+function forbidden({ file, specifier, message }: ForbiddenImport) {
   return {
     ...allowed(file, specifier),
     errors: [{ message }],

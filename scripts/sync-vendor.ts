@@ -52,15 +52,13 @@ function commandFailed(command: string, args: ReadonlyArray<string>) {
 
 const succeeded = ChildProcessSpawner.ExitCode(0);
 
-const capture = Effect.fn('capture')(function* ({
-  command,
-  args,
-  cwd,
-}: {
+interface CommandToCapture {
   readonly command: string;
   readonly args: ReadonlyArray<string>;
   readonly cwd: string | undefined;
-}) {
+}
+
+const capture = Effect.fn('capture')(function* ({ command, args, cwd }: CommandToCapture) {
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
   const handle = yield* spawner.spawn(ChildProcess.make(command, args, { cwd, stderr: 'inherit' }));
   const [output, exitCode] = yield* Effect.all(
@@ -89,15 +87,13 @@ const output = Effect.fn('output')(function* (command: string, args: ReadonlyArr
   return yield* capture({ command, args, cwd });
 });
 
-const exitCodeOf = Effect.fn('exitCodeOf')(function* ({
-  command,
-  args,
-  stdio,
-}: {
+interface CommandToRun {
   readonly command: string;
   readonly args: ReadonlyArray<string>;
   readonly stdio: 'inherit' | 'pipe';
-}) {
+}
+
+const exitCodeOf = Effect.fn('exitCodeOf')(function* ({ command, args, stdio }: CommandToRun) {
   const cwd = yield* RepoRoot;
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
 
@@ -186,15 +182,13 @@ const vendoredState = Effect.fn('vendoredState')(function* (prefix: string) {
   return { exists, maybePreviousSplit };
 });
 
-const fetchRelease = Effect.fn('fetchRelease')(function* ({
-  repository,
-  ref,
-  commit,
-}: {
+interface Release {
   readonly repository: string;
   readonly ref: string;
   readonly commit: string;
-}) {
+}
+
+const fetchRelease = Effect.fn('fetchRelease')(function* ({ repository, ref, commit }: Release) {
   yield* runShown('git', ['fetch', '--depth=1', '--no-tags', '--progress', repository, ref]);
   yield* output('git', ['rev-parse', '--verify', `${commit}^{commit}`]);
   const isOwnCommit = yield* succeeds('git', ['merge-base', '--is-ancestor', commit, 'HEAD']);
@@ -210,15 +204,17 @@ const fetchRelease = Effect.fn('fetchRelease')(function* ({
     : Effect.void;
 });
 
+interface ReleaseMerge {
+  readonly prefix: string;
+  readonly commit: string;
+  readonly exists: boolean;
+}
+
 const mergeRelease = Effect.fn('mergeRelease')(function* ({
   prefix,
   commit,
   exists,
-}: {
-  readonly prefix: string;
-  readonly commit: string;
-  readonly exists: boolean;
-}) {
+}: ReleaseMerge) {
   yield* runShown('git', [
     'subtree',
     exists ? 'merge' : 'add',

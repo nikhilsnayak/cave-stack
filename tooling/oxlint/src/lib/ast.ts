@@ -132,15 +132,13 @@ export function enclosingFunction(node: Node): Node | undefined {
   return undefined;
 }
 
-export function requireBlankLineBetween({
-  context,
-  previous,
-  node,
-}: {
+interface Neighbours {
   readonly context: Context;
   readonly previous: Node;
   readonly node: Node;
-}) {
+}
+
+export function requireBlankLineBetween({ context, previous, node }: Neighbours) {
   const { text } = context.sourceCode;
   const [, from] = previous.range;
   const [to] = node.range;

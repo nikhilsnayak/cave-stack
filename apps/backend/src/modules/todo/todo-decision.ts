@@ -6,29 +6,33 @@ import {
 } from '@cave-stack/contracts/modules/todo/schemas';
 import { type DateTime, Option, Result } from 'effect';
 
+interface TodoCreation {
+  readonly openTodos: number;
+  readonly request: Pick<Todo, 'id' | 'title'>;
+  readonly now: DateTime.Utc;
+}
+
 export function create({
   openTodos,
   request: { id, title },
   now,
-}: {
-  readonly openTodos: number;
-  readonly request: Pick<Todo, 'id' | 'title'>;
-  readonly now: DateTime.Utc;
-}): Result.Result<Todo, OpenTodosLimitReached> {
+}: TodoCreation): Result.Result<Todo, OpenTodosLimitReached> {
   return openTodos < openTodosLimit
     ? Result.succeed({ id, title, status: 'Open', createdAt: now })
     : Result.fail(OpenTodosLimitReached.make({}));
+}
+
+interface StatusChange {
+  readonly maybeStatus: Option.Option<Todo['status']>;
+  readonly openTodos: number;
+  readonly request: TodoStatusInput;
 }
 
 export function setStatus({
   maybeStatus,
   openTodos,
   request: { todoId, status },
-}: {
-  readonly maybeStatus: Option.Option<Todo['status']>;
-  readonly openTodos: number;
-  readonly request: TodoStatusInput;
-}): Result.Result<TodoStatusInput, TodoNotFound | OpenTodosLimitReached> {
+}: StatusChange): Result.Result<TodoStatusInput, TodoNotFound | OpenTodosLimitReached> {
   if (Option.isNone(maybeStatus)) {
     return Result.fail(TodoNotFound.make({ todoId }));
   }
